@@ -651,8 +651,35 @@ export async function adminQueue(userId: string) {
   const sql = await sqlOf();
   const mine = await roles(sql, userId);
   if (!approved(mine, "admin")) throw new MarketError("forbidden");
-  const [pendingRoles, pendingProducts, pendingOffers, openReports, pendingReviews] =
+  const [summaryRows, pendingRoles, pendingProducts, pendingOffers, openReports, pendingReviews] =
     await Promise.all([
+      sql<{
+        active_users: number;
+        approved_sellers: number;
+        published_products: number;
+        pending_roles: number;
+        pending_products: number;
+        pending_offers: number;
+        open_reports: number;
+        pending_reviews: number;
+        received_requests: number;
+      }>`select
+        (select count(*)::int from (
+          select id from phone_users where disabled_at is null and requires_verification = false
+          union select id from "user" where disabled_at is null and "emailVerified" = true
+        ) active_accounts) as active_users,
+        (select count(distinct r.user_id)::int from user_roles r
+          where r.role = 'seller' and r.status = 'approved' and exists (
+            select id from phone_users where id = r.user_id and disabled_at is null and requires_verification = false
+            union select id from "user" where id = r.user_id and disabled_at is null and "emailVerified" = true
+          )) as approved_sellers,
+        (select count(*)::int from products p join categories c on c.id = p.category_id and c.archived_at is null where p.status = 'approved' and p.compliance_status = 'ok') as published_products,
+        (select count(*)::int from user_roles where status = 'pending') as pending_roles,
+        (select count(*)::int from products where status = 'pending' and compliance_status <> 'blocked') as pending_products,
+        (select count(*)::int from offers where status = 'pending') as pending_offers,
+        (select count(*)::int from reports where status = 'open' and archived_at is null) as open_reports,
+        (select count(*)::int from reviews where status = 'pending' and product_id is not null) as pending_reviews,
+        (select count(*)::int from shipment_requests where status = 'received' and archived_at is null) as received_requests`,
       sql<
         Record<string, unknown>
       >`select user_id, role, display_name, city, phone from user_roles where status = 'pending' order by created_at`,
@@ -669,8 +696,24 @@ export async function adminQueue(userId: string) {
         Record<string, unknown>
       >`select id, rating, body from reviews where status = 'pending' and product_id is not null order by created_at limit 20`,
     ]);
+  const counts = summaryRows[0];
+  const queueCounts = {
+    roles: Number(counts?.pending_roles ?? 0),
+    products: Number(counts?.pending_products ?? 0),
+    offers: Number(counts?.pending_offers ?? 0),
+    reports: Number(counts?.open_reports ?? 0),
+    reviews: Number(counts?.pending_reviews ?? 0),
+    requests: Number(counts?.received_requests ?? 0),
+  };
   return {
     superAdmin: isSuperAdmin(mine),
+    summary: {
+      activeUsers: Number(counts?.active_users ?? 0),
+      approvedSellers: Number(counts?.approved_sellers ?? 0),
+      publishedProducts: Number(counts?.published_products ?? 0),
+      pendingActions: Object.values(queueCounts).reduce((total, count) => total + count, 0),
+      queueCounts,
+    },
     pendingRoles: pendingRoles.map((row) => ({
       userId: String(row.user_id),
       role: String(row.role),

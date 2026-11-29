@@ -61,3 +61,7 @@ BottomSheet with region, official site, buy and self-purchased shipping. No illu
 catalogue or duplicate category directory on this page. Compact directory footer and menu
 resources. Existing responsive tokens/components/dark mode; no rebuild. See
 [verification](../verification/store-discovery-20261023.md) for the actual gate/release status.
+
+## Admin dashboard overview — 2026-11-29 (Draft)
+
+R&L /admin refinement uses existing design-system tokens, controls, and responsive layout. It adds four KPI cards, linked queue cards with full counts, latest request rows, and one search field. It does not change the official logo, palette, typography, dark mode, route, permissions, or underlying action controls. All new dashboard text is localized to ckb, ku, en, de, ar, fa, and tr. Search is explicitly scoped to the records already loaded by the dashboard; the UI retains the current queue limits. See progress.md; not merged or deployed.

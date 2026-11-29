@@ -229,3 +229,6 @@ Live store directory has 10 brand cards, no sample products, no document overflo
 Italy action sheet/request handoff works. Production automation: 35/35 passed (26 Chromium/Firefox journeys + 9 WebKit iPhone/iPad and Chromium desktop cases; run 40106077322).
 [evidence](../verification/store-discovery-20261023.md). Remaining: native-device and
 native-language review; no measured Lighthouse score. Separate footer PR #167 untouched.
+# 2026-11-29 — R&L `/admin` dashboard overview (in progress)
+
+Branch `codex/admin-dashboard-overview-20261129`, based on `main` `733bcf7`. Added live KPIs and queue totals to the existing authenticated dashboard, latest real requests, search over loaded review/request records, and a SUPER_ADMIN-only shortcut into existing user account creation. Localized dashboard copy for all seven supported languages. `/dr` remains the login route. Checks: typecheck and development build passed; lint passed with 4 existing warnings; no tests run. No merge or production deployment. Draft PR pending. Coordinate with open PR #170 (`src/routes/admin.tsx` touches only CRM route area); inspect exact overlap before review/merge.
