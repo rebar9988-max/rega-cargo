@@ -13,11 +13,20 @@ export const MAX_JOB_ATTEMPTS = 5;
 /** A job that says "running" for longer than this crashed: it may be taken over. */
 export const STALE_RUNNING_MS = 10 * 60_000;
 
-const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+/** Control characters except tab, line feed and carriage return (checked by code, not by regular expression). */
+function stripControl(value: string): string {
+  let out = "";
+  for (const ch of value) {
+    const code = ch.codePointAt(0) ?? 0;
+    if ((code < 32 && code !== 9 && code !== 10 && code !== 13) || code === 127) continue;
+    out += ch;
+  }
+  return out;
+}
 
 /** Trims, strips control characters and collapses runs of spaces; text areas keep their line breaks. */
 export function cleanText(value: unknown, multiline = false): string {
-  const raw = typeof value === "string" ? value.replace(CONTROL, "") : "";
+  const raw = typeof value === "string" ? stripControl(value) : "";
   const text = multiline ? raw.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n") : raw.replace(/\s+/g, " ");
   return text.trim();
 }
