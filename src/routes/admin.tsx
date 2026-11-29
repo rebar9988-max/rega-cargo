@@ -443,7 +443,14 @@ function AdminSignedIn({
               noMatches={dashboard.noMatches}
             />
           </div>
-          {market.superAdmin ? (\n            <div className="scroll-mt-24">\n              <a href="/dr/crm" className={btnGhost}>\n                R&amp;L CRM\n              </a>\n            </div>\n          ) : null}\n          {market.superAdmin ? (
+          {market.superAdmin ? (
+            <div className="scroll-mt-24">
+              <a href="/dr/crm" className={btnGhost}>
+                R&amp;L CRM
+              </a>
+            </div>
+          ) : null}
+          {market.superAdmin ? (
             <div id="admin-platform" className="scroll-mt-24">
               <PlatformAdmin key={platformResource} initialResource={platformResource} />
             </div>
