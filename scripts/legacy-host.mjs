@@ -78,12 +78,46 @@ export function legacyHostResponse(request, env) {
   });
 }
 
-/** Wrap a module Worker's default export so legacy hosts never reach the app. */
+const CRON_PATH = "/api/internal/crm-cron";
+const CRON_HEADER = "x-rl-crm-cron";
+
+/**
+ * Signed internal request for the CRM scheduler tick. Same algorithm as src/lib/crm/cron-auth.ts (HMAC-SHA-256 over
+ * `POST <path> <unix ms>`, key derived from BETTER_AUTH_SECRET); the two are tested against each other. Returns null
+ * when the secret is not configured, so a Worker without it does nothing on a cron trigger.
+ */
+export async function crmCronRequest(env, now = Date.now()) {
+  const secret = typeof env?.BETTER_AUTH_SECRET === "string" ? env.BETTER_AUTH_SECRET.trim() : "";
+  if (!secret) return null;
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(`rl-crm-cron-v1\n${secret}`),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(`POST ${CRON_PATH} ${now}`)));
+  const hex = Array.from(sig, (b) => b.toString(16).padStart(2, "0")).join("");
+  return new Request(`${CANONICAL_ORIGIN}${CRON_PATH}`, {
+    method: "POST",
+    headers: { [CRON_HEADER]: `${now}.${hex}` },
+  });
+}
+
+/** Wrap a module Worker's default export so legacy hosts never reach the app, and cron triggers reach the CRM. */
 export function wrapWorker(worker) {
   return {
     ...worker,
     fetch(request, env, ctx) {
       return legacyHostResponse(request, env) ?? worker.fetch(request, env, ctx);
+    },
+    // Cron Trigger: run the CRM tick through the app itself (same bundle, same database binding).
+    async scheduled(_controller, env, ctx) {
+      const request = await crmCronRequest(env);
+      if (!request) return;
+      const response = await worker.fetch(request, env, ctx);
+      if (!response.ok) throw new Error(`CRM cron tick failed with HTTP ${response.status}`);
     },
   };
 }

@@ -63,6 +63,11 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RlAiUsage"] }],
 
+  // R&L CRM scheduler (owner-only /dr/crm): one Cron Trigger every 15 minutes. The Worker's scheduled()
+  // handler (scripts/legacy-host.mjs) posts a signed tick to /api/internal/crm-cron; every job is
+  // idempotent per period, so an overlapping or repeated tick changes nothing. No new service or cost.
+  "triggers": { "crons": ["*/15 * * * *"] },
+
   // Per-IP rate limit for quote signing and tracking lookups (20 / 60 s per key).
   "ratelimits": [
     { "name": "RL_LIMIT", "namespace_id": "1101", "simple": { "limit": 20, "period": 60 } }
@@ -93,6 +98,8 @@
       "workers_dev": false,
       "preview_urls": false,
       "routes": [],
+      // Staging has no database, so it must never run the CRM scheduler.
+      "triggers": { "crons": [] },
       // Only accepted on Workers Paid; deploying this verifies the plan.
       "limits": { "cpu_ms": 30000 },
       "vars": {

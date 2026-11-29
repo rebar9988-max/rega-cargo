@@ -214,6 +214,13 @@ function AdminSignedIn({
           ) : null}
         </Section>
         <StaffRequestList initial={initial.orders} />
+        {market.superAdmin ? (
+          <div>
+            <a href="/dr/crm" className={btnGhost}>
+              R&amp;L CRM
+            </a>
+          </div>
+        ) : null}
         {market.superAdmin ? <PlatformAdmin /> : null}
       </div>
     </Shell>
