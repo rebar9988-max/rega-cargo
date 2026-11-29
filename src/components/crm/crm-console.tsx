@@ -149,7 +149,7 @@ function OverviewSection({ t, initial }: { t: CrmCopy; initial: CrmOverview }) {
   ];
   return (
     <div className="flex flex-col gap-6">
-      <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <dl className="m-0 grid grid-cols-2 gap-3 md:grid-cols-3">
         {kpis.map(([label, value]) => (
           <div key={label} className={card}>
             <dt className="text-sm text-muted">{label}</dt>
@@ -178,7 +178,7 @@ function BusinessesSection({ t }: { t: CrmCopy }) {
           <div className="flex flex-col gap-3">
             {rows.length === 0 ? <p className={card}>{t("empty")}</p> : null}
             {rows.map((r) => (
-              <div key={String(r.userId)} className={`${card} grid gap-1 text-sm sm:grid-cols-5`}>
+              <div key={String(r.userId)} className={`${card} grid gap-1 text-sm md:grid-cols-5`}>
                 <strong>{String(r.displayName ?? "—")}</strong>
                 <span>{t("bCity")}: {String(r.city ?? "—")}</span>
                 <span dir="ltr">{t("bPhone")}: {String(r.phone ?? "—")}</span>
@@ -276,7 +276,7 @@ function AutomationSection({ t }: { t: CrmCopy }) {
               {runs.length === 0 ? <p className={card}>{t("noRuns")}</p> : null}
               <div className="flex flex-col gap-2">
                 {runs.map((run) => (
-                  <div key={String(run.runKey)} className={`${card} grid gap-1 text-sm sm:grid-cols-4`}>
+                  <div key={String(run.runKey)} className={`${card} grid gap-1 text-sm md:grid-cols-4`}>
                     <strong dir="ltr">{String(run.runKey)}</strong>
                     <span>{t("status")}: {String(run.status)} · {t("attempts")}: {String(run.attempts)}</span>
                     <span dir="ltr">{t("startedAt")}: {stamp(run.startedAt)}</span>
@@ -300,7 +300,7 @@ function AutomationSection({ t }: { t: CrmCopy }) {
               {reports.map((rep) => {
                 const p = (rep.payload ?? {}) as Rec;
                 return (
-                  <div key={String(rep.key)} className={`${card} grid gap-1 text-sm sm:grid-cols-4`}>
+                  <div key={String(rep.key)} className={`${card} grid gap-1 text-sm md:grid-cols-4`}>
                     <strong dir="ltr">{String(rep.key)}</strong>
                     <span>{t("kCustomers")}: {String(p.newCustomers ?? 0)}</span>
                     <span>{t("kOpenDeals")}: {String(p.newDeals ?? 0)}</span>
@@ -381,7 +381,7 @@ function AuditSection({ t }: { t: CrmCopy }) {
           <div className="flex flex-col gap-2">
             {rows.length === 0 ? <p className={card}>{t("empty")}</p> : null}
             {rows.map((a) => (
-              <div key={String(a.id)} className={`${card} grid gap-1 text-sm sm:grid-cols-4`}>
+              <div key={String(a.id)} className={`${card} grid gap-1 text-sm md:grid-cols-4`}>
                 <strong>{String(a.action)} · {String(a.entity)}</strong>
                 <span dir="ltr" className="break-all">{String(a.entityId)}</span>
                 <span dir="ltr" className="break-all">{t("actor")}: {String(a.actorId)}</span>
@@ -464,12 +464,12 @@ function EntitySection({ t, entity, onChanged }: { t: CrmCopy; entity: EntityKey
         <button type="button" className={btnPrimary} onClick={() => { setBad(null); setEditing("new"); }}>{t("create")}</button>
       </div>
       {editing ? (
-        <form key={editing === "new" ? "new" : String(editing.id)} onSubmit={submit} className={`${card} grid gap-3 sm:grid-cols-2`} aria-label={editing === "new" ? t("create") : t("edit")}>
+        <form key={editing === "new" ? "new" : String(editing.id)} onSubmit={submit} className={`${card} grid gap-3 md:grid-cols-2`} aria-label={editing === "new" ? t("create") : t("edit")}>
           {def.fields.map((f) => {
             const current = editing === "new" ? undefined : editing[f.name];
             const common = { id: `crm-${entity}-${f.name}`, name: f.name, className: controlClass, required: f.required, "aria-invalid": bad === f.name ? true : undefined, defaultValue: toInput(f, current) };
             return (
-              <label key={f.name} className={`flex flex-col gap-1 text-sm ${f.type === "textarea" ? "sm:col-span-2" : ""}`}>
+              <label key={f.name} className={`flex flex-col gap-1 text-sm ${f.type === "textarea" ? "md:col-span-2" : ""}`}>
                 {label(f)}{f.required ? " *" : ""}
                 {f.type === "select" ? (
                   <select {...common}>{f.options?.map((o) => <option key={o} value={o}>{o}</option>)}</select>
@@ -481,7 +481,7 @@ function EntitySection({ t, entity, onChanged }: { t: CrmCopy; entity: EntityKey
               </label>
             );
           })}
-          <div className="flex gap-2 sm:col-span-2">
+          <div className="flex gap-2 md:col-span-2">
             <button type="submit" className={btnPrimary} disabled={busy}>{t("save")}</button>
             <button type="button" className={btnGhost} onClick={() => setEditing(null)}>{t("cancel")}</button>
           </div>
