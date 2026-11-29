@@ -11,7 +11,7 @@ import { viewerState } from "@/lib/viewer/api";
  * R&L CRM at /dr/crm — owner only. Signed-out visitors are sent to the /dr entrance; a signed-in account that is
  * not the SUPER_ADMIN gets a refusal. Every CRM call is authorised again on the server from database roles.
  */
-export const Route = createFileRoute("/dr_/crm")({
+export const Route = createFileRoute("/dr/crm")({
   loader: async () => {
     const { state } = await viewerState();
     if (state !== "in") throw redirect({ to: "/dr" });

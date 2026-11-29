@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { legacyHostResponse, redirectHosts, wrapWorker, UNREGISTER_SW } from "./legacy-host.mjs";
+import {
+  crmCronRequest,
+  legacyHostResponse,
+  redirectHosts,
+  wrapWorker,
+  UNREGISTER_SW,
+} from "./legacy-host.mjs";
 import { entrySource, patchConfig } from "./wrap-legacy-host.mjs";
 
 const OLD = "https://rega-cargo.rebar9988.workers.dev";
@@ -151,4 +157,24 @@ test("all HTTP variants go directly to canonical HTTPS, preserving encoded paths
       }
     }
   }
+});
+
+test("cron trigger posts a signed CRM tick through the app, and does nothing without the secret", async () => {
+  const seen = [];
+  const worker = wrapWorker({
+    fetch: (request) => {
+      seen.push(request);
+      return new Response("{}", { status: 200 });
+    },
+  });
+  await worker.scheduled({}, {}, {});
+  assert.equal(seen.length, 0, "no secret: no request");
+  await worker.scheduled({}, { BETTER_AUTH_SECRET: "x".repeat(32) }, {});
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].method, "POST");
+  assert.equal(new URL(seen[0].url).pathname, "/api/internal/crm-cron");
+  assert.match(seen[0].headers.get("x-rl-crm-cron"), /^\d{10,16}\.[0-9a-f]{64}$/);
+  const failing = wrapWorker({ fetch: () => new Response("x", { status: 500 }) });
+  await assert.rejects(() => failing.scheduled({}, { BETTER_AUTH_SECRET: "x".repeat(32) }, {}));
+  assert.equal(await crmCronRequest({}), null);
 });

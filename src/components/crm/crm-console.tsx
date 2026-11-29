@@ -476,7 +476,7 @@ function EntitySection({ t, entity, onChanged }: { t: CrmCopy; entity: EntityKey
                 ) : f.type === "textarea" ? (
                   <textarea {...common} rows={3} maxLength={f.max} />
                 ) : (
-                  <input {...common} type={f.type === "email" ? "email" : f.type === "date" ? "date" : f.type === "datetime" ? "datetime-local" : "text"} inputMode={f.type === "money" ? "decimal" : undefined} maxLength={f.max} dir={f.type === "text" || f.type === "textarea" ? "auto" : "ltr"} />
+                  <input {...common} type={f.type === "email" ? "email" : f.type === "date" ? "date" : f.type === "datetime" ? "datetime-local" : "text"} inputMode={f.type === "money" ? "decimal" : undefined} maxLength={f.max} dir={f.type === "text" ? "auto" : "ltr"} />
                 )}
               </label>
             );

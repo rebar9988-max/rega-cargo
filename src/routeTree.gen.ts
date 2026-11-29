@@ -30,6 +30,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as AccountRefRouteImport } from './routes/account.$ref'
+import { Route as DrIndexRouteImport } from './routes/dr.index'
+import { Route as DrCrmRouteImport } from './routes/dr.crm'
 import { Route as MarketIndexRouteImport } from './routes/market.index'
 import { Route as MarketSlugRouteImport } from './routes/market.$slug'
 import { Route as MarketSellRouteImport } from './routes/market.sell'
@@ -132,6 +134,16 @@ const TrackRoute = TrackRouteImport.update({
   path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DrIndexRoute = DrIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DrRoute,
+} as any)
+const DrCrmRoute = DrCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => DrRoute,
+} as any)
 const AccountIndexRoute = AccountIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -184,7 +196,9 @@ export interface FileRoutesByFullPath {
   '/impressum': typeof ImpressumRoute
   '/market': typeof MarketRouteWithChildren
   '/move': typeof MoveRoute
-  '/dr': typeof DrRoute
+  '/dr': typeof DrRouteWithChildren
+  '/dr/crm': typeof DrCrmRoute
+  '/dr/': typeof DrIndexRoute
   '/owner': typeof OwnerRoute
   '/privacy': typeof PrivacyRoute
   '/prohibited-items': typeof ProhibitedItemsRoute
@@ -211,7 +225,8 @@ export interface FileRoutesByTo {
   '/customs': typeof CustomsRoute
   '/impressum': typeof ImpressumRoute
   '/move': typeof MoveRoute
-  '/dr': typeof DrRoute
+  '/dr/crm': typeof DrCrmRoute
+  '/dr': typeof DrIndexRoute
   '/owner': typeof OwnerRoute
   '/privacy': typeof PrivacyRoute
   '/prohibited-items': typeof ProhibitedItemsRoute
@@ -240,7 +255,9 @@ export interface FileRoutesById {
   '/impressum': typeof ImpressumRoute
   '/market': typeof MarketRouteWithChildren
   '/move': typeof MoveRoute
-  '/dr': typeof DrRoute
+  '/dr': typeof DrRouteWithChildren
+  '/dr/crm': typeof DrCrmRoute
+  '/dr/': typeof DrIndexRoute
   '/owner': typeof OwnerRoute
   '/privacy': typeof PrivacyRoute
   '/prohibited-items': typeof ProhibitedItemsRoute
@@ -272,6 +289,8 @@ export interface FileRouteTypes {
     | '/market'
     | '/move'
     | '/dr'
+    | '/dr/crm'
+    | '/dr/'
     | '/owner'
     | '/privacy'
     | '/prohibited-items'
@@ -299,6 +318,7 @@ export interface FileRouteTypes {
     | '/impressum'
     | '/move'
     | '/dr'
+    | '/dr/crm'
     | '/owner'
     | '/privacy'
     | '/prohibited-items'
@@ -327,6 +347,8 @@ export interface FileRouteTypes {
     | '/market'
     | '/move'
     | '/dr'
+    | '/dr/crm'
+    | '/dr/'
     | '/owner'
     | '/privacy'
     | '/prohibited-items'
@@ -356,7 +378,7 @@ export interface RootRouteChildren {
   ImpressumRoute: typeof ImpressumRoute
   MarketRoute: typeof MarketRouteWithChildren
   MoveRoute: typeof MoveRoute
-  DrRoute: typeof DrRoute
+  DrRoute: typeof DrRouteWithChildren
   OwnerRoute: typeof OwnerRoute
   PrivacyRoute: typeof PrivacyRoute
   ProhibitedItemsRoute: typeof ProhibitedItemsRoute
@@ -503,6 +525,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dr/crm': {
+      id: '/dr/crm'
+      path: '/crm'
+      fullPath: '/dr/crm'
+      preLoaderRoute: typeof DrCrmRouteImport
+      parentRoute: typeof DrRoute
+    }
+    '/dr/': {
+      id: '/dr/'
+      path: '/'
+      fullPath: '/dr/'
+      preLoaderRoute: typeof DrIndexRouteImport
+      parentRoute: typeof DrRoute
+    }
     '/account/': {
       id: '/account/'
       path: '/'
@@ -575,6 +611,18 @@ const AccountRouteChildren: AccountRouteChildren = {
 const AccountRouteWithChildren =
   AccountRoute._addFileChildren(AccountRouteChildren)
 
+interface DrRouteChildren {
+  DrCrmRoute: typeof DrCrmRoute
+  DrIndexRoute: typeof DrIndexRoute
+}
+
+const DrRouteChildren: DrRouteChildren = {
+  DrCrmRoute: DrCrmRoute,
+  DrIndexRoute: DrIndexRoute,
+}
+
+const DrRouteWithChildren = DrRoute._addFileChildren(DrRouteChildren)
+
 interface MarketRouteChildren {
   MarketSlugRoute: typeof MarketSlugRoute
   MarketSellRoute: typeof MarketSellRoute
@@ -614,7 +662,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImpressumRoute: ImpressumRoute,
   MarketRoute: MarketRouteWithChildren,
   MoveRoute: MoveRoute,
-  DrRoute: DrRoute,
+  DrRoute: DrRouteWithChildren,
   OwnerRoute: OwnerRoute,
   PrivacyRoute: PrivacyRoute,
   ProhibitedItemsRoute: ProhibitedItemsRoute,
