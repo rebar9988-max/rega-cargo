@@ -1,11 +1,12 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { CrmConsole, type CrmOverview } from "@/components/crm/crm-console";
+import { CrmConsole } from "@/components/crm/crm-console";
 import { PageHeader, Shell } from "@/components/shell";
 import { crmApi } from "@/lib/crm/api";
 import { crmCopy } from "@/lib/crm/copy";
 import { useI18n } from "@/lib/i18n";
 import { seo } from "@/lib/seo";
 import { viewerState } from "@/lib/viewer/api";
+import type { CrmOverview } from "@/lib/crm/types";
 
 /**
  * R&L CRM at /dr/crm — owner only. Signed-out visitors are sent to the /dr entrance; a signed-in account that is

@@ -16,10 +16,10 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AiRouteImport } from './routes/ai'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CustomsRouteImport } from './routes/customs'
+import { Route as DrRouteImport } from './routes/dr'
 import { Route as ImpressumRouteImport } from './routes/impressum'
 import { Route as MarketRouteImport } from './routes/market'
 import { Route as MoveRouteImport } from './routes/move'
-import { Route as DrRouteImport } from './routes/dr'
 import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProhibitedItemsRouteImport } from './routes/prohibited-items'
@@ -74,6 +74,11 @@ const CustomsRoute = CustomsRouteImport.update({
   path: '/customs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DrRoute = DrRouteImport.update({
+  id: '/dr',
+  path: '/dr',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ImpressumRoute = ImpressumRouteImport.update({
   id: '/impressum',
   path: '/impressum',
@@ -87,11 +92,6 @@ const MarketRoute = MarketRouteImport.update({
 const MoveRoute = MoveRouteImport.update({
   id: '/move',
   path: '/move',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DrRoute = DrRouteImport.update({
-  id: '/dr',
-  path: '/dr',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerRoute = OwnerRouteImport.update({
@@ -134,16 +134,6 @@ const TrackRoute = TrackRouteImport.update({
   path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DrIndexRoute = DrIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DrRoute,
-} as any)
-const DrCrmRoute = DrCrmRouteImport.update({
-  id: '/crm',
-  path: '/crm',
-  getParentRoute: () => DrRoute,
-} as any)
 const AccountIndexRoute = AccountIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -153,6 +143,16 @@ const AccountRefRoute = AccountRefRouteImport.update({
   id: '/$ref',
   path: '/$ref',
   getParentRoute: () => AccountRoute,
+} as any)
+const DrIndexRoute = DrIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DrRoute,
+} as any)
+const DrCrmRoute = DrCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => DrRoute,
 } as any)
 const MarketIndexRoute = MarketIndexRouteImport.update({
   id: '/',
@@ -193,12 +193,10 @@ export interface FileRoutesByFullPath {
   '/ai': typeof AiRoute
   '/contact': typeof ContactRoute
   '/customs': typeof CustomsRoute
+  '/dr': typeof DrRouteWithChildren
   '/impressum': typeof ImpressumRoute
   '/market': typeof MarketRouteWithChildren
   '/move': typeof MoveRoute
-  '/dr': typeof DrRouteWithChildren
-  '/dr/crm': typeof DrCrmRoute
-  '/dr/': typeof DrIndexRoute
   '/owner': typeof OwnerRoute
   '/privacy': typeof PrivacyRoute
   '/prohibited-items': typeof ProhibitedItemsRoute
@@ -208,10 +206,12 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/account/$ref': typeof AccountRefRoute
+  '/dr/crm': typeof DrCrmRoute
   '/market/$slug': typeof MarketSlugRoute
   '/market/sell': typeof MarketSellRoute
   '/stores/request': typeof StoresRequestRoute
   '/account/': typeof AccountIndexRoute
+  '/dr/': typeof DrIndexRoute
   '/market/': typeof MarketIndexRoute
   '/stores/': typeof StoresIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -225,8 +225,6 @@ export interface FileRoutesByTo {
   '/customs': typeof CustomsRoute
   '/impressum': typeof ImpressumRoute
   '/move': typeof MoveRoute
-  '/dr/crm': typeof DrCrmRoute
-  '/dr': typeof DrIndexRoute
   '/owner': typeof OwnerRoute
   '/privacy': typeof PrivacyRoute
   '/prohibited-items': typeof ProhibitedItemsRoute
@@ -235,10 +233,12 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/account/$ref': typeof AccountRefRoute
+  '/dr/crm': typeof DrCrmRoute
   '/market/$slug': typeof MarketSlugRoute
   '/market/sell': typeof MarketSellRoute
   '/stores/request': typeof StoresRequestRoute
   '/account': typeof AccountIndexRoute
+  '/dr': typeof DrIndexRoute
   '/market': typeof MarketIndexRoute
   '/stores': typeof StoresIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -252,12 +252,10 @@ export interface FileRoutesById {
   '/ai': typeof AiRoute
   '/contact': typeof ContactRoute
   '/customs': typeof CustomsRoute
+  '/dr': typeof DrRouteWithChildren
   '/impressum': typeof ImpressumRoute
   '/market': typeof MarketRouteWithChildren
   '/move': typeof MoveRoute
-  '/dr': typeof DrRouteWithChildren
-  '/dr/crm': typeof DrCrmRoute
-  '/dr/': typeof DrIndexRoute
   '/owner': typeof OwnerRoute
   '/privacy': typeof PrivacyRoute
   '/prohibited-items': typeof ProhibitedItemsRoute
@@ -267,10 +265,12 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/account/$ref': typeof AccountRefRoute
+  '/dr/crm': typeof DrCrmRoute
   '/market/$slug': typeof MarketSlugRoute
   '/market/sell': typeof MarketSellRoute
   '/stores/request': typeof StoresRequestRoute
   '/account/': typeof AccountIndexRoute
+  '/dr/': typeof DrIndexRoute
   '/market/': typeof MarketIndexRoute
   '/stores/': typeof StoresIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -285,12 +285,10 @@ export interface FileRouteTypes {
     | '/ai'
     | '/contact'
     | '/customs'
+    | '/dr'
     | '/impressum'
     | '/market'
     | '/move'
-    | '/dr'
-    | '/dr/crm'
-    | '/dr/'
     | '/owner'
     | '/privacy'
     | '/prohibited-items'
@@ -300,10 +298,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/account/$ref'
+    | '/dr/crm'
     | '/market/$slug'
     | '/market/sell'
     | '/stores/request'
     | '/account/'
+    | '/dr/'
     | '/market/'
     | '/stores/'
     | '/api/auth/$'
@@ -317,8 +317,6 @@ export interface FileRouteTypes {
     | '/customs'
     | '/impressum'
     | '/move'
-    | '/dr'
-    | '/dr/crm'
     | '/owner'
     | '/privacy'
     | '/prohibited-items'
@@ -327,10 +325,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/account/$ref'
+    | '/dr/crm'
     | '/market/$slug'
     | '/market/sell'
     | '/stores/request'
     | '/account'
+    | '/dr'
     | '/market'
     | '/stores'
     | '/api/auth/$'
@@ -343,12 +343,10 @@ export interface FileRouteTypes {
     | '/ai'
     | '/contact'
     | '/customs'
+    | '/dr'
     | '/impressum'
     | '/market'
     | '/move'
-    | '/dr'
-    | '/dr/crm'
-    | '/dr/'
     | '/owner'
     | '/privacy'
     | '/prohibited-items'
@@ -358,10 +356,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/account/$ref'
+    | '/dr/crm'
     | '/market/$slug'
     | '/market/sell'
     | '/stores/request'
     | '/account/'
+    | '/dr/'
     | '/market/'
     | '/stores/'
     | '/api/auth/$'
@@ -375,10 +375,10 @@ export interface RootRouteChildren {
   AiRoute: typeof AiRoute
   ContactRoute: typeof ContactRoute
   CustomsRoute: typeof CustomsRoute
+  DrRoute: typeof DrRouteWithChildren
   ImpressumRoute: typeof ImpressumRoute
   MarketRoute: typeof MarketRouteWithChildren
   MoveRoute: typeof MoveRoute
-  DrRoute: typeof DrRouteWithChildren
   OwnerRoute: typeof OwnerRoute
   PrivacyRoute: typeof PrivacyRoute
   ProhibitedItemsRoute: typeof ProhibitedItemsRoute
@@ -441,6 +441,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dr': {
+      id: '/dr'
+      path: '/dr'
+      fullPath: '/dr'
+      preLoaderRoute: typeof DrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/impressum': {
       id: '/impressum'
       path: '/impressum'
@@ -460,13 +467,6 @@ declare module '@tanstack/react-router' {
       path: '/move'
       fullPath: '/move'
       preLoaderRoute: typeof MoveRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dr': {
-      id: '/dr'
-      path: '/dr'
-      fullPath: '/dr'
-      preLoaderRoute: typeof DrRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/owner': {
@@ -525,20 +525,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dr/crm': {
-      id: '/dr/crm'
-      path: '/crm'
-      fullPath: '/dr/crm'
-      preLoaderRoute: typeof DrCrmRouteImport
-      parentRoute: typeof DrRoute
-    }
-    '/dr/': {
-      id: '/dr/'
-      path: '/'
-      fullPath: '/dr/'
-      preLoaderRoute: typeof DrIndexRouteImport
-      parentRoute: typeof DrRoute
-    }
     '/account/': {
       id: '/account/'
       path: '/'
@@ -552,6 +538,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/account/$ref'
       preLoaderRoute: typeof AccountRefRouteImport
       parentRoute: typeof AccountRoute
+    }
+    '/dr/': {
+      id: '/dr/'
+      path: '/'
+      fullPath: '/dr/'
+      preLoaderRoute: typeof DrIndexRouteImport
+      parentRoute: typeof DrRoute
+    }
+    '/dr/crm': {
+      id: '/dr/crm'
+      path: '/crm'
+      fullPath: '/dr/crm'
+      preLoaderRoute: typeof DrCrmRouteImport
+      parentRoute: typeof DrRoute
     }
     '/market/': {
       id: '/market/'
@@ -659,10 +659,10 @@ const rootRouteChildren: RootRouteChildren = {
   AiRoute: AiRoute,
   ContactRoute: ContactRoute,
   CustomsRoute: CustomsRoute,
+  DrRoute: DrRouteWithChildren,
   ImpressumRoute: ImpressumRoute,
   MarketRoute: MarketRouteWithChildren,
   MoveRoute: MoveRoute,
-  DrRoute: DrRouteWithChildren,
   OwnerRoute: OwnerRoute,
   PrivacyRoute: PrivacyRoute,
   ProhibitedItemsRoute: ProhibitedItemsRoute,

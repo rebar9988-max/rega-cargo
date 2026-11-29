@@ -5,14 +5,9 @@ import { crmCopy, isCrmKey, type CrmCopy } from "@/lib/crm/copy";
 import { formatMoney, PAGE_SIZE } from "@/lib/crm/rules";
 import { btnGhost, btnPrimary, controlClass } from "@/components/field";
 import { useI18n } from "@/lib/i18n";
+import type { CrmOverview } from "@/lib/crm/types";
 
 type Rec = Record<string, unknown>;
-export type CrmOverview = {
-  customers: number; openDeals: number; activeAds: number; openTasks: number; openTickets: number; unread: number; overdue: number;
-  pipeline: { currency: string; cents: number }[]; unpaid: { currency: string; cents: number }[];
-  growth: { month: string; count: number }[];
-  scheduler: { lastOkAt: string | null; lastJob: string | null; failed: number; health: "ok" | "stale" | "never" };
-};
 type Call = { ok: true; data: Rec } | { ok: false; error: string; field?: string };
 
 async function call(data: Rec): Promise<Call> {

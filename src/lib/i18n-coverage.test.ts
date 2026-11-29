@@ -8,9 +8,20 @@ import { marketCopy } from "./market-copy.ts";
 import { storeCopy } from "./store-copy.ts";
 import { catalogueCopy } from "./catalogue-copy.ts";
 import { JOURNEY_COPY } from "./journey-copy.ts";
+import { controlCenterCopy } from "./crm/control-center-copy.ts";
 
 const ids = LANGS.map((l) => l.id);
 const others = ids.filter((id) => id !== "en");
+
+test("business control center copy covers all seven languages", () => {
+  const en = controlCenterCopy("en");
+  for (const id of ids) {
+    const copy = controlCenterCopy(id);
+    assert.deepEqual(Object.keys(copy).sort(), Object.keys(en).sort(), `${id}: keys`);
+    for (const [key, value] of Object.entries(copy)) assert.ok(value.trim(), `${id}.${key}`);
+  }
+  assert.equal(controlCenterCopy("ckb").title, "ناوەندی کۆنترۆڵی بازرگانی R&L");
+});
 
 test("unified journey copy preserves all seven languages and truthful manual-review wording", () => {
   for (const id of ids) {

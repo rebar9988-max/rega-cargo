@@ -48,6 +48,8 @@ async function wipe() {
   await sql.query(`truncate crm_customers, crm_deals, crm_ads, crm_invoices, crm_tasks, crm_tickets, crm_notifications, crm_job_runs, crm_reports, crm_audit_log`);
   await sql.query(`delete from reports`);
   await sql.query(`delete from shipment_requests`);
+  await sql.query(`delete from delivery_requests`);
+  await sql.query(`delete from transport_requests`);
   await sql.query(`delete from user_roles where user_id = 'crm-seller'`);
 }
 const count = async (table: string, where = "true") => Number((await sql.query<{ n: number }>(`select count(*)::int as n from ${table} where ${where}`))[0].n);
@@ -253,6 +255,26 @@ describe("statistics and the owner-only entry", () => {
     const a = await analytics(sql, new Date());
     assert.equal(a.winRate, 100);
     assert.ok(a.byStage.some((s) => s.stage === "won"));
+  });
+
+  it("summarizes real request and delivery statuses without counting archived requests", async () => {
+    await sql.query(`insert into shipment_requests(id, user_id, kind, name, phone, payload, status) values
+      ('dash-new', 'crm-buyer', 'quote', 'New', '0770', '{}', 'received'),
+      ('dash-pending', 'crm-buyer', 'quote', 'Pending', '0770', '{}', 'reviewing'),
+      ('dash-active', 'crm-buyer', 'quote', 'Active', '0770', '{}', 'in_transit'),
+      ('dash-done', 'crm-buyer', 'quote', 'Done', '0770', '{}', 'delivered'),
+      ('dash-cancelled', 'crm-buyer', 'quote', 'Cancelled', '0770', '{}', 'cancelled')`);
+    await sql.query(`update shipment_requests set archived_at = now() where id = 'dash-cancelled'`);
+    await sql.query(`insert into delivery_requests(id, user_id, pickup, dropoff, item_desc, status) values
+      ('dash-delivery-pending', 'crm-buyer', 'A', 'B', 'Box', 'requested'),
+      ('dash-delivery-active', 'crm-buyer', 'A', 'B', 'Box', 'picked_up')`);
+    await sql.query(`insert into transport_requests(id, user_id, origin, destination, load_desc, status) values
+      ('dash-transport-done', 'crm-buyer', 'A', 'B', 'Load', 'delivered')`);
+    await sql.query(`update delivery_requests set archived_at = now() where id = 'dash-delivery-pending'`);
+
+    const data = await overview(sql, NOW);
+    assert.deepEqual(data.requests, { all: 4, new: 1, pending: 1, active: 1, completed: 1, cancelled: 0 });
+    assert.deepEqual(data.deliveries, { all: 2, pending: 0, active: 1, completed: 1, cancelled: 0 });
   });
 
   it("answers the owner and refuses everybody else, whatever they send", async () => {
