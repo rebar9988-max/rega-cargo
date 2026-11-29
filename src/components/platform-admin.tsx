@@ -5,12 +5,12 @@ import { useI18n } from "@/lib/i18n";
 import { btnGhost, btnPrimary, controlClass } from "./field";
 import { ADMIN_COPY, ADMIN_RESOURCES, ADMIN_RESOURCE_NAMES } from "@/lib/admin/copy";
 /** Authenticated operational editor. Closed server adapters validate every field and domain rule. */
-export function PlatformAdmin() {
+export function PlatformAdmin({ initialResource = "products" }: { initialResource?: string }) {
   const ready = useHydrated();
   const { lang } = useI18n();
   const t = ADMIN_COPY[lang];
   const names = ADMIN_RESOURCE_NAMES[lang];
-  const [resource, setResource] = useState("products");
+  const [resource, setResource] = useState(initialResource);
   const [editable, setEditable] = useState<string[]>([]);
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
   const [key, setKey] = useState<Record<string, unknown>>({});
