@@ -113,7 +113,7 @@ function AdminSignedIn({
   return (
     <Shell>
       <PageHeader kicker="R&L" title={t.admin} lede={dashboard.lede} />
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-[var(--gutter)] py-8">
+      <div className="page flex flex-col gap-8 py-8">
         <section aria-labelledby="admin-overview-title" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -126,7 +126,7 @@ function AdminSignedIn({
               {dashboard.queues}
             </a>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
             <StatCard
               icon={<UsersRound aria-hidden="true" />}
               label={dashboard.activeUsers}
@@ -182,7 +182,7 @@ function AdminSignedIn({
             </h2>
             <p className="mt-1 text-sm text-muted">{dashboard.queuesLede}</p>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
             <QueueJump
               href="#admin-roles"
               label={dashboard.sellerRequests}
@@ -443,7 +443,14 @@ function AdminSignedIn({
               noMatches={dashboard.noMatches}
             />
           </div>
-          {market.superAdmin ? (\n            <div className="scroll-mt-24">\n              <a href="/dr/crm" className={btnGhost}>\n                R&amp;L CRM\n              </a>\n            </div>\n          ) : null}\n          {market.superAdmin ? (
+          {market.superAdmin ? (
+            <div className="scroll-mt-24">
+              <a href="/dr/crm" className={btnGhost}>
+                R&amp;L CRM
+              </a>
+            </div>
+          ) : null}
+          {market.superAdmin ? (
             <div id="admin-platform" className="scroll-mt-24">
               <PlatformAdmin key={platformResource} initialResource={platformResource} />
             </div>
