@@ -33,31 +33,251 @@ Below 1024px the header is one 64px brand-red row (menu, logo, search button, la
 
 ## R&L AI ownership and verification — 2026-10-13
 
-AI-scoped white/red restrained cards, existing tokens and official brand; reuse existing Vazirmatn v33.003 variable WOFF2 only inside assistant/image UI. Global Noto/Inter, homepage, header/footer and assets unchanged. Only 27 intentional `/ai` baselines updated in official Playwright 1.63 image after visual review. Keep correct RTL and bidi-isolated mixed text. See [verification report](../ai/rl-ai-verification-20261013.md).
+AI-scoped white/red restrained cards, existing tokens and official brand; reuse existing Vazirmatn v33.003 variable WOFF2 only inside assistant/image UI. Global Noto/Inter, homepage, header/footer and assets unchanged. Onl…12830 tokens truncated…muted">{noMatches ?? t.empty}</p>
+      ) : null}
+      {rows && !("error" in rows)
+        ? visibleRequests.map((row) => (
+            <Link
+              key={row.ref}
+              to="/account/$ref"
+              params={{ ref: row.ref }}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-pine"
+            >
+              <span className="flex min-w-0 flex-col gap-1 text-sm">
+                <bdi dir="ltr" className="font-bold">
+                  {row.ref}
+                </bdi>
+                <span className="text-muted">
+                  {t.kinds[row.kind] ?? row.kind} · {row.name} · <bdi dir="ltr">{when(row.at)}</bdi>
+                </span>
+                {row.title ? (
+                  <span dir="auto" className="line-clamp-1 break-all">
+                    {row.title}
+                  </span>
+                ) : null}
+              </span>
+              <StatusBadge status={row.status} t={t} />
+            </Link>
+          ))
+        : null}
+    </section>
+  );
+}
 
-## Reference homepage — 2026-10-14
+type DetailLike = {
+  ref: string;
+  kind: string;
+  status: string;
+  contact: { name: string; phone: string } | null;
+  quotes: { status: string }[];
+};
 
-`components/ref-home.tsx` + `styles/ref-home.css` (unlayered, scoped to `.rl-ref*`) own the home; `SiteHeader reference` renders the five-control header (physical order logo · language · search · R&L AI · menu, row isolated `dir="ltr"` while `<html dir>` stays rtl). Homepage-scoped font: Vazirmatn v33.003 (other routes keep Noto Sans Arabic). Measurements and evidence: [RL_REFERENCE_MEASUREMENTS.md](../implementation/RL_REFERENCE_MEASUREMENTS.md). The layout lock measures the reference header (`data-layout="ref-header"`, 64/98/98px) and exempts `.rl-ref` from the type-scale and image-ratio checks (`data-layout-exempt`); screenshot baselines for `/` must be re-rendered in the official image.
+/** Quote / status / tracking-event tools shown to staff on the request page. */
+export function StaffRequestTools({ request, t }: { request: DetailLike; t: RequestCopy }) {
+  const router = useRouter();
+  const [message, setMessage] = useState("");
+  const inFlight = useRef(false);
+  const [amount, setAmount] = useState("");
+  const [customs, setCustoms] = useState(false);
+  const [days, setDays] = useState("7");
+  const [note, setNote] = useState("");
+  const [title, setTitle] = useState("");
+  const [place, setPlace] = useState("");
+  const { lang } = useI18n();
+  const tracking = TRACKING_COPY[lang];
+  const [occurredAt, setOccurredAt] = useState("");
+  const [nextAction, setNextAction] = useState("none");
+  const [estimateFrom, setEstimateFrom] = useState("");
+  const [estimateTo, setEstimateTo] = useState("");
+  const accepted = request.quotes.some((quote) => quote.status === "accepted");
+  const canQuote = ["received", "reviewing", "quoted"].includes(request.status);
 
-## UI refinement — 2026-10-14
+  async function run(data: Record<string, unknown>) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setMessage("");
+    try {
+      const result = await staffAction({ data: { ...data, ref: request.ref } });
+      setMessage("error" in result ? (t.err[String(result.error)] ?? t.err.invalid) : t.done);
+      if (!("error" in result)) await router.invalidate();
+    } catch {
+      setMessage(t.err.unavailable);
+    } finally {
+      inFlight.current = false;
+    }
+  }
+  function sendQuote(event: FormEvent) {
+    event.preventDefault();
+    void run({
+      action: "quote",
+      amountIqd: Number(amount),
+      customsIncluded: customs,
+      validDays: Number(days),
+      note,
+    });
+  }
+  function addEvent(event: FormEvent) {
+    event.preventDefault();
+    void run({
+      action: "event",
+      title,
+      place,
+      occurredAt: occurredAt ? new Date(occurredAt).toISOString() : "",
+      nextAction,
+      estimateFrom: estimateFrom ? new Date(estimateFrom).toISOString() : null,
+      estimateTo: estimateTo ? new Date(estimateTo).toISOString() : null,
+    }).then(() => {
+      setTitle("");
+      setPlace("");
+    });
+  }
 
-Home header row, section heads and (from 1200 px) hero copy share one inline edge (`--ref-pad`; hero uses container units). Both hero headline lines start at the eyebrow's edge in every script. Touch targets ≥ 44 px on phones: reference header controls 2.75rem, footer links/legal TOC/store heart/chips/market actions `--rl-control-h`. Home section heads stay baseline-aligned (centring them raised font-swap CLS). Featured products: 2 columns on tablets, 4 from 1024 px. Footer reserves bottom-bar space only on phones/tablets (the bottom bar is shown on every page, the reference home included, since 2026-10-19). [Report](../verification/ui-refinement-20261014.md).
-
-## European stores directory — 2026-10-22
-
-`/stores` discovery: country chip row (DE, CH, IT, FR, GB) and a logo-only retailer rail, both single rows that scroll sideways; removable active-filter chips with reset. Store cards: 48 px logo tile (logo ≤ 28 px, `object-fit: contain`), name, country · host, two-line categories, official-site secondary button, one primary Bring For Me action. Store grid has its own layout-lock count `storeColumns` 2/3/4 (`data-layout-cols="stores"`); product sample grid keeps `catalogueColumns`. Existing tokens only; no colour, typography or logo change. [Report](../verification/european-stores-20261022.md).
-
-## Marketplace refinement — 2026-10-22
-
-Store logos (rail and cards, and the request form's store row) are sized by `storeLogoSize` in `lib/stores.ts`: equal area at the logo's own proportions inside a max box (rail 900 px² in 76×24, cards 1100 px² in 80×28), as `width`/`height` attributes; rail tiles are one size (6 rem). Store cards: country and host on two single lines aligned to the card's start edge (never the LTR host's own), categories reserve two lines, one hairline above the two quiet links (same style, centred). Request form: store row (logo tile, name, host), buy/ship switch as two equal halves (`.rl-intent-switch`), sent state with status icon and system buttons. Existing tokens only. [Report](../verification/marketplace-refinement-20261022.md). Follow-up 2026-10-23: the card logo tile spans the whole card and the favourite is a round corner badge (44 px target), so wordmarks stay full size on 320–430 px phones.
-
-## Store discovery refinement — 2026-10-23 (PR #164, released)
-
-Owner-authorized substantial existing-UI refinement; official R&L logo and palette unchanged.
-`/stores`: compact three-step hero and direct store/product-link search; one in-content
-category row; country/audience filters next to results; retailer picker in a disclosure;
-filtered regional storefronts grouped by brand; one card action opens the existing native
-BottomSheet with region, official site, buy and self-purchased shipping. No illustrative
-catalogue or duplicate category directory on this page. Compact directory footer and menu
-resources. Existing responsive tokens/components/dark mode; no rebuild. See
-[verification](../verification/store-discovery-20261023.md) for the actual gate/release status.
+  return (
+    <section className="flex flex-col gap-5 rounded-2xl border-2 border-pine/40 bg-surface p-5">
+      {request.contact && (request.contact.name || request.contact.phone) ? (
+        <p className="text-sm">
+          <span className="text-muted">{t.customer}: </span>
+          {request.contact.name} · <bdi dir="ltr">{request.contact.phone}</bdi>
+        </p>
+      ) : null}
+      {canQuote ? (
+        <form onSubmit={sendQuote} className="grid gap-3 md:grid-cols-2">
+          <h3 className="font-bold md:col-span-2">{t.sendQuote}</h3>
+          <Field label={t.amount}>
+            <input
+              className={controlClass}
+              dir="ltr"
+              inputMode="numeric"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value.replace(/\D/g, ""))}
+              required
+            />
+          </Field>
+          <Field label={t.validDays}>
+            <input
+              className={controlClass}
+              dir="ltr"
+              type="number"
+              min={1}
+              max={30}
+              value={days}
+              onChange={(event) => setDays(event.target.value)}
+            />
+          </Field>
+          <label className="flex items-center gap-3 text-sm md:col-span-2">
+            <input
+              type="checkbox"
+              className="size-5"
+              checked={customs}
+              onChange={(event) => setCustoms(event.target.checked)}
+            />
+            {t.customsIncluded}
+          </label>
+          <Field label={t.note}>
+            <input
+              className={controlClass}
+              maxLength={500}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </Field>
+          <div className="flex items-end">
+            <button type="submit" className={btnPrimary}>
+              {t.sendQuote}
+            </button>
+          </div>
+        </form>
+      ) : null}
+      <div className="flex flex-col gap-2">
+        <h3 className="font-bold">{t.setStatus}</h3>
+        <div className="flex flex-wrap gap-2">
+          {STAFF_STATUSES.filter((status) =>
+            staffCanSet(request.status, status, request.kind, accepted),
+          ).map((status) => (
+            <button
+              key={status}
+              type="button"
+              className={status === "cancelled" ? btnGhost : btnPrimary}
+              onClick={() => run({ action: "status", status })}
+            >
+              {t.statuses[status]}
+            </button>
+          ))}
+        </div>
+        {!accepted ? <p className="text-xs text-muted">{t.needsAccept}</p> : null}
+      </div>
+      <form onSubmit={addEvent} className="grid gap-3 md:grid-cols-2">
+        <h3 className="font-bold md:col-span-2">{t.addEvent}</h3>
+        <Field label={t.eventTitle}>
+          <input
+            className={controlClass}
+            minLength={3}
+            maxLength={120}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            required
+          />
+        </Field>
+        <Field label={t.eventPlace}>
+          <input
+            className={controlClass}
+            maxLength={80}
+            value={place}
+            onChange={(event) => setPlace(event.target.value)}
+          />
+        </Field>
+        <Field label={tracking.occurred}>
+          <input
+            className={controlClass}
+            type="datetime-local"
+            dir="ltr"
+            value={occurredAt}
+            required
+            onChange={(e) => setOccurredAt(e.target.value)}
+          />
+        </Field>
+        <Field label={tracking.action}>
+          <select
+            className={controlClass}
+            value={nextAction}
+            onChange={(e) => setNextAction(e.target.value)}
+          >
+            {(["none", "wait", "invoice", "contact", "delivery"] as const).map((action) => (
+              <option key={action} value={action}>
+                {tracking[action]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={tracking.from}>
+          <input
+            className={controlClass}
+            type="datetime-local"
+            dir="ltr"
+            value={estimateFrom}
+            onChange={(e) => setEstimateFrom(e.target.value)}
+          />
+        </Field>
+        <Field label={tracking.to}>
+          <input
+            className={controlClass}
+            type="datetime-local"
+            dir="ltr"
+            value={estimateTo}
+            onChange={(e) => setEstimateTo(e.target.value)}
+          />
+        </Field>
+        <div>
+          <button type="submit" className={btnGhost}>
+            {t.save}
+          </button>
+        </div>
+      </form>
+      {message ? (
+        <p role="status" className="text-sm">
+          {message}
+        </p>
+      ) : null}
+    </section>
+  );
+}
