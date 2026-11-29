@@ -29,35 +29,144 @@ Below 1024px the header is one 64px brand-red row (menu, logo, search button, la
 
 ## Shipping separation (source change pending release, 2026-10-12)
 
-`components/shipping-page.tsx` and `styles/shipping.css` own the `/quote` presentation. `components/bazaar-page.tsx` owns the store catalogue. Shipping forms and tracking are no longer embedded in the homepage; its shopping/shipping buttons navigate to separate routes. The full quote uses route/package/options sections, stacked mobile cards and a sticky desktop input column. Pricing logic and brand assets are unchanged. See [verification report](../redesign/shipping-separation.md).
-
-## R&L AI ownership and verification — 2026-10-13
-
-AI-scoped white/red restrained cards, existing tokens and official brand; reuse existing Vazirmatn v33.003 variable WOFF2 only inside assistant/image UI. Global Noto/Inter, homepage, header/footer and assets unchanged. Only 27 intentional `/ai` baselines updated in official Playwright 1.63 image after visual review. Keep correct RTL and bidi-isolated mixed text. See [verification report](../ai/rl-ai-verification-20261013.md).
-
-## Reference homepage — 2026-10-14
-
-`components/ref-home.tsx` + `styles/ref-home.css` (unlayered, scoped to `.rl-ref*`) own the home; `SiteHeader reference` renders the five-control header (physical order logo · language · search · R&L AI · menu, row isolated `dir="ltr"` while `<html dir>` stays rtl). Homepage-scoped font: Vazirmatn v33.003 (other routes keep Noto Sans Arabic). Measurements and evidence: [RL_REFERENCE_MEASUREMENTS.md](../implementation/RL_REFERENCE_MEASUREMENTS.md). The layout lock measures the reference header (`data-layout="ref-header"`, 64/98/98px) and exempts `.rl-ref` from the type-scale and image-ratio checks (`data-layout-exempt`); screenshot baselines for `/` must be re-rendered in the official image.
-
-## UI refinement — 2026-10-14
-
-Home header row, section heads and (from 1200 px) hero copy share one inline edge (`--ref-pad`; hero uses container units). Both hero headline lines start at the eyebrow's edge in every script. Touch targets ≥ 44 px on phones: reference header controls 2.75rem, footer links/legal TOC/store heart/chips/market actions `--rl-control-h`. Home section heads stay baseline-aligned (centring them raised font-swap CLS). Featured products: 2 columns on tablets, 4 from 1024 px. Footer reserves bottom-bar space only on phones/tablets (the bottom bar is shown on every page, the reference home included, since 2026-10-19). [Report](../verification/ui-refinement-20261014.md).
-
-## European stores directory — 2026-10-22
-
-`/stores` discovery: country chip row (DE, CH, IT, FR, GB) and a logo-only retailer rail, both single rows that scroll sideways; removable active-filter chips with reset. Store cards: 48 px logo tile (logo ≤ 28 px, `object-fit: contain`), name, country · host, two-line categories, official-site secondary button, one primary Bring For Me action. Store grid has its own layout-lock count `storeColumns` 2/3/4 (`data-layout-cols="stores"`); product sample grid keeps `catalogueColumns`. Existing tokens only; no colour, typography or logo change. [Report](../verification/european-stores-20261022.md).
-
-## Marketplace refinement — 2026-10-22
-
-Store logos (rail and cards, and the request form's store row) are sized by `storeLogoSize` in `lib/stores.ts`: equal area at the logo's own proportions inside a max box (rail 900 px² in 76×24, cards 1100 px² in 80×28), as `width`/`height` attributes; rail tiles are one size (6 rem). Store cards: country and host on two single lines aligned to the card's start edge (never the LTR host's own), categories reserve two lines, one hairline above the two quiet links (same style, centred). Request form: store row (logo tile, name, host), buy/ship switch as two equal halves (`.rl-intent-switch`), sent state with status icon and system buttons. Existing tokens only. [Report](../verification/marketplace-refinement-20261022.md). Follow-up 2026-10-23: the card logo tile spans the whole card and the favourite is a round corner badge (44 px target), so wordmarks stay full size on 320–430 px phones.
-
-## Store discovery refinement — 2026-10-23 (PR #164, released)
-
-Owner-authorized substantial existing-UI refinement; official R&L logo and palette unchanged.
-`/stores`: compact three-step hero and direct store/product-link search; one in-content
-category row; country/audience filters next to results; retailer picker in a disclosure;
-filtered regional storefronts grouped by brand; one card action opens the existing native
-BottomSheet with region, official site, buy and self-purchased shipping. No illustrative
-catalogue or duplicate category directory on this page. Compact directory footer and menu
-resources. Existing responsive tokens/components/dark mode; no rebuild. See
-[verification](../verification/store-discovery-20261023.md) for the actual gate/release status.
+`components/shipping-page.tsx` and `styles/shipping.css` own the `/quote` presentation. `components/bazaar-page.tsx` owns the store catalogue. Shipping forms and tracking are no l…16011 tokens truncated…اڵا، سکاڵا یان کۆدی داواکاری",
+    searchHint: "گەڕان تەنها لەو تۆمارانە دەکات کە لەم داشبۆردە بارکراون.",
+    noMatches: "هیچ تۆمارێکی بارکراو لەگەڵ ئەم گەڕانەدا نەگونجا.",
+  },
+  ku: {
+    lede: "Dîtineke zelal ji rewşa R&L û karên li benda vekolînê.",
+    overview: "Kurte",
+    overviewLede: "Hejmara zindî ya daneya platformê.",
+    activeUsers: "Hesabên çalak",
+    approvedSellers: "Firoşkarên pejirandî",
+    publishedProducts: "Berhemên weşandî",
+    pendingActions: "Karên li bendê",
+    addUser: "Hesabekî bikarhêner zêde bike",
+    queues: "Rêzikên vekolînê",
+    queuesLede: "Rêzikekê hilbijêre da ku tomarên dawî vekolîn û biryar bidî.",
+    sellerRequests: "Daxwazên firoşkar û rolan",
+    productsToReview: "Berhemên li benda vekolînê",
+    offersToReview: "Pêşniyarên li benda vekolînê",
+    reviewsToReview: "Nirxandinên li benda vekolînê",
+    openReports: "Gilîyên vekirî",
+    receivedRequests: "Daxwazên nû",
+    latestRequests: "Daxwazên dawî",
+    noRequests: "Hê daxwazek nehatiye.",
+    allRequests: "Rêzika daxwazan veke",
+    limitedList: "Lîste heta 20 tomar nîşan dide; hejmar li ser rêzikê tevahî ye.",
+    queueEmpty: "Di vê rêzikê de tu tomar li bendê nîne.",
+    searchLabel: "Di tomarên barkirî û daxwazan de bigere",
+    searchPlaceholder: "Li nav, berhem, gilî an referansa daxwazê bigere",
+    searchHint: "Gerin tenê tomarên ku niha di dashboardê de barkirî ne kontrol dike.",
+    noMatches: "Tu tomarên barkirî bi vê lêgerînê re li hev nehatin.",
+  },
+  en,
+  de: {
+    lede: "Ein klarer Überblick über R&L und die anstehenden Aufgaben.",
+    overview: "Übersicht",
+    overviewLede: "Aktuelle Zahlen aus der Plattformdatenbank.",
+    activeUsers: "Aktive Konten",
+    approvedSellers: "Freigegebene Verkäufer",
+    publishedProducts: "Veröffentlichte Produkte",
+    pendingActions: "Offene Aufgaben",
+    addUser: "Benutzerkonto hinzufügen",
+    queues: "Prüfwarteschlangen",
+    queuesLede: "Wählen Sie eine Warteschlange, um aktuelle Einträge zu prüfen und zu bearbeiten.",
+    sellerRequests: "Verkäufer- und Rollen-Anfragen",
+    productsToReview: "Zu prüfende Produkte",
+    offersToReview: "Zu prüfende Angebote",
+    reviewsToReview: "Zu prüfende Bewertungen",
+    openReports: "Offene Meldungen",
+    receivedRequests: "Neue Anfragen",
+    latestRequests: "Neueste Anfragen",
+    noRequests: "Es sind noch keine Anfragen eingegangen.",
+    allRequests: "Anfragen öffnen",
+    limitedList: "Die Liste zeigt bis zu 20 Einträge. Das Abzeichen zeigt die Gesamtzahl.",
+    queueEmpty: "In dieser Warteschlange wartet nichts.",
+    searchLabel: "Geladene Prüfeinträge und Anfragen durchsuchen",
+    searchPlaceholder: "Namen, Produkte, Meldungen oder Referenzen suchen",
+    searchHint: "Die Suche berücksichtigt die aktuell in diesem Dashboard geladenen Einträge.",
+    noMatches: "Keine geladenen Einträge passen zu dieser Suche.",
+  },
+  ar: {
+    lede: "نظرة واضحة على عمليات R&L والمهام التي تنتظر المراجعة.",
+    overview: "نظرة عامة",
+    overviewLede: "أعداد مباشرة من قاعدة بيانات المنصة.",
+    activeUsers: "الحسابات النشطة",
+    approvedSellers: "البائعون المعتمدون",
+    publishedProducts: "المنتجات المنشورة",
+    pendingActions: "المهام التي تحتاج إلى متابعة",
+    addUser: "إضافة حساب مستخدم",
+    queues: "قوائم المراجعة",
+    queuesLede: "اختر قائمة لمراجعة أحدث العناصر واتخاذ إجراء.",
+    sellerRequests: "طلبات البائعين والأدوار",
+    productsToReview: "منتجات للمراجعة",
+    offersToReview: "عروض للمراجعة",
+    reviewsToReview: "تقييمات للمراجعة",
+    openReports: "البلاغات المفتوحة",
+    receivedRequests: "الطلبات الجديدة",
+    latestRequests: "أحدث الطلبات",
+    noRequests: "لم تصل أي طلبات بعد.",
+    allRequests: "فتح قائمة الطلبات",
+    limitedList: "تعرض القائمة حتى 20 عنصراً. يشير الشريط إلى العدد الكامل.",
+    queueEmpty: "لا توجد عناصر تنتظر في هذه القائمة.",
+    searchLabel: "ابحث في عناصر المراجعة والطلبات المحمّلة",
+    searchPlaceholder: "ابحث بالاسم أو المنتج أو البلاغ أو مرجع الطلب",
+    searchHint: "يشمل البحث العناصر المحمّلة حالياً في لوحة التحكم فقط.",
+    noMatches: "لا توجد عناصر محمّلة تطابق هذا البحث.",
+  },
+  fa: {
+    lede: "نمایی روشن از وضعیت R&L و کارهای در انتظار بررسی.",
+    overview: "نمای کلی",
+    overviewLede: "آمار زنده از پایگاه دادهٔ پلتفرم.",
+    activeUsers: "حساب‌های فعال",
+    approvedSellers: "فروشندگان تأییدشده",
+    publishedProducts: "کالاهای منتشرشده",
+    pendingActions: "کارهای نیازمند پیگیری",
+    addUser: "افزودن حساب کاربری",
+    queues: "صف‌های بررسی",
+    queuesLede: "برای بررسی موارد تازه و انجام اقدام، یک صف را انتخاب کنید.",
+    sellerRequests: "درخواست‌های فروشنده و نقش",
+    productsToReview: "کالاهای در انتظار بررسی",
+    offersToReview: "پیشنهادهای در انتظار بررسی",
+    reviewsToReview: "نظرهای در انتظار بررسی",
+    openReports: "گزارش‌های باز",
+    receivedRequests: "درخواست‌های تازه",
+    latestRequests: "آخرین درخواست‌ها",
+    noRequests: "هنوز درخواستی نرسیده است.",
+    allRequests: "باز کردن صف درخواست‌ها",
+    limitedList: "فهرست حداکثر ۲۰ مورد را نشان می‌دهد؛ نشانگر تعداد کامل صف را دارد.",
+    queueEmpty: "موردی در این صف منتظر نیست.",
+    searchLabel: "جستجو در موارد بارگذاری‌شده و درخواست‌ها",
+    searchPlaceholder: "جستجو با نام، کالا، گزارش یا کد درخواست",
+    searchHint: "جستجو فقط مواردی را بررسی می‌کند که اکنون در داشبورد بارگذاری شده‌اند.",
+    noMatches: "مورد بارگذاری‌شده‌ای با این جستجو پیدا نشد.",
+  },
+  tr: {
+    lede: "R&L işlemlerini ve inceleme bekleyen işleri net biçimde görün.",
+    overview: "Genel bakış",
+    overviewLede: "Platform veritabanından güncel sayılar.",
+    activeUsers: "Etkin hesaplar",
+    approvedSellers: "Onaylı satıcılar",
+    publishedProducts: "Yayımlanan ürünler",
+    pendingActions: "İlgilenilmesi gereken işler",
+    addUser: "Kullanıcı hesabı ekle",
+    queues: "İnceleme kuyrukları",
+    queuesLede: "Son kayıtları incelemek ve işlem yapmak için bir kuyruk seçin.",
+    sellerRequests: "Satıcı ve rol istekleri",
+    productsToReview: "İncelenecek ürünler",
+    offersToReview: "İncelenecek teklifler",
+    reviewsToReview: "İncelenecek değerlendirmeler",
+    openReports: "Açık bildirimler",
+    receivedRequests: "Yeni istekler",
+    latestRequests: "Son istekler",
+    noRequests: "Henüz istek gelmedi.",
+    allRequests: "İstek kuyruğunu aç",
+    limitedList: "Liste en fazla 20 kayıt gösterir. Rozet toplam sayıyı gösterir.",
+    queueEmpty: "Bu kuyrukta bekleyen kayıt yok.",
+    searchLabel: "Yüklenen inceleme kayıtlarında ve isteklerde ara",
+    searchPlaceholder: "Ad, ürün, bildirim veya istek referansı ara",
+    searchHint: "Arama yalnızca bu panoda şu anda yüklenmiş kayıtları kontrol eder.",
+    noMatches: "Yüklenmiş kayıtlar arasında eşleşme yok.",
+  },
+};
