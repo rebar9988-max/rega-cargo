@@ -12,11 +12,30 @@ import { STAFF_STATUSES, staffCanSet } from "@/lib/requests/validate";
 type Rows = Awaited<ReturnType<typeof staffList>>;
 
 /** Staff queue on /admin. The server refuses non-staff; this only renders what it returns. */
-export function StaffRequestList({ initial }: { initial: Rows | null }) {
+export function StaffRequestList({
+  initial,
+  searchQuery = "",
+  noMatches,
+}: {
+  initial: Rows | null;
+  searchQuery?: string;
+  noMatches?: string;
+}) {
   const { lang } = useI18n();
   const t = REQUEST_COPY[lang];
   const [rows, setRows] = useState(initial);
   const [filter, setFilter] = useState("");
+  const query = searchQuery.trim().toLowerCase();
+  const visibleRequests =
+    rows && !("error" in rows)
+      ? rows.requests.filter((row) =>
+          [row.ref, row.kind, row.status, row.name, row.title].some((value) =>
+            String(value ?? "")
+              .toLowerCase()
+              .includes(query),
+          ),
+        )
+      : [];
   async function load(status: string) {
     setFilter(status);
     setRows(await staffList({ data: { status } }));
@@ -46,8 +65,11 @@ export function StaffRequestList({ initial }: { initial: Rows | null }) {
       {rows && !("error" in rows) && rows.requests.length === 0 ? (
         <p className="text-sm text-muted">{t.empty}</p>
       ) : null}
+      {rows && !("error" in rows) && rows.requests.length > 0 && visibleRequests.length === 0 ? (
+        <p className="text-sm text-muted">{noMatches ?? t.empty}</p>
+      ) : null}
       {rows && !("error" in rows)
-        ? rows.requests.map((row) => (
+        ? visibleRequests.map((row) => (
             <Link
               key={row.ref}
               to="/account/$ref"
