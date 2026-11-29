@@ -205,3 +205,6 @@ Version `13b74c75-3728-4333-92e4-a7aa8723e4f0`, **100% traffic**, created 2026-1
 18:20:14 UTC. This replaces the earlier session-specific "allocation unverified" status.
 Production browser proof: 35/35 passed (26 Chromium/Firefox journeys + 9 WebKit iPhone/iPad and Chromium desktop cases; run 40106077322). No deployment/settings/data mutation needed.
 [evidence](../verification/store-discovery-20261023.md).
+# 2026-11-29 — Admin dashboard overview (no release)
+
+The R&L `/admin` dashboard update is on branch `codex/admin-dashboard-overview-20261129`; no deploy or migration occurred. Local typecheck, lint (4 existing warnings), and `build:dev` passed; tests were not run. `/dr` sign-in and production remain unchanged. Review the draft PR before any merge/deploy.
