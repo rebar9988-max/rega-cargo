@@ -270,7 +270,11 @@ export async function overview(sql: Sql, now = new Date()) {
        count(*) filter (where status in ('accepted','picked_up','on_the_way'))::int as active,
        count(*) filter (where status = 'delivered')::int as completed,
        count(*) filter (where status = 'cancelled')::int as cancelled
-     from (select status from delivery_requests union all select status from transport_requests) as jobs`,
+     from (
+       select status from delivery_requests where archived_at is null
+       union all
+       select status from transport_requests where archived_at is null
+     ) as jobs`,
   ))[0];
   const pipeline = await sql.query<{ currency: string; cents: number }>(`select currency, coalesce(sum(value_cents),0)::bigint as cents from crm_deals where stage not in ('won','lost') group by currency order by currency`);
   const unpaid = await sql.query<{ currency: string; cents: number }>(`select currency, coalesce(sum(amount_cents),0)::bigint as cents from crm_invoices where status in ('sent','overdue') group by currency order by currency`);

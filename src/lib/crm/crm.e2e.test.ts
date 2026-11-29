@@ -270,10 +270,11 @@ describe("statistics and the owner-only entry", () => {
       ('dash-delivery-active', 'crm-buyer', 'A', 'B', 'Box', 'picked_up')`);
     await sql.query(`insert into transport_requests(id, user_id, origin, destination, load_desc, status) values
       ('dash-transport-done', 'crm-buyer', 'A', 'B', 'Load', 'delivered')`);
+    await sql.query(`update delivery_requests set archived_at = now() where id = 'dash-delivery-pending'`);
 
     const data = await overview(sql, NOW);
     assert.deepEqual(data.requests, { all: 4, new: 1, pending: 1, active: 1, completed: 1, cancelled: 0 });
-    assert.deepEqual(data.deliveries, { all: 3, pending: 1, active: 1, completed: 1, cancelled: 0 });
+    assert.deepEqual(data.deliveries, { all: 2, pending: 0, active: 1, completed: 1, cancelled: 0 });
   });
 
   it("answers the owner and refuses everybody else, whatever they send", async () => {
