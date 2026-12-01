@@ -451,6 +451,13 @@ function AdminSignedIn({
             </div>
           ) : null}
           {market.superAdmin ? (
+            <div className="scroll-mt-24">
+              <a href="/dr/finance" className={btnGhost}>
+                R&amp;L Finance
+              </a>
+            </div>
+          ) : null}
+          {market.superAdmin ? (
             <div id="admin-platform" className="scroll-mt-24">
               <PlatformAdmin key={platformResource} initialResource={platformResource} />
             </div>
