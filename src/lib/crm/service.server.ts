@@ -79,8 +79,9 @@ export async function saveEntity(sql: Sql, actor: string, entity: EntityKey, id:
     if (existing) {
       mutation = `update ${def.table} set ${entries.map(([k, v]) => `${columnOf(k)} = ${val(v)}`).join(", ")}, updated_at = now() where id = ${val(recordId)} returning id`;
     } else {
-      const cols = ["id", ...entries.map(([k]) => columnOf(k))];
-      const vals = [val(recordId), ...entries.map(([, v]) => val(v))];
+      // Keep creation timestamps deterministic with the operation clock (also used for derived fields).
+      const cols = ["id", "created_at", ...entries.map(([k]) => columnOf(k))];
+      const vals = [val(recordId), val(now), ...entries.map(([, v]) => val(v))];
       mutation = `insert into ${def.table} (${cols.join(", ")}) values (${vals.join(", ")}) returning id`;
     }
     const rows = await sql.query<{ id: string }>(

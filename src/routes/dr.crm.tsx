@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { seo } from "@/lib/seo";
 import { viewerState } from "@/lib/viewer/api";
 import type { CrmOverview } from "@/lib/crm/types";
+import { FinancialCalculator } from "@/components/financial-calculator";
 
 /**
  * R&L CRM at /dr/crm — owner only. Signed-out visitors are sent to the /dr entrance; a signed-in account that is
@@ -30,6 +31,7 @@ function CrmPage() {
   const t = crmCopy(lang);
   return (
     <Shell>
+      {data.overview ? <FinancialCalculator /> : null}
       <PageHeader kicker="R&L" title={t("title")} lede={data.overview ? t("lede") : data.error === "forbidden" ? t("forbidden") : t("unavailable")} />
       {data.overview ? <CrmConsole initial={data.overview} /> : null}
     </Shell>

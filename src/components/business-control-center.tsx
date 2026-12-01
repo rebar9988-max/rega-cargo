@@ -16,6 +16,7 @@ import type { CrmOverview } from "@/lib/crm/types";
 import { controlCenterCopy } from "@/lib/crm/control-center-copy";
 import { ADMIN_DASHBOARD_COPY } from "@/lib/admin/dashboard-copy";
 import { useI18n } from "@/lib/i18n";
+import { FinancialCalculator } from "@/components/financial-calculator";
 
 type Metric = { label: string; value: number; href: string };
 
@@ -61,6 +62,7 @@ export function BusinessControlCenter({ initial }: { initial: CrmOverview }) {
 
   return (
     <Shell>
+      <FinancialCalculator />
       <PageHeader kicker="R&L" title={c.title} lede={c.lede} />
       <div className="page flex flex-col gap-7 py-6">
         <section aria-labelledby="control-metrics-title" className="flex flex-col gap-3">
