@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { HeroSilk } from "./hero-silk";
+import { FeaturedCoverflow } from "./featured-coverflow";
 import { Icon } from "./ui";
 import { responsiveImage } from "@/lib/images";
 import { useI18n } from "@/lib/i18n";
@@ -137,10 +138,10 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
             </Link>
           }
         />
-        <ul className="rl-ref-products">
+        <FeaturedCoverflow label={c.featuredTitle}>
           {listed.length
             ? listed.map((item) => (
-                <li key={item.slug} className="rl-ref-product" data-product={item.slug}>
+                <div key={item.slug} className="rl-ref-product" data-product={item.slug}>
                   <Link
                     to="/market/$slug"
                     params={{ slug: item.slug }}
@@ -177,10 +178,10 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
                       <Icon as={ShoppingCart} />
                     </Link>
                   </div>
-                </li>
+                </div>
               ))
             : featured.map((good) => (
-                <li key={good.id} className="rl-ref-product" data-good={good.id}>
+                <div key={good.id} className="rl-ref-product" data-good={good.id}>
                   <Link
                     to="/stores/request"
                     search={{ store: good.storeId, intent: "buy", item: good.id }}
@@ -212,9 +213,9 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
                       <Icon as={ShoppingCart} />
                     </Link>
                   </div>
-                </li>
+                </div>
               ))}
-        </ul>
+        </FeaturedCoverflow>
       </section>
 
       <section className="rl-ref-banners" aria-label={`${c.bringTitle} · R&L CARE+`}>
