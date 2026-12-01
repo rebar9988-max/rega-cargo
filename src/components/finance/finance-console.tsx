@@ -27,6 +27,11 @@ export function FinanceConsole({ initial }: { initial: Overview }) {
   const [exchangeTo, setExchangeTo] = useState("USD");
   const [rate, setRate] = useState<ReferenceRate | null>(null);
   const [preview, setPreview] = useState<Row | null>(null);
+  const [transactions, setTransactions] = useState(initial.recent);
+  const [transactionPage, setTransactionPage] = useState(1);
+  const [transactionTotal, setTransactionTotal] = useState(initial.transactionCount);
+  const [transactionCurrency, setTransactionCurrency] = useState("");
+  const [auditRows, setAuditRows] = useState<Row[] | null>(null);
   const submitLock = useRef(false);
   const requestKeys = useRef(new WeakMap<HTMLFormElement, string>());
   const accounts = useMemo(() => overview.accounts.filter((a) => a.currency === currency), [overview.accounts, currency]);
@@ -34,6 +39,30 @@ export function FinanceConsole({ initial }: { initial: Overview }) {
     const r = await call({ op: "overview" });
     if (r.data) setOverview(r.data as unknown as Overview);
     else setStatus(errorMessage(r.error));
+  }
+  async function loadTransactions(page = 1, currency = transactionCurrency) {
+    const result = await call({ op:"list", page, pageSize:30, currency });
+    if (result.data) {
+      setTransactions(Array.isArray(result.data.rows) ? result.data.rows as Row[] : []);
+      setTransactionPage(Number(result.data.page ?? 1));
+      setTransactionTotal(Number(result.data.total ?? 0));
+    } else setStatus(errorMessage(result.error));
+  }
+  async function reverseJournal(journalId: string) {
+    const reason = window.prompt("هۆکاری تۆمارکردنی مامەڵەی پێچەوانە بنووسە");
+    if (!reason || reason.trim().length < 3) return;
+    if (!window.confirm("مامەڵەی پێچەوانە لە مێژووی دارایی تۆمار بکرێت؟")) return;
+    setBusy(true);
+    const result = await call({ op:"reverse", journalId, reason:reason.trim(), idempotencyKey:key() });
+    setBusy(false);
+    if (result.error) { setStatus(errorMessage(result.error)); return; }
+    setStatus("مامەڵەی پێچەوانە بە سەرکەوتوویی تۆمار کرا");
+    await refresh(); await loadTransactions(transactionPage);
+  }
+  async function loadAudit() {
+    const result = await call({ op:"audit" });
+    if (result.data) setAuditRows(Array.isArray(result.data.rows) ? result.data.rows as Row[] : []);
+    else setStatus(errorMessage(result.error));
   }
   async function submit(event: FormEvent<HTMLFormElement>, op: string) {
     event.preventDefault();
@@ -151,7 +180,8 @@ export function FinanceConsole({ initial }: { initial: Overview }) {
         <h2 className="text-lg font-bold">پێشبینی و تەسفیەی مانگانە</h2>
         <form className="flex flex-wrap items-end gap-3" onSubmit={previewClose}><label>مانگ<input name="period" type="month" className={controlClass} required /></label><button className={btnGhost} disabled={busy}>پیشاندانی ڕاپۆرت</button></form>
         {preview ? <div className="grid gap-3"><p>مامەڵەکان: {label(preview.transactionCount)} · {preview.alreadyClosed ? "ئەم مانگە پێشتر داخراوە" : preview.hasData ? "داتای ڕاستەقینە هەیە" : "هیچ مامەڵەیەک نییە"}</p>
-          {Array.isArray(preview.report) && preview.report.length ? <div className="overflow-x-auto"><table className="w-full min-w-full text-sm"><thead><tr><th>دراو</th><th>باڵانسی سەرەتایی</th><th>فرۆشتن</th><th>کڕین</th><th>داهات</th><th>خەرجی</th><th>قازانج/زیان</th><th>باڵانسی کۆتایی</th></tr></thead><tbody>{(preview.report as Row[]).map((r) => <tr key={label(r.currency)}><td dir="ltr">{label(r.currency)}</td>{["openingBalance","sales","purchases","income","expenses","profitLoss","closingBalance"].map((k) => <td key={k} className="p-2 text-end tabular-nums" dir="ltr">{label(r[k])}</td>)}</tr>)}</tbody></table></div> : <p>ڕاپۆرتی ئەم مانگە بەتاڵە.</p>}
+          {Array.isArray(preview.report) && preview.report.length ? <div className="overflow-x-auto"><table className="w-full min-w-full text-sm"><thead><tr><th>دراو</th><th>کاشی سەرەتا</th><th>والێتی سەرەتا</th><th>فرۆشتن</th><th>کڕین</th><th>داهات</th><th>خەرجی</th><th>قازانج/زیان</th><th>کاشی کۆتایی</th><th>والێتی کۆتایی</th></tr></thead><tbody>{(preview.report as Row[]).map((r) => <tr key={label(r.currency)}><td dir="ltr">{label(r.currency)}</td>{["openingCash","openingWallet","sales","purchases","income","expenses","profitLoss","closingCash","closingWallet"].map((k) => <td key={k} className="p-2 text-end tabular-nums" dir="ltr">{label(r[k])}</td>)}</tr>)}</tbody></table></div> : <p>ڕاپۆرتی ئەم مانگە بەتاڵە.</p>}
+          {Array.isArray(preview.previousReport) && (preview.previousReport as Row[]).length ? <div className="grid gap-2"><h3 className="font-semibold">بەراوردی مانگی پێشوو · {label(preview.previousPeriod).slice(0,7)}</h3><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>دراو</th><th>قازانج/زیان</th><th>کاشی کۆتایی</th><th>والێتی کۆتایی</th></tr></thead><tbody>{(preview.previousReport as Row[]).map((r) => <tr key={label(r.currency)}><td dir="ltr">{label(r.currency)}</td>{["profitLoss","closingCash","closingWallet"].map((k) => <td key={k} className="p-2 text-end tabular-nums" dir="ltr">{label(r[k])}</td>)}</tr>)}</tbody></table></div></div> : null}
           {preview.hasData === true && preview.alreadyClosed !== true ? <button className={btnPrimary} type="button" disabled={busy} onClick={closeMonth}>پشتڕاستکردنەوە و داخستنی مانگ</button> : null}
           {Array.isArray(preview.report) && preview.report.length ? <button className={btnGhost} type="button" onClick={() => downloadCsv(preview)}>هەناردەکردنی CSV</button> : null}
           <button className={btnGhost} type="button" onClick={() => window.print()}>چاپ / PDF</button>
@@ -160,7 +190,11 @@ export function FinanceConsole({ initial }: { initial: Overview }) {
 
       <section className={`${card} grid gap-3`}><h2 className="text-lg font-bold">مێژووی تەسفیە</h2>{overview.closures.length ? <ul className="grid gap-2">{overview.closures.map((c, i) => <li className="flex justify-between gap-2 border-b border-line py-2" key={label(c.id) || i}><span>{label(c.period_start)}</span><time dir="ltr">{label(c.created_at).slice(0,16).replace("T"," ")}</time></li>)}</ul> : <p className="text-sm text-muted">هێشتا هیچ تەسفیەیەک داخراو نییە.</p>}</section>
 
-      <section className={`${card} grid gap-3`}><h2 className="text-lg font-bold">مامەڵە نوێیەکان</h2>{overview.recent.length ? <ul className="grid gap-2">{overview.recent.map((j, i) => <li key={label(j.id) || i} className="flex flex-wrap justify-between gap-2 border-b border-line py-2"><span>{label(j.description)} · {label(j.kind)}</span><time dir="ltr">{label(j.occurred_at).slice(0,16).replace("T"," ")}</time></li>)}</ul> : <p className="text-sm text-muted">هێشتا هیچ مامەڵەیەک تۆمار نەکراوە.</p>}</section>
+      <section className={`${card} grid gap-3`}><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">مێژووی مامەڵە داراییەکان</h2><label>فلتەری دراو<select className={controlClass} value={transactionCurrency} onChange={(e) => { setTransactionCurrency(e.target.value); void loadTransactions(1,e.target.value); }}><option value="">هەموو دراوەکان</option><option>EUR</option><option>USD</option><option>IQD</option></select></label></div>
+        {transactions.length ? <ul className="grid gap-2">{transactions.map((j, i) => <li key={label(j.id) || i} className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2"><span>{label(j.description)} · {label(j.kind)} · {label(j.id).slice(0,8)}</span><div className="flex items-center gap-3"><time dir="ltr">{label(j.occurred_at).slice(0,16).replace("T"," ")}</time>{j.kind !== "reversal" && !j.reversal_of ? <button className="text-sm underline" type="button" disabled={busy} onClick={() => void reverseJournal(label(j.id))}>پێچەوانەکردنەوە</button> : null}</div></li>)}</ul> : <p className="text-sm text-muted">هێشتا هیچ مامەڵەیەک تۆمار نەکراوە.</p>}
+        <div className="flex flex-wrap items-center gap-3"><button className={btnGhost} type="button" disabled={busy || transactionPage <= 1} onClick={() => void loadTransactions(transactionPage - 1)}>پێشوو</button><span dir="ltr">{transactionPage} / {Math.max(1,Math.ceil(transactionTotal / 30))}</span><button className={btnGhost} type="button" disabled={busy || transactionPage * 30 >= transactionTotal} onClick={() => void loadTransactions(transactionPage + 1)}>دواتر</button></div>
+      </section>
+      <section className={`${card} grid gap-3`}><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">Audit Log ـی دارایی</h2><button className={btnGhost} type="button" disabled={busy} onClick={() => void loadAudit()}>نوێکردنەوە</button></div>{auditRows ? auditRows.length ? <ul className="grid gap-2">{auditRows.map((row,i)=><li className="flex flex-wrap justify-between gap-2 border-b border-line py-2 text-sm" key={label(row.id)||i}><span>{label(row.action)} · {label(row.entity_id)} · {label(row.actor_id)}</span><time dir="ltr">{label(row.created_at).slice(0,16).replace("T"," ")}</time></li>)}</ul> : <p className="text-sm text-muted">هێشتا تۆماری audit نییە.</p> : <p className="text-sm text-muted">بۆ بینینی تۆمارە نەگۆڕەکانی گۆڕانکاری، نوێکردنەوە بکە.</p>}</section>
     </div>
   );
 }
@@ -173,7 +207,7 @@ function errorMessage(code: string | null) {
 function downloadCsv(preview: Row) {
   const rows = Array.isArray(preview.report) ? preview.report as Row[] : [];
   if (!rows.length) return;
-  const columns = ["currency","openingBalance","sales","purchases","income","expenses","profitLoss","receivables","payables","closingBalance","transactionCount"];
+  const columns = ["currency","openingCash","openingWallet","sales","purchases","income","expenses","profitLoss","receivables","payables","closingCash","closingWallet","transactionCount"];
   const escape = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
   const csv = [columns.join(","), ...rows.map((row) => columns.map((col) => escape(row[col])).join(","))].join("\r\n");
   const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));

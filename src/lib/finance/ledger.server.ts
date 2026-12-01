@@ -293,12 +293,17 @@ export async function manageFinance(sql: Sql, actor: string, input: Record<strin
     const period = isoDate(input.period);
     if (new Date(`${period}T00:00:00Z`) >= new Date(`${new Date().toISOString().slice(0,7)}-01T00:00:00Z`)) throw new FinanceError("period-not-ended");
     const end = new Date(Date.UTC(Number(period.slice(0,4)),Number(period.slice(5,7)),1)).toISOString();
+    const previousDate = new Date(`${period}T00:00:00.000Z`);
+    previousDate.setUTCMonth(previousDate.getUTCMonth() - 1);
+    const previousPeriod = previousDate.toISOString().slice(0,10);
     const start = `${period}T00:00:00.000Z`;
     const count = Number((await sql.query<{ count:number }>(`select count(*)::int as count from finance_journals where occurred_at >= $1::timestamptz and occurred_at < $2::timestamptz`,[start,end]))[0]?.count ?? 0);
     const existing = (await sql.query<{id:string;report:unknown;created_at:string}>(`select id,report,created_at from finance_monthly_closures where period_start=$1::date`,[period]))[0];
     const report = existing ? (typeof existing.report === "string" ? JSON.parse(existing.report) : existing.report) : (await sql.query<{report:unknown}>(`select rl_finance_month_report($1::date) as report`,[period]))[0]?.report;
     const normalized = typeof report === "string" ? JSON.parse(report) : report;
-    return { periodStart:period,periodEnd:end.slice(0,10),transactionCount:count,report:normalized??[],alreadyClosed:!!existing,closedAt:existing?.created_at??null,hasData:count>0 };
+    const previous = (await sql.query<{report:unknown}>(`select rl_finance_month_report($1::date) as report`,[previousPeriod]))[0]?.report;
+    const previousNormalized = typeof previous === "string" ? JSON.parse(previous) : previous;
+    return { periodStart:period,periodEnd:end.slice(0,10),previousPeriod,previousReport:previousNormalized??[],transactionCount:count,report:normalized??[],alreadyClosed:!!existing,closedAt:existing?.created_at??null,hasData:count>0 };
   }
   if (op === "closeMonth") {
     const period=isoDate(input.period), key=text(input.idempotencyKey,120);

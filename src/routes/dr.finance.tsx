@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { FinanceConsole } from "@/components/finance/finance-console";
+import { FinancialCalculator } from "@/components/financial-calculator";
 import { PageHeader, Shell } from "@/components/shell";
 import { financeApi } from "@/lib/finance/api";
 import { seo } from "@/lib/seo";
@@ -19,5 +20,5 @@ export const Route = createFileRoute("/dr/finance")({
 
 function FinancePage() {
   const data = Route.useLoaderData();
-  return <Shell><PageHeader kicker="R&L · FINANCE" title="بەڕێوەبردنی دارایی" lede={data.error === "forbidden" ? "تەنها خاوەن مۆڵەتی بەکارهێنانی ئەم بەشەی هەیە." : "کاشێر، والێت، تۆماری مامەڵە و تەسفیەی مانگانە."} />{data.overview ? <FinanceConsole initial={data.overview} /> : <div className="page py-8" role="alert">{data.error === "forbidden" ? "دەستگەیشتنت بە ئەم بەشە نییە" : "بەشی دارایی ئێستا بەردەست نییە"}</div>}</Shell>;
+  return <Shell>{data.overview ? <FinancialCalculator /> : null}<PageHeader kicker="R&L · FINANCE" title="بەڕێوەبردنی دارایی" lede={data.error === "forbidden" ? "تەنها خاوەن مۆڵەتی بەکارهێنانی ئەم بەشەی هەیە." : "کاشێر، والێت، تۆماری مامەڵە و تەسفیەی مانگانە."} />{data.overview ? <FinanceConsole initial={data.overview} /> : <div className="page py-8" role="alert">{data.error === "forbidden" ? "دەستگەیشتنت بە ئەم بەشە نییە" : "بەشی دارایی ئێستا بەردەست نییە"}</div>}</Shell>;
 }

@@ -155,8 +155,10 @@ with bounds as (
   where j.occurred_at < b.end_at::timestamptz
 ), balances as (
   select c.currency,
-    coalesce(sum(e.debit - e.credit) filter (where a.kind in ('cash','wallet') and j.occurred_at < b.start_at::timestamptz),0) as opening_cash,
-    coalesce(sum(e.debit - e.credit) filter (where a.kind in ('cash','wallet') and j.occurred_at < b.end_at::timestamptz),0) as closing_cash,
+    coalesce(sum(e.debit - e.credit) filter (where a.kind = 'cash' and j.occurred_at < b.start_at::timestamptz),0) as opening_cash,
+    coalesce(sum(e.debit - e.credit) filter (where a.kind = 'wallet' and j.occurred_at < b.start_at::timestamptz),0) as opening_wallet,
+    coalesce(sum(e.debit - e.credit) filter (where a.kind = 'cash' and j.occurred_at < b.end_at::timestamptz),0) as closing_cash,
+    coalesce(sum(e.debit - e.credit) filter (where a.kind = 'wallet' and j.occurred_at < b.end_at::timestamptz),0) as closing_wallet,
     coalesce(sum(e.debit - e.credit) filter (where a.kind = 'receivable' and j.occurred_at < b.end_at::timestamptz),0) as receivables,
     coalesce(sum(e.credit - e.debit) filter (where a.kind = 'payable' and j.occurred_at < b.end_at::timestamptz),0) as payables,
     coalesce(sum(e.credit - e.debit) filter (where a.kind = 'income' and j.occurred_at >= b.start_at::timestamptz and j.occurred_at < b.end_at::timestamptz),0) as income,
@@ -172,7 +174,8 @@ with bounds as (
 )
 select coalesce(jsonb_agg(jsonb_build_object(
   'currency', currency,
-  'openingBalance', opening_cash::text,
+  'openingCash', opening_cash::text,
+  'openingWallet', opening_wallet::text,
   'sales', sales::text,
   'purchases', purchases::text,
   'income', income::text,
@@ -180,7 +183,8 @@ select coalesce(jsonb_agg(jsonb_build_object(
   'profitLoss', (income - expenses)::text,
   'receivables', receivables::text,
   'payables', payables::text,
-  'closingBalance', closing_cash::text,
+  'closingCash', closing_cash::text,
+  'closingWallet', closing_wallet::text,
   'transactionCount', transactions
 ) order by currency), '[]'::jsonb) from balances;
 $$;
