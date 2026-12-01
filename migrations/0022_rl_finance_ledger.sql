@@ -109,6 +109,17 @@ from (values
 cross join (values ('EUR'),('USD'),('IQD')) as currencies(currency)
 on conflict (code) do nothing;
 
+-- Ready-to-use zero-balance cashier and wallet accounts. These are account shells only,
+-- with no journal entries or opening balances, so they create no financial activity.
+insert into finance_accounts(id,code,name,kind,currency,is_system,created_by)
+select 'rl-default-' || kind || '-' || currency,
+       'default:' || kind || ':' || currency,
+       case when kind='cash' then 'Cash' else 'Wallet' end || ' · ' || currency,
+       kind,currency,false,'system'
+from (values ('cash'),('wallet')) as kinds(kind)
+cross join (values ('EUR'),('USD'),('IQD')) as currencies(currency)
+on conflict (code) do nothing;
+
 create or replace function rl_finance_ensure_currency_accounts(p_currency text) returns void
 language plpgsql as $$
 begin
@@ -123,6 +134,13 @@ begin
     ('expense','operating','Operating expense'), ('expense','exchange_fee','Exchange fee'),
     ('equity','opening','Opening balance'), ('clearing','fx','FX clearing')
   ) as categories(kind, category, label)
+  on conflict (code) do nothing;
+  insert into finance_accounts(id,code,name,kind,currency,is_system,created_by)
+  select 'rl-default-' || kind || '-' || p_currency,
+         'default:' || kind || ':' || p_currency,
+         case when kind='cash' then 'Cash' else 'Wallet' end || ' · ' || p_currency,
+         kind,p_currency,false,'system'
+  from (values ('cash'),('wallet')) as kinds(kind)
   on conflict (code) do nothing;
 end;
 $$;
