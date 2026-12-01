@@ -113,6 +113,9 @@ export function BusinessControlCenter({ initial }: { initial: CrmOverview }) {
             <a className="text-sm font-semibold text-brand underline-offset-4 hover:underline" href="/dr/crm#analytics">
               {t("analytics")}
             </a>
+            <a className="text-sm font-semibold text-brand underline-offset-4 hover:underline" href="/dr/finance">
+              دارایی و حسابداری
+            </a>
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {metrics.map((metric) => (

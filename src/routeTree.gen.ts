@@ -32,6 +32,7 @@ import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as AccountRefRouteImport } from './routes/account.$ref'
 import { Route as DrIndexRouteImport } from './routes/dr.index'
 import { Route as DrCrmRouteImport } from './routes/dr.crm'
+import { Route as DrFinanceRouteImport } from './routes/dr.finance'
 import { Route as MarketIndexRouteImport } from './routes/market.index'
 import { Route as MarketSlugRouteImport } from './routes/market.$slug'
 import { Route as MarketSellRouteImport } from './routes/market.sell'
@@ -154,6 +155,11 @@ const DrCrmRoute = DrCrmRouteImport.update({
   path: '/crm',
   getParentRoute: () => DrRoute,
 } as any)
+const DrFinanceRoute = DrFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
+  getParentRoute: () => DrRoute,
+} as any)
 const MarketIndexRoute = MarketIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/track': typeof TrackRoute
   '/account/$ref': typeof AccountRefRoute
   '/dr/crm': typeof DrCrmRoute
+  '/dr/finance': typeof DrFinanceRoute
   '/market/$slug': typeof MarketSlugRoute
   '/market/sell': typeof MarketSellRoute
   '/stores/request': typeof StoresRequestRoute
@@ -234,6 +241,7 @@ export interface FileRoutesByTo {
   '/track': typeof TrackRoute
   '/account/$ref': typeof AccountRefRoute
   '/dr/crm': typeof DrCrmRoute
+  '/dr/finance': typeof DrFinanceRoute
   '/market/$slug': typeof MarketSlugRoute
   '/market/sell': typeof MarketSellRoute
   '/stores/request': typeof StoresRequestRoute
@@ -266,6 +274,7 @@ export interface FileRoutesById {
   '/track': typeof TrackRoute
   '/account/$ref': typeof AccountRefRoute
   '/dr/crm': typeof DrCrmRoute
+  '/dr/finance': typeof DrFinanceRoute
   '/market/$slug': typeof MarketSlugRoute
   '/market/sell': typeof MarketSellRoute
   '/stores/request': typeof StoresRequestRoute
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/track'
     | '/account/$ref'
     | '/dr/crm'
+    | '/dr/finance'
     | '/market/$slug'
     | '/market/sell'
     | '/stores/request'
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
     | '/track'
     | '/account/$ref'
     | '/dr/crm'
+    | '/dr/finance'
     | '/market/$slug'
     | '/market/sell'
     | '/stores/request'
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/track'
     | '/account/$ref'
     | '/dr/crm'
+    | '/dr/finance'
     | '/market/$slug'
     | '/market/sell'
     | '/stores/request'
@@ -553,6 +565,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DrCrmRouteImport
       parentRoute: typeof DrRoute
     }
+    '/dr/finance': {
+      id: '/dr/finance'
+      path: '/finance'
+      fullPath: '/dr/finance'
+      preLoaderRoute: typeof DrFinanceRouteImport
+      parentRoute: typeof DrRoute
+    }
     '/market/': {
       id: '/market/'
       path: '/'
@@ -613,11 +632,13 @@ const AccountRouteWithChildren =
 
 interface DrRouteChildren {
   DrCrmRoute: typeof DrCrmRoute
+  DrFinanceRoute: typeof DrFinanceRoute
   DrIndexRoute: typeof DrIndexRoute
 }
 
 const DrRouteChildren: DrRouteChildren = {
   DrCrmRoute: DrCrmRoute,
+  DrFinanceRoute: DrFinanceRoute,
   DrIndexRoute: DrIndexRoute,
 }
 
