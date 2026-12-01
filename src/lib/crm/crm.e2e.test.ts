@@ -66,6 +66,8 @@ describe("records", () => {
   it("creates, updates, lists, searches and audits a customer", async () => {
     const empty = await overview(sql, NOW);
     assert.equal(empty.customers, 0);
+    assert.deepEqual(empty.paid, []);
+    assert.deepEqual(empty.unpaid, []);
     assert.deepEqual(empty.growth.map((g) => g.count), [0, 0, 0, 0, 0, 0]);
     const made = await saveEntity(sql, "crm-owner", "customers", null, { name: "  Ali Kareem ", email: "ALI@EXAMPLE.COM", status: "active", phone: "0750" }, NOW);
     assert.ok(made.created);
@@ -252,6 +254,9 @@ describe("statistics and the owner-only entry", () => {
     assert.equal(snap.newCustomers, 1);
     assert.equal(snap.dealsWon, 1);
     assert.deepEqual(snap.revenue, [{ currency: "USD", cents: 3000 }]);
+    const dashboard = await overview(sql, NOW);
+    assert.deepEqual(dashboard.paid, [{ currency: "USD", cents: 3000 }]);
+    assert.deepEqual(dashboard.unpaid, []);
     const a = await analytics(sql, new Date());
     assert.equal(a.winRate, 100);
     assert.ok(a.byStage.some((s) => s.stage === "won"));
