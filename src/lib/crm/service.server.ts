@@ -278,6 +278,7 @@ export async function overview(sql: Sql, now = new Date()) {
      ) as jobs`,
   ))[0];
   const pipeline = await sql.query<{ currency: string; cents: number }>(`select currency, coalesce(sum(value_cents),0)::bigint as cents from crm_deals where stage not in ('won','lost') group by currency order by currency`);
+  const paid = await sql.query<{ currency: string; cents: number }>(`select currency, coalesce(sum(amount_cents),0)::bigint as cents from crm_invoices where status = 'paid' group by currency order by currency`);
   const unpaid = await sql.query<{ currency: string; cents: number }>(`select currency, coalesce(sum(amount_cents),0)::bigint as cents from crm_invoices where status in ('sent','overdue') group by currency order by currency`);
   return {
     customers,
@@ -303,6 +304,7 @@ export async function overview(sql: Sql, now = new Date()) {
       cancelled: n(deliveryCounts?.cancelled),
     },
     pipeline: pipeline.map((r) => ({ currency: r.currency, cents: n(r.cents) })),
+    paid: paid.map((r) => ({ currency: r.currency, cents: n(r.cents) })),
     unpaid: unpaid.map((r) => ({ currency: r.currency, cents: n(r.cents) })),
     growth: await monthlyCounts(sql, "crm_customers", "created_at", now),
   };

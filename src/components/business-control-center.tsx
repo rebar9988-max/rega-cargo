@@ -17,6 +17,7 @@ import { controlCenterCopy } from "@/lib/crm/control-center-copy";
 import { ADMIN_DASHBOARD_COPY } from "@/lib/admin/dashboard-copy";
 import { useI18n } from "@/lib/i18n";
 import { FinancialCalculator } from "@/components/financial-calculator";
+import { formatMoney } from "@/lib/crm/rules";
 
 type Metric = { label: string; value: number; href: string };
 
@@ -65,6 +66,42 @@ export function BusinessControlCenter({ initial }: { initial: CrmOverview }) {
       <FinancialCalculator />
       <PageHeader kicker="R&L" title={c.title} lede={c.lede} />
       <div className="page flex flex-col gap-7 py-6">
+        <section aria-labelledby="control-finance-title" className="flex flex-col gap-3">
+          <div>
+            <h2 id="control-finance-title" className="text-lg leading-tight font-bold">
+              {c.finances}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{c.financeNote}</p>
+          </div>
+          {initial.paid.length === 0 && initial.unpaid.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-line bg-surface/80 p-5 text-sm text-muted">
+              {c.noInvoiceData}
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {[
+                { label: c.paidInvoices, rows: initial.paid },
+                { label: c.outstandingInvoices, rows: initial.unpaid },
+              ].map(({ label, rows }) => (
+                <article key={label} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-surface/95 p-4 shadow-sm">
+                  <h3 className="text-sm font-semibold">{label}</h3>
+                  {rows.length === 0 ? (
+                    <p className="m-0 text-sm text-muted">{c.noData}</p>
+                  ) : (
+                    <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                      {rows.map(({ currency, cents }) => (
+                        <li key={currency} className="rounded-xl bg-paper px-3 py-2 text-sm font-bold tabular-nums" dir="ltr">
+                          {formatMoney(cents, currency, lang)}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
         <section aria-labelledby="control-metrics-title" className="flex flex-col gap-3">
           <div className="flex items-end justify-between gap-3">
             <div>
