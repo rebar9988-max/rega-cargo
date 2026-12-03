@@ -110,7 +110,8 @@ test("silk pixels visibly flow while product edges, podium and page geometry sta
   expect(after.width).toBe(before.width);
   expect(after.height).toBe(before.height);
   // Classify source pixels with the real foreground matte, independently from the shader.
-  const mask = await page.evaluate(async () => {
+  // Sent as base64: returning a quarter-million-number array crashed WebKit on CI runners.
+  const alpha = await page.evaluate(async () => {
     const image = new Image();
     image.src = "/home/hero-fg.webp";
     await image.decode();
@@ -120,8 +121,13 @@ test("silk pixels visibly flow while product edges, podium and page geometry sta
     const ctx = canvas.getContext("2d")!;
     ctx.drawImage(image, 0, 0);
     const pixels = ctx.getImageData(0, 0, 504, 496).data;
-    return Array.from({ length: 504 * 496 }, (_, i) => pixels[i * 4 + 3]);
+    let binary = "";
+    for (let i = 3; i < pixels.length; i += 4) binary += String.fromCharCode(pixels[i]);
+    canvas.width = canvas.height = 0;
+    return btoa(binary);
   });
+  const mask = Buffer.from(alpha, "base64");
+  expect(mask.length).toBe(504 * 496);
   const desktop = await page.evaluate(() => matchMedia("(min-width: 48rem)").matches);
   const scale = Math.max(before.width / 504, before.height / 496);
   const offsetX = desktop ? 0 : before.width - 504 * scale;
