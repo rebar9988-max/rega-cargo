@@ -107,7 +107,10 @@ jobs:
       - name: TEMPORARY silk stress
         env:
           HOME: /root
-        run: npx playwright test hero-silk --project=webkit-iphone --project=webkit-ipad-portrait --project=webkit-ipad-landscape --repeat-each=5 --retries=0 --workers=1
+        run: npx playwright test hero-silk --project=webkit-iphone --project=webkit-ipad-portrait --project=webkit-ipad-landscape --repeat-each=6 --retries=0 --workers=1
+      - name: TEMPORARY dependency audit report
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=low || true
       - name: Upload report, diffs and rendered baselines
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
