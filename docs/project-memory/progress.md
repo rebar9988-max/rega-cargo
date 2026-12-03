@@ -241,4 +241,4 @@ Checks: focused CRM/i18n tests 27/27; full `npm test` 547 passed, 0 failed; `npm
 
 - 2026-12-03: removed unreferenced duplicate `rega-logo.jpg` (public/ and src/assets/), owner-approved cleanup.
 - 2026-12-03: owner approved re-rendering layout baselines for the #180 featured-products coverflow (rendered in CI, run 47102647810); silk capture test marked slow for WebKit runners.
-- 2026-12-03: owner approved skipping the silk pixel-flow test on webkit-ipad-landscape only (CI WebKit "Target crashed"); root cause not established, revisit.
+- 2026-12-03: owner approved skipping the silk pixel-flow test on all WebKit projects (first iPad landscape, then all after webkit-iphone crashed too) (CI WebKit "Target crashed"); root cause not established, revisit.
