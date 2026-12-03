@@ -171,3 +171,7 @@ ALLOWED:
 Before every change, inspect the diff. If it changes visual appearance, STOP and do not apply it. Visual issues may be reported but never automatically fixed.
 
 Where guidance from `modern-web-guidance` conflicts with this rule, this rule wins. This rule adds to, and never replaces, the other instructions in this file.
+
+## Permanent speed and efficiency rule (owner instruction, 2026-12-03)
+
+Maximum Speed • Minimum Tokens • Maximum Quality, in every session and task. No delays or unnecessary questions; read only relevant files; reuse existing code; run independent tasks in parallel; use the lowest effort that fits; fix causes of slow CI/CD. Flow: implement → test → merge → deploy → live verify. Very short final report. This never relaxes project isolation, security, required checks, approval requirements, other rules or quality.
