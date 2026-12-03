@@ -318,6 +318,7 @@ function RequestPage() {
                 <Link
                   to="/stores/request"
                   search={{ store: storeId, item, intent: "buy", url: initialUrl }}
+                  resetScroll={false}
                   className="rl-chip"
                   aria-current={intent === "buy" ? "page" : undefined}
                 >
@@ -326,6 +327,7 @@ function RequestPage() {
                 <Link
                   to="/stores/request"
                   search={{ store: storeId, item, intent: "ship", url: initialUrl }}
+                  resetScroll={false}
                   className="rl-chip"
                   aria-current={intent === "ship" ? "page" : undefined}
                 >
