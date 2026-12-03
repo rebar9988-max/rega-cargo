@@ -73,12 +73,10 @@ async function drawCount(page: import("@playwright/test").Page) {
   return page.evaluate(() => (window as any).silkProbe.draws as number);
 }
 
-test("silk pixels visibly flow while product edges, podium and page geometry stay stationary", async ({
+// @gpu: WebGL readbacks run alone (see quality.yml); WebKit crashes when they share the runner.
+test("silk pixels visibly flow while product edges, podium and page geometry stay stationary", { tag: "@gpu" }, async ({
   page,
-}, testInfo) => {
-  // Owner-approved 2026-12-03: CI WebKit crashes ("Target crashed") during WebGL readback.
-  // This one check still runs on Chromium; the other silk tests still run on WebKit.
-  test.skip(testInfo.project.name.startsWith("webkit"), "CI WebKit crash, owner-approved");
+}) => {
   // Two full WebGL readbacks are slow on software-rendered WebKit CI runners (36-42 s seen).
   test.slow();
   await ready(page);

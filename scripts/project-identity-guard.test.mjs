@@ -16,7 +16,7 @@ const RL_REPO = "rebar9988-max/rega-cargo";
 test("1. REGA task in the REGA repository is allowed", () => {
   const r = checkProjectIdentity({
     project: "REGA", localProject: "REGA", repos: [REGA_REPO],
-    domains: ["www.regaplatform.com"], workers: ["rega-platform"],
+    domains: ["www.rega24.com"], workers: ["rega24"],
   });
   assert.equal(r.allow, true);
   assert.equal(r.code, "OK");
@@ -47,7 +47,8 @@ test("5. mixed repository / domain / worker / remote identifiers are blocked", (
     { repos: [RL_REPO, REGA_REPO] },
     { repos: [RL_REPO], domains: ["www.regaplatform.com"] },
     { repos: [RL_REPO], domains: ["regaplatform.com"] },
-    { repos: [RL_REPO], workers: ["rega-platform"] },
+    { repos: [RL_REPO], domains: ["www.rega24.com"] },
+    { repos: [RL_REPO], workers: ["rega24"] },
     { repos: [RL_REPO], remotes: ["https://github.com/rebar9988-max/Rega.git"] },
   ];
   for (const mix of mixes) {
@@ -107,7 +108,7 @@ test("CLI: allows the R&L checkout, blocks REGA and mixed input with the Sorani 
 
   for (const args of [
     ["--project", "REGA"],
-    ["--project", "R&L", "--domain", "www.regaplatform.com"],
+    ["--project", "R&L", "--domain", "www.rega24.com"],
     ["--project", "R&L", "--repo", REGA_REPO],
     ["--project", "unknown"],
     [],
@@ -143,7 +144,7 @@ test("this repository's own configuration agrees with the guard's R&L identity",
   assert.match(wrangler, /"pattern":\s*"www\.rlgo\.net"/);
   // No REGA Worker or REGA domain in the live config (the retired cargo.regaplatform.com redirect host is R&L's own).
   const live = wrangler.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
-  assert.doesNotMatch(live, /rega-platform|\/\/(?:www\.)?regaplatform\.com|"(?:www\.)?regaplatform\.com"/);
+  assert.doesNotMatch(live, /rega-platform|rega24|\/\/(?:www\.)?regaplatform\.com|"(?:www\.)?regaplatform\.com"/);
 });
 
 test("manual deploy scripts and the CI verify job run the guard first, before any production step", () => {
@@ -169,7 +170,7 @@ test("CLAUDE.md and AGENTS.md carry the identical P0 isolation rule with both id
   });
   assert.equal(sections[0], sections[1]);
   for (const needle of [
-    "rebar9988-max/rega-cargo", "rebar9988-max/Rega", "https://www.rlgo.net", "https://www.regaplatform.com",
+    "rebar9988-max/rega-cargo", "rebar9988-max/Rega", "https://www.rlgo.net", "https://www.rega24.com",
     "R&L Marketplace & Delivery", "REGA Platform", SORANI_ERROR, "REGA ≠ R&L",
   ]) assert.ok(sections[0].includes(needle), needle);
   assert.match(read("PROJECT_MEMORY.md"), /PERMANENT P0/);

@@ -10,9 +10,9 @@
 | | PROJECT A — REGA Platform | PROJECT B — R&L |
 |---|---|---|
 | Repository | `rebar9988-max/Rega` | `rebar9988-max/rega-cargo` |
-| Production | https://www.regaplatform.com | https://www.rlgo.net |
+| Production | https://www.rega24.com | https://www.rlgo.net |
 | Identity | REGA Platform | R&L Marketplace & Delivery |
-| Cloudflare Worker | `rega-platform` (+ `rega-ai-python`) | `rega-cargo` (+ `rega-cargo-staging`) |
+| Cloudflare Worker | `rega24` (+ `rega-ai-python`) | `rega-cargo` (+ `rega-cargo-staging`) |
 
 **This repository is PROJECT B — R&L Marketplace & Delivery** (repository name `rega-cargo`; see the permanent R&L product identity below). The two are separate projects; never treat them as one system. Shared technologies do not imply shared project ownership. `cargo.regaplatform.com` is a retired R&L host and never a valid target.
 
