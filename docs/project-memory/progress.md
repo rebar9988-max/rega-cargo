@@ -245,3 +245,10 @@ Checks: focused CRM/i18n tests 27/27; full `npm test` 547 passed, 0 failed; `npm
 - 2026-12-03: identity guard now records REGA as www.rega24.com / Worker rega24; the silk pixel-flow check is no longer skipped on WebKit, it runs alone with one worker in CI.
 
 - 2026-12-03: WebKit silk flakiness root cause: the page process crashed under test-side pixel transfer/decoding beside the running WebGL loop; analysis moved into the browser / a still page (stress run 144/144, no retries). Dependencies: better-auth ~1.7.29 (no core-table migration from 1.6), ws 8.23.1, npm audit 0; `npm audit --audit-level=high` now gates CI.
+
+## 2026-12-03 — Cleanup and production verification
+
+- Live email-code sign-up and sign-in on production passed twice with Resend's test address `delivered@resend.dev` (wrong code rejected, session read, sign-out). The test account was kept (accounts are never deleted).
+- Read-only phone, tablet and desktop check: 7 pages each, 38 internal links, no failures (#185, `scripts/device-check.mjs`, weekly with `npm audit`).
+- Unused packages removed; branch cleanup is an owner-started workflow (dry run by default).
+- Open owner actions: enable Dependabot alerts and security updates, and secret-scanning push protection, in repository settings (API refused with 403 from this environment).
