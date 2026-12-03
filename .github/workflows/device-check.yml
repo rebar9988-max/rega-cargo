@@ -1,0 +1,29 @@
+name: Device check and security watch
+# Weekly: dependency audit, plus a read-only production check on phone, tablet and desktop.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+  pull_request:
+    paths:
+      - scripts/device-check.mjs
+      - .github/workflows/device-check.yml
+permissions:
+  contents: read
+jobs:
+  devices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Production on phone, tablet and desktop
+        run: node scripts/device-check.mjs
+      - name: Dependency audit
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=high

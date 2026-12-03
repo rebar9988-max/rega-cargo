@@ -1,0 +1,20 @@
+name: TEMPORARY live auth test
+on:
+  pull_request:
+    paths: [scripts/tmp-auth-live.mjs]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  auth:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/tmp-auth-live.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
