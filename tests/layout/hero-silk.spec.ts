@@ -75,13 +75,41 @@ async function drawCount(page: import("@playwright/test").Page) {
 
 test("silk pixels visibly flow while product edges, podium and page geometry stay stationary", async ({
   page,
-}) => {
+}, testInfo) => {
+  // Owner-approved 2026-12-03: CI WebKit crashes ("Target crashed") during WebGL readback.
+  // This one check still runs on Chromium; the other silk tests still run on WebKit.
+  test.skip(testInfo.project.name.startsWith("webkit"), "CI WebKit crash, owner-approved");
+  // Two full WebGL readbacks are slow on software-rendered WebKit CI runners (36-42 s seen).
+  test.slow();
   await ready(page);
   const geometry = () =>
     page
       .locator(".rl-ref-hero, .rl-ref-hero-copy, .rl-ref-hero-art, .rl-ref-actions")
       .evaluateAll((elements) => elements.map((e) => e.getBoundingClientRect().toJSON()));
   const beforeGeometry = await geometry();
+  // Classify source pixels with the real foreground matte, independently from the shader.
+  // Decoded in its own page, before the captures, and sent as base64: doing it in the
+  // animating page crashed WebKit on CI runners.
+  const mattePage = await page.context().newPage();
+  await mattePage.goto("/home/hero-fg.webp");
+  const alpha = await mattePage.evaluate(async () => {
+    const image = new Image();
+    image.src = "/home/hero-fg.webp";
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 504;
+    canvas.height = 496;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(image, 0, 0);
+    const pixels = ctx.getImageData(0, 0, 504, 496).data;
+    let binary = "";
+    for (let i = 3; i < pixels.length; i += 4) binary += String.fromCharCode(pixels[i]);
+    canvas.width = canvas.height = 0;
+    return btoa(binary);
+  });
+  await mattePage.close();
+  const mask = Buffer.from(alpha, "base64");
+  expect(mask.length).toBe(504 * 496);
   const capture = async () => {
     await page.evaluate(() => {
       (window as any).silkProbe.capture = true;
@@ -107,19 +135,6 @@ test("silk pixels visibly flow while product edges, podium and page geometry sta
   expect(after.transparentColorLeaks).toBe(0);
   expect(after.width).toBe(before.width);
   expect(after.height).toBe(before.height);
-  // Classify source pixels with the real foreground matte, independently from the shader.
-  const mask = await page.evaluate(async () => {
-    const image = new Image();
-    image.src = "/home/hero-fg.webp";
-    await image.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = 504;
-    canvas.height = 496;
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(image, 0, 0);
-    const pixels = ctx.getImageData(0, 0, 504, 496).data;
-    return Array.from({ length: 504 * 496 }, (_, i) => pixels[i * 4 + 3]);
-  });
   const desktop = await page.evaluate(() => matchMedia("(min-width: 48rem)").matches);
   const scale = Math.max(before.width / 504, before.height / 496);
   const offsetX = desktop ? 0 : before.width - 504 * scale;
