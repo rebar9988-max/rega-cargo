@@ -1,0 +1,46 @@
+name: Branch cleanup (owner only)
+# Deletes only branches whose work is already merged. Started by hand by the repository owner.
+# "apply" off (default) just lists what would be deleted.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Really delete (off = list only)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  cleanup:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          APPLY: ${{ inputs.apply }}
+        with:
+          script: |
+            const repo = context.repo;
+            const main = (await github.rest.repos.get(repo)).data.default_branch;
+            const pulls = await github.paginate(github.rest.pulls.list, { ...repo, state: "all", per_page: 100 });
+            const open = new Set(pulls.filter((p) => p.state === "open").flatMap((p) => [p.head.ref, p.base.ref]));
+            const merged = new Set(pulls.filter((p) => p.merged_at).map((p) => `${p.head.ref}@${p.head.sha}`));
+            const keep = /^(checkpoint|backup|audit|release)\//;
+            const reviewed = new Set(["tmp/layout-baselines"]); // content already copied into main
+            const branches = await github.paginate(github.rest.repos.listBranches, { ...repo, per_page: 100 });
+            let count = 0;
+            for (const { name, protected: guarded, commit } of branches) {
+              if (name === main || guarded || keep.test(name) || open.has(name)) continue;
+              let done = reviewed.has(name) || merged.has(`${name}@${commit.sha}`);
+              if (!done) {
+                const diff = await github.rest.repos.compareCommitsWithBasehead({ ...repo, basehead: `${main}...${commit.sha}`, per_page: 1 });
+                done = diff.data.ahead_by === 0;
+              }
+              if (!done) continue;
+              count++;
+              core.info(`${process.env.APPLY === "true" ? "deleting" : "would delete"} ${name} ${commit.sha}`);
+              if (process.env.APPLY === "true") await github.rest.git.deleteRef({ ...repo, ref: `heads/${name}` });
+            }
+            core.notice(`${count} merged branches ${process.env.APPLY === "true" ? "deleted" : "ready to delete"}`);
