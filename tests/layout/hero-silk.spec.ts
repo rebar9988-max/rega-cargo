@@ -319,6 +319,9 @@ test.describe("high-density mobile compositing", () => {
     });
     await expect.poll(() => drawCount(page)).toBeGreaterThan(draws);
     const original = await stage.screenshot();
+    // Compare on a still page: decoding three large images beside the running WebGL
+    // loop crashed the WebKit page on CI runners (3x density, iPad landscape).
+    await page.goto("/home/hero-fg.webp");
     const result = await page.evaluate(
       async ({ animated, original }) => {
         const decode = async (src: string) => {
@@ -330,17 +333,17 @@ test.describe("high-density mobile compositing", () => {
           canvas.height = image.height;
           const ctx = canvas.getContext("2d")!;
           ctx.drawImage(image, 0, 0);
-          return {
+          const decoded = {
             width: canvas.width,
             height: canvas.height,
             pixels: ctx.getImageData(0, 0, canvas.width, canvas.height).data,
           };
+          canvas.width = canvas.height = 0; // release the backing store at once
+          return decoded;
         };
-        const [a, b, mask] = await Promise.all([
-          decode(animated),
-          decode(original),
-          decode("/home/hero-fg.webp"),
-        ]);
+        const a = await decode(animated);
+        const b = await decode(original);
+        const mask = await decode("/home/hero-fg.webp");
         const scale = Math.max(a.width / 504, a.height / 496);
         const offsetX = matchMedia("(min-width:48rem)").matches ? 0 : a.width - 504 * scale;
         const offsetY = (a.height - 496 * scale) / 2;
