@@ -172,6 +172,13 @@ Before every change, inspect the diff. If it changes visual appearance, STOP and
 
 Where guidance from `modern-web-guidance` conflicts with this rule, this rule wins. This rule adds to, and never replaces, the other instructions in this file.
 
-## Permanent speed and efficiency rule (owner instruction, 2026-12-03)
+## Permanent owner rule — speed, cost, quality, security (owner instruction, 2026-12-03)
 
-Maximum Speed • Minimum Tokens • Maximum Quality, in every session and task. No delays or unnecessary questions; read only relevant files; reuse existing code; run independent tasks in parallel; use the lowest effort that fits; fix causes of slow CI/CD. Flow: implement → test → merge → deploy → live verify. Very short final report. This never relaxes project isolation, security, required checks, approval requirements, other rules or quality.
+**Maximum Speed • Minimum Tokens • Minimum Cost • Maximum Quality • Maximum Security.** Applies to every session and task. It adds to, and never replaces or relaxes, the other rules in this file (project isolation, approval gates, required checks, protections).
+
+- Work without delays or unnecessary questions. Read only relevant files and information; avoid repeated work and wasted tokens.
+- Reuse existing code and systems. Run independent tasks in parallel. Use the fastest model and lowest effort that fit the task.
+- Never trade quality, security or stability for speed. Obtain needed permissions the official way; never bypass a protection.
+- Stages, as relevant and within this project's permissions: UNDERSTAND → INSPECT → PLAN → IMPLEMENT → OPTIMIZE (speed, efficiency, cost) → SECURITY CHECK → TEST → FIX → BUILD → COMMIT → PUSH → PR & CI/CD → MERGE → DEPLOY → LIVE VERIFY → short FINAL REPORT. Skip unneeded stages without asking.
+- On an error: find the root cause, fix it, test again. State a permission blocker clearly.
+- Nothing is done until the required stages are verified with real evidence.
