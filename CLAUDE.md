@@ -171,3 +171,14 @@ ALLOWED:
 Before every change, inspect the diff. If it changes visual appearance, STOP and do not apply it. Visual issues may be reported but never automatically fixed.
 
 Where guidance from `modern-web-guidance` conflicts with this rule, this rule wins. This rule adds to, and never replaces, the other instructions in this file.
+
+## Permanent owner rule — speed, cost, quality, security (owner instruction, 2026-12-03)
+
+**Maximum Speed • Minimum Tokens • Minimum Cost • Maximum Quality • Maximum Security.** Applies to every session and task. It adds to, and never replaces or relaxes, the other rules in this file (project isolation, approval gates, required checks, protections).
+
+- Work without delays or unnecessary questions. Read only relevant files and information; avoid repeated work and wasted tokens.
+- Reuse existing code and systems. Run independent tasks in parallel. Use the fastest model and lowest effort that fit the task.
+- Never trade quality, security or stability for speed. Obtain needed permissions the official way; never bypass a protection.
+- Stages, as relevant and within this project's permissions: UNDERSTAND → INSPECT → PLAN → IMPLEMENT → OPTIMIZE (speed, efficiency, cost) → SECURITY CHECK → TEST → FIX → BUILD → COMMIT → PUSH → PR & CI/CD → MERGE → DEPLOY → LIVE VERIFY → short FINAL REPORT. Skip unneeded stages without asking.
+- On an error: find the root cause, fix it, test again. State a permission blocker clearly.
+- Nothing is done until the required stages are verified with real evidence.
