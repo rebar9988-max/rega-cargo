@@ -87,6 +87,8 @@ jobs:
     if: needs.scope.outputs.layout == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --ipc=host
@@ -110,6 +112,12 @@ jobs:
         env:
           HOME: /root
         run: npx playwright test ${{ inputs.update_baselines && '--update-snapshots=all' || '' }}
+      - name: TEMPORARY - push rendered baselines to this throwaway branch
+        if: ${{ !cancelled() && inputs.update_baselines && github.ref == 'refs/heads/tmp/layout-baselines' }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git add tests/layout/__screenshots__
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "tmp: rendered layout baselines" && git push origin HEAD:tmp/layout-baselines
       - name: Upload report, diffs and rendered baselines
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
