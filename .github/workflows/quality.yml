@@ -109,7 +109,14 @@ jobs:
         # is the case for the job container (Playwright CI guidance: HOME=/root).
         env:
           HOME: /root
-        run: npx playwright test ${{ inputs.update_baselines && '--update-snapshots=all' || '' }}
+        run: npx playwright test --grep-invert @gpu ${{ inputs.update_baselines && '--update-snapshots=all' || '' }}
+      # One worker, own output folders so the main report and diffs are kept.
+      - name: Layout lock - WebGL pixel checks, run alone
+        if: ${{ !cancelled() }}
+        env:
+          HOME: /root
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/gpu
+        run: npx playwright test --grep @gpu --workers=1 --output=test-results-gpu
       - name: Upload report, diffs and rendered baselines
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -118,5 +125,6 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            test-results-gpu/
             tests/layout/__screenshots__/
           retention-days: 7
