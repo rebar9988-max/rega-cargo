@@ -28,7 +28,13 @@ for (const lang of ["ckb", "en"]) {
         ).toBe("FOOTER");
       }
       await expect(page.locator('[data-layout="bottom-bar"]')).toHaveCount(1);
-      await page.locator('[data-layout="menu-button"]').click();
+      // A tap that lands before hydration is lost; tap again only while the menu is closed.
+      const impressum = page.locator('.rl-mobile-menu-link[href^="/impressum"]');
+      await expect(async () => {
+        if (!(await impressum.isVisible()))
+          await page.locator('[data-layout="menu-button"]').click();
+        await expect(impressum).toBeVisible({ timeout: 3000 });
+      }).toPass({ timeout: 20_000 });
       for (const doc of ["impressum", "privacy", "terms"]) {
         await expect(page.locator(`.rl-mobile-menu-link[href^="/${doc}"]`)).toBeVisible();
       }
