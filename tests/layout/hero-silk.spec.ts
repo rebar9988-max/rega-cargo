@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
     const probe = {
       draws: 0,
       capture: false,
-      pixels: [] as number[],
+      pixels: new Uint8Array(0),
       width: 0,
       height: 0,
       transparentPixels: 0,
@@ -35,7 +35,9 @@ test.beforeEach(async ({ page }) => {
           pixels,
         );
         // Transfer a fixed grid instead of megabytes per frame; read back only on request.
-        probe.pixels = [];
+        const columns = Math.ceil(this.drawingBufferWidth / 4);
+        probe.pixels = new Uint8Array(columns * Math.ceil(this.drawingBufferHeight / 4) * 3);
+        let sample = 0;
         probe.transparentPixels = 0;
         probe.transparentColorLeaks = 0;
         for (let i = 0; i < pixels.length; i += 4) {
@@ -46,7 +48,9 @@ test.beforeEach(async ({ page }) => {
         for (let y = 0; y < this.drawingBufferHeight; y += 4) {
           for (let x = 0; x < this.drawingBufferWidth; x += 4) {
             const i = (y * this.drawingBufferWidth + x) * 4;
-            probe.pixels.push(pixels[i], pixels[i + 1], pixels[i + 2]);
+            probe.pixels[sample++] = pixels[i];
+            probe.pixels[sample++] = pixels[i + 1];
+            probe.pixels[sample++] = pixels[i + 2];
           }
         }
         probe.width = this.drawingBufferWidth;
@@ -79,18 +83,11 @@ test("silk pixels visibly flow while product edges, podium and page geometry sta
 }) => {
   // Two full WebGL readbacks are slow on software-rendered WebKit CI runners (36-42 s seen).
   test.slow();
-  await ready(page);
-  const geometry = () =>
-    page
-      .locator(".rl-ref-hero, .rl-ref-hero-copy, .rl-ref-hero-art, .rl-ref-actions")
-      .evaluateAll((elements) => elements.map((e) => e.getBoundingClientRect().toJSON()));
-  const beforeGeometry = await geometry();
   // Classify source pixels with the real foreground matte, independently from the shader.
-  // Decoded in its own page, before the captures, and sent as base64: doing it in the
-  // animating page crashed WebKit on CI runners.
-  const mattePage = await page.context().newPage();
-  await mattePage.goto("/home/hero-fg.webp");
-  const alpha = await mattePage.evaluate(async () => {
+  // Decoded before the silk starts, in the same page: no second page and no extra work
+  // while it animates.
+  await page.goto("/home/hero-fg.webp");
+  const alpha = await page.evaluate(async () => {
     const image = new Image();
     image.src = "/home/hero-fg.webp";
     await image.decode();
@@ -105,80 +102,92 @@ test("silk pixels visibly flow while product edges, podium and page geometry sta
     canvas.width = canvas.height = 0;
     return btoa(binary);
   });
-  await mattePage.close();
-  const mask = Buffer.from(alpha, "base64");
-  expect(mask.length).toBe(504 * 496);
-  const capture = async () => {
+  await ready(page);
+  const geometry = () =>
+    page
+      .locator(".rl-ref-hero, .rl-ref-hero-copy, .rl-ref-hero-art, .rl-ref-actions")
+      .evaluateAll((elements) => elements.map((e) => e.getBoundingClientRect().toJSON()));
+  const beforeGeometry = await geometry();
+  // The frames stay in the browser and only totals come back: transferring both pixel
+  // grids to the test process crashed the WebKit page on CI runners.
+  const capture = async (name: "before" | "after") => {
     await page.evaluate(() => {
       (window as any).silkProbe.capture = true;
     });
     await expect.poll(() => page.evaluate(() => (window as any).silkProbe.capture)).toBe(false);
-    return page.evaluate(() => {
-      const { width, height, pixels, transparentPixels, transparentColorLeaks } = (window as any)
-        .silkProbe;
-      return {
-        width,
-        height,
-        pixels: pixels as number[],
-        transparentPixels,
-        transparentColorLeaks,
+    await page.evaluate((name) => {
+      const probe = (window as any).silkProbe;
+      probe[name] = {
+        width: probe.width,
+        height: probe.height,
+        pixels: probe.pixels,
+        transparentPixels: probe.transparentPixels,
+        transparentColorLeaks: probe.transparentColorLeaks,
       };
-    });
+    }, name);
   };
-  const before = await capture();
+  await capture("before");
   await page.waitForTimeout(3000);
-  const after = await capture();
-  expect(before.transparentPixels).toBeGreaterThan(500);
-  expect(before.transparentColorLeaks).toBe(0);
-  expect(after.transparentColorLeaks).toBe(0);
-  expect(after.width).toBe(before.width);
-  expect(after.height).toBe(before.height);
-  const desktop = await page.evaluate(() => matchMedia("(min-width: 48rem)").matches);
-  const scale = Math.max(before.width / 504, before.height / 496);
-  const offsetX = desktop ? 0 : before.width - 504 * scale;
-  const offsetY = (before.height - 496 * scale) / 2;
-  let productPixels = 0;
-  let changedProduct = 0;
-  let changedSilk = 0;
-  let silkPixels = 0;
-  let visibleSilkChanges = 0;
-  for (let y = 0; y < before.height; y += 4) {
-    for (let x = 0; x < before.width; x += 4) {
-      const artX = Math.floor((x + 0.5 - offsetX) / scale);
-      const artY = Math.floor((before.height - y - 0.5 - offsetY) / scale);
-      if (artX < 1 || artX >= 503 || artY < 1 || artY >= 495) continue;
-      const i = ((y / 4) * Math.ceil(before.width / 4) + x / 4) * 3;
-      const changed = [0, 1, 2].some((c) => before.pixels[i + c] !== after.pixels[i + c]);
-      if (mask[artY * 504 + artX] > 0) {
-        productPixels++;
-        if (changed) changedProduct++;
-      } else {
-        silkPixels++;
-        if (changed) changedSilk++;
-        // A one-level colour change can pass a draw test while looking stationary.
-        // Require visible fold/highlight travel during an ordinary short viewing.
-        if ([0, 1, 2].some((c) => Math.abs(before.pixels[i + c] - after.pixels[i + c]) >= 12)) {
-          visibleSilkChanges++;
+  await capture("after");
+  const result = await page.evaluate((alpha) => {
+    const { before, after } = (window as any).silkProbe;
+    const mask = atob(alpha);
+    const desktop = matchMedia("(min-width: 48rem)").matches;
+    const scale = Math.max(before.width / 504, before.height / 496);
+    const offsetX = desktop ? 0 : before.width - 504 * scale;
+    const offsetY = (before.height - 496 * scale) / 2;
+    const totals = {
+      maskLength: mask.length,
+      transparentPixels: before.transparentPixels as number,
+      leaksBefore: before.transparentColorLeaks as number,
+      leaksAfter: after.transparentColorLeaks as number,
+      sameSize: before.width === after.width && before.height === after.height,
+      productPixels: 0,
+      changedProduct: 0,
+      silkPixels: 0,
+      changedSilk: 0,
+      visibleSilkChanges: 0,
+    };
+    for (let y = 0; y < before.height; y += 4) {
+      for (let x = 0; x < before.width; x += 4) {
+        const artX = Math.floor((x + 0.5 - offsetX) / scale);
+        const artY = Math.floor((before.height - y - 0.5 - offsetY) / scale);
+        if (artX < 1 || artX >= 503 || artY < 1 || artY >= 495) continue;
+        const i = ((y / 4) * Math.ceil(before.width / 4) + x / 4) * 3;
+        const changed = [0, 1, 2].some((c) => before.pixels[i + c] !== after.pixels[i + c]);
+        if (mask.charCodeAt(artY * 504 + artX) > 0) {
+          totals.productPixels++;
+          if (changed) totals.changedProduct++;
+        } else {
+          totals.silkPixels++;
+          if (changed) totals.changedSilk++;
+          // A one-level colour change can pass a draw test while looking stationary.
+          // Require visible fold/highlight travel during an ordinary short viewing.
+          if ([0, 1, 2].some((c) => Math.abs(before.pixels[i + c] - after.pixels[i + c]) >= 12)) {
+            totals.visibleSilkChanges++;
+          }
         }
       }
     }
-  }
+    return totals;
+  }, alpha);
+  expect(result.maskLength).toBe(504 * 496);
+  expect(result.transparentPixels).toBeGreaterThan(500);
+  expect(result.leaksBefore).toBe(0);
+  expect(result.leaksAfter).toBe(0);
+  expect(result.sameSize).toBe(true);
   await test.info().attach("silk-motion", {
     body: JSON.stringify({
       intervalMs: 3000,
-      productPixels,
-      changedProduct,
-      silkPixels,
-      changedSilk,
-      visibleSilkChanges,
-      visibleFraction: visibleSilkChanges / silkPixels,
+      ...result,
+      visibleFraction: result.visibleSilkChanges / result.silkPixels,
     }),
     contentType: "application/json",
   });
-  expect(productPixels).toBeGreaterThan(500);
-  expect(changedProduct).toBe(0);
-  expect(changedSilk).toBeGreaterThan(100);
-  expect(visibleSilkChanges / silkPixels).toBeGreaterThan(0.08);
+  expect(result.productPixels).toBeGreaterThan(500);
+  expect(result.changedProduct).toBe(0);
+  expect(result.changedSilk).toBeGreaterThan(100);
+  expect(result.visibleSilkChanges / result.silkPixels).toBeGreaterThan(0.08);
   expect(await geometry()).toEqual(beforeGeometry);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
@@ -266,6 +275,9 @@ test.describe("high-density mobile compositing", () => {
     });
     await expect.poll(() => drawCount(page)).toBeGreaterThan(draws);
     const original = await stage.screenshot();
+    // Compare on a still page: decoding three large images beside the running WebGL
+    // loop crashed the WebKit page on CI runners (3x density, iPad landscape).
+    await page.goto("/home/hero-fg.webp");
     const result = await page.evaluate(
       async ({ animated, original }) => {
         const decode = async (src: string) => {
@@ -277,17 +289,17 @@ test.describe("high-density mobile compositing", () => {
           canvas.height = image.height;
           const ctx = canvas.getContext("2d")!;
           ctx.drawImage(image, 0, 0);
-          return {
+          const decoded = {
             width: canvas.width,
             height: canvas.height,
             pixels: ctx.getImageData(0, 0, canvas.width, canvas.height).data,
           };
+          canvas.width = canvas.height = 0; // release the backing store at once
+          return decoded;
         };
-        const [a, b, mask] = await Promise.all([
-          decode(animated),
-          decode(original),
-          decode("/home/hero-fg.webp"),
-        ]);
+        const a = await decode(animated);
+        const b = await decode(original);
+        const mask = await decode("/home/hero-fg.webp");
         const scale = Math.max(a.width / 504, a.height / 496);
         const offsetX = matchMedia("(min-width:48rem)").matches ? 0 : a.width - 504 * scale;
         const offsetY = (a.height - 496 * scale) / 2;

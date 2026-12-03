@@ -205,7 +205,10 @@ export const rlEmailOtp = () =>
             return ctx.json({ error: checked.error });
           }
           const account = await customerAccount(sql, checked.email, ctx.body.name, (input) =>
-            ctx.context.internalAdapter.createUser({ ...input, emailVerified: true }),
+            ctx.context.internalAdapter.createUser(
+              { ...input, emailVerified: true },
+              { method: "email-otp" },
+            ),
           );
           const user =
             "id" in account ? await ctx.context.internalAdapter.findUserById(account.id) : null;
