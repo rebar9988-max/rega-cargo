@@ -59,6 +59,50 @@ test.beforeEach(async ({ page }) => {
 
 test.use({ reducedMotion: "no-preference" });
 
+// TEMPORARY diagnostics: why does WebKit stop drawing on CI runners?
+test.beforeEach(async ({ page }) => {
+  page.on("crash", () => console.log("DIAG page crashed"));
+  page.on("console", (m) => m.text().startsWith("DIAG") && console.log(m.text()));
+  await page.addInitScript(() => {
+    for (const type of ["webglcontextlost", "visibilitychange"])
+      addEventListener(type, () => console.log(`DIAG ${type} hidden=${document.hidden}`), true);
+  });
+});
+test.afterEach(async ({ page }, info) => {
+  if (info.status === info.expectedStatus) return;
+  const state = await Promise.race([
+    page.evaluate(async () => {
+      const probe = (window as any).silkProbe;
+      const draws = probe.draws;
+      let ticks = 0;
+      const tick = () => {
+        ticks++;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      await new Promise((r) => setTimeout(r, 1500));
+      const stage = document.querySelector(".rl-ref-hero-stage") as HTMLElement | null;
+      const canvas = document.querySelector(".rl-ref-hero-silk") as HTMLCanvasElement | null;
+      const rect = stage?.getBoundingClientRect();
+      return JSON.stringify({
+        draws,
+        drawsIn1500ms: probe.draws - draws,
+        rafTicksIn1500ms: ticks,
+        hidden: document.hidden,
+        silk: stage?.dataset.silk ?? null,
+        lost: canvas?.getContext("webgl")?.isContextLost() ?? null,
+        buffer: canvas && [canvas.width, canvas.height],
+        rect: rect && [rect.top, rect.height],
+        scrollY,
+        innerHeight,
+        url: location.pathname,
+      });
+    }),
+    new Promise<string>((r) => setTimeout(() => r("main thread unresponsive"), 8000)),
+  ]).catch((e) => String(e).slice(0, 200));
+  console.log(`DIAG ${info.project.name} "${info.title}" ${state}`);
+});
+
 async function ready(page: import("@playwright/test").Page) {
   await page.goto("/?lang=ckb", { waitUntil: "networkidle" });
   await page.locator(".rl-ref-hero-stage").scrollIntoViewIfNeeded();

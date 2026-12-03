@@ -104,19 +104,10 @@ jobs:
         run: npm run build
         env:
           DATABASE_URL: ''
-      - name: Layout lock (Chromium + WebKit + Firefox)
-        # Firefox refuses to start when $HOME is not owned by the current user, which
-        # is the case for the job container (Playwright CI guidance: HOME=/root).
+      - name: TEMPORARY silk stress
         env:
           HOME: /root
-        run: npx playwright test --grep-invert @gpu ${{ inputs.update_baselines && '--update-snapshots=all' || '' }}
-      # One worker, own output folders so the main report and diffs are kept.
-      - name: Layout lock - WebGL pixel checks, run alone
-        if: ${{ !cancelled() }}
-        env:
-          HOME: /root
-          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/gpu
-        run: npx playwright test --grep @gpu --workers=1 --output=test-results-gpu
+        run: npx playwright test hero-silk --project=webkit-iphone --project=webkit-ipad-portrait --project=webkit-ipad-landscape --repeat-each=5 --retries=0 --workers=1
       - name: Upload report, diffs and rendered baselines
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
