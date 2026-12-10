@@ -2,9 +2,11 @@
 
 Rega Cargo runs as **its own Worker, `rega-cargo`**, on `www.rlgo.net` (the retired
 `cargo.regaplatform.com` is detached).
-It is fully separate from the live REGA site (`www.regaplatform.com`, Worker
-`rega-platform`, repo `Rega`). Nothing here touches that Worker, its DNS
-records, or its database. **Never point this app at REGA's database.**
+It is fully separate from the live Rega24 site (`www.rega24.com`, Worker
+`rega24`, repo `Rega`), from RegaDRIVE (`www.regaplatform.com`, Worker
+`regadrive`, repo `RegaDRIVE`) and from Regay Ramazan (Worker `regay-ramazn`,
+repo `Regay.ramazan`). Nothing here touches their Workers, DNS records or
+databases. **Never point this app at another project's database.**
 
 ## Existing automatic release (verified 2026-10-13)
 
@@ -116,8 +118,8 @@ local HTTP/2 performance reproduction, and translation/data release limits.
 
 | Var | Value |
 | --- | --- |
-| `BETTER_AUTH_URL` | `https://cargo.regaplatform.com` |
-| `SITE_URL` | `https://cargo.regaplatform.com` — canonical links, sitemap.xml, robots.txt |
+| `BETTER_AUTH_URL` | `https://www.rlgo.net` |
+| `SITE_URL` | `https://www.rlgo.net` — canonical links, sitemap.xml, robots.txt |
 | `VITE_GROK_EXTENSIONS` | `0` — no third-party grok.com script in production HTML |
 
 ### Secrets (`npx wrangler secret put <NAME>`; never commit them)
@@ -178,7 +180,9 @@ Without WhatsApp **or** Twilio credentials, phone sign-in cannot send codes
    branch previews are also disabled in account settings. The wrapper keeps
    its legacy redirect/SW recovery implementation as defense for stale
    routing, while retired workers.dev URLs are unavailable at the edge.
-   Never modify `rega-platform`, `regaplatform.com` or `www.regaplatform.com`.
+   Never modify another project's Worker or domain: `rega24` / `rega24.com`
+   (Rega24), `regadrive` / `regaplatform.com` / `www.regaplatform.com`
+   (RegaDRIVE), `regay-ramazn` (Regay Ramazan), or the retired `rega-platform`.
 
 ## Rollback
 
