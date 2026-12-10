@@ -182,3 +182,27 @@ Where guidance from `modern-web-guidance` conflicts with this rule, this rule wi
 - Stages, as relevant and within this project's permissions: UNDERSTAND → INSPECT → PLAN → IMPLEMENT → OPTIMIZE (speed, efficiency, cost) → SECURITY CHECK → TEST → FIX → BUILD → COMMIT → PUSH → PR & CI/CD → MERGE → DEPLOY → LIVE VERIFY → short FINAL REPORT. Skip unneeded stages without asking.
 - On an error: find the root cause, fix it, test again. State a permission blocker clearly.
 - Nothing is done until the required stages are verified with real evidence.
+
+## Four-project isolation registry (owner instruction, 2026-12-10)
+
+Adds to, and never replaces or relaxes, every rule above. The owner has four fully independent projects:
+
+| Project | Repository | Production | Cloudflare Worker |
+|---|---|---|---|
+| Rega24 | `rebar9988-max/Rega` | https://www.rega24.com | `rega24` |
+| R&L | `rebar9988-max/rega-cargo` | https://www.rlgo.net | `rega-cargo` (+ `rega-cargo-staging`) |
+| RegaDRIVE | `rebar9988-max/RegaDRIVE` | https://www.regaplatform.com | `regadrive` |
+| Regay Ramazan | `rebar9988-max/Regay.ramazan` | Worker `regay-ramazn` (no custom domain in `wrangler.toml`) | `regay-ramazn` |
+
+**This repository is R&L — Marketplace & Delivery (Rega Cargo).**
+- Repository: `rebar9988-max/rega-cargo` · remote `https://github.com/rebar9988-max/rega-cargo.git` · production branch `main` · `CLAUDE.md` lives in the repository root only.
+- Production: https://www.rlgo.net (`cargo.regaplatform.com` is retired) · Worker: `rega-cargo` (+ `rega-cargo-staging`)
+- Data: its own database and bindings in `wrangler.jsonc` — belongs to this project only.
+- Deploy: Cloudflare Workers Builds on `main` (GitHub Actions `quality.yml` is the gate; see `DEPLOY.md`).
+- Checks: `npm run guard:identity` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run cf:dry-run`.
+
+Rules:
+1. Before every operation verify the repository URL, root directory, branch and deployment target against the row for this repository. On any mismatch stop immediately (fail closed), report expected vs. detected, and wait for the owner.
+2. Never copy another project's configuration, and never mix source code, assets, databases, APIs, secrets, branding or deployment settings between projects. Shared technology never means shared ownership.
+3. Never create or edit a `CLAUDE.md` outside its own repository.
+4. A Worker, domain, database or secret named in another row is never a valid target from this repository.
