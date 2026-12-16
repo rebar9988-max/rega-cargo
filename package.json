@@ -23,7 +23,7 @@
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
     "compliance:scan": "node --experimental-strip-types scripts/compliance-scan.mjs",
-    "test": "node scripts/zz-diag.mjs",
+    "test": "node --experimental-strip-types scripts/zz-diag.mjs",
     "lint": "eslint .",
     "test:layout": "playwright test",
     "test:layout:geometry": "playwright test --ignore-snapshots",
