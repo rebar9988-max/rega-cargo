@@ -106,7 +106,7 @@ const en: RefHomeCopy = {
 // TODO(translate-review): all Sorani lines were written from the owner's reference; spelling of
 // "پێشنیار" follows official orthography (the reference printed "پێشنیهاد").
 const ckb: RefHomeCopy = {
-  searchPlaceholder: "گەڕان بەدوای کاڵا، مارکە، یان خزمەتگوزاری…",
+  searchPlaceholder: "گەڕان بەدوای کاڵا یان فرۆشگا…",
   search: "گەڕان",
   ai: "یاریدەدەری R&L AI",
   aiLabel: "R&L AI",
@@ -115,7 +115,7 @@ const ckb: RefHomeCopy = {
   eyebrow: "ئەوروپا ← کوردستان و عێراق",
   titleLines: ["لە ئەوروپا بکڕە.", "R&L دەیهێنێت."],
   // The reference keeps this line in English inside the Sorani composition.
-  lede: "Send a product link or ship a parcel. Cologne warehouse, clear euro and dinar prices, and tracking with your code.",
+  lede: "لینکی کاڵایەک بنێرە یان بارێک بنێرە. کۆگای کۆڵن، نرخ بە یۆرۆ و دینار، شوێنپێکردن بە کۆدەکەت.",
   shop: "کاڵام بۆ بهێنەوە",
   compare: "نرخەکان بەراورد بکە",
   categoriesTitle: "بەپێی کاتیگۆری بکڕە",

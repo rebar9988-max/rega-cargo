@@ -193,6 +193,14 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
           <div className="rl-empty-state" role="status">
             <h3 dir="auto">{c.featuredEmptyTitle}</h3>
             <p dir="auto">{c.featuredEmptyBody}</p>
+            <ol className="rl-empty-steps">
+              {c.trust.map((item, i) => (
+                <li key={item}>
+                  <span aria-hidden="true">{i + 1}</span>
+                  <span dir="auto">{item}</span>
+                </li>
+              ))}
+            </ol>
             <div className="rl-empty-actions">
               <Link
                 to="/stores/request"
