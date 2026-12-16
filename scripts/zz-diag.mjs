@@ -1,7 +1,7 @@
 import { writeSync } from "node:fs";
-import { isProhibitedQuery } from "./src/lib/compliance/check.ts";
-import { LANGS } from "./src/lib/langs.ts";
-import { refHomeCopy } from "./src/lib/ref-home-copy.ts";
+import { isProhibitedQuery } from "../src/lib/compliance/check.ts";
+import { LANGS } from "../src/lib/langs.ts";
+import { refHomeCopy } from "../src/lib/ref-home-copy.ts";
 for (const lang of LANGS) {
   const c = refHomeCopy(lang.id);
   for (const [k,v] of Object.entries(c)) {
