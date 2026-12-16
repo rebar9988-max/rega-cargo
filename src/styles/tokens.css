@@ -37,7 +37,7 @@
   color-scheme: light;
   /* Brand red sampled from the official logo background (#DD0303). White on it is 5.1:1. */
   --rl-brand: #dd0303;
-  --rl-paper: #fafafa;
+  --rl-paper: #fbfaf7;
   --rl-surface: #ffffff;
   --rl-raised: #f4f4f5;
   --rl-ink: #171717;
@@ -66,7 +66,7 @@
   --rl-space-10: 5rem;
   --rl-space-12: 6rem;
   --rl-radius-sm: 0.75rem;
-  --rl-radius-card: 1rem;
+  --rl-radius-card: 1.25rem;
   --rl-radius-pill: 999rem;
   --rl-shadow-sm: 0 4px 20px rgb(0 0 0 / 0.05);
   --rl-shadow-lg: 0 16px 48px rgb(0 0 0 / 0.12);
@@ -88,7 +88,7 @@
   --rl-animation-reduced: none;
   --rl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --rl-font-latin: "Inter RL", "Inter RL Fallback";
-  --rl-font-arabic: "Noto Sans Arabic RL", "Vazirmatn";
+  --rl-font-arabic: "Vazirmatn", "Noto Sans Arabic RL";
   --rl-font-body:
     var(--rl-font-latin), var(--rl-font-arabic), Arial, "Liberation Sans", system-ui, sans-serif;
   --rl-leading: 1.65;

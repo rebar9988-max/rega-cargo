@@ -68,6 +68,9 @@ export const MODES: Mode[] = [
 
 export const ORIGINS: Origin[] = [
   { id: "ber", city: "Berlin", cityKu: "بەرلین", country: "Germany", countryKu: "ئەڵمانیا", code: "BER", factor: 1 },
+  // Cologne is the R&L warehouse city and the default origin. Its factor matches the existing
+  // Rhine-area Düsseldorf desk rate; no new price is invented for the warehouse itself.
+  { id: "cgn", city: "Cologne", cityKu: "کۆڵن", country: "Germany", countryKu: "ئەڵمانیا", code: "CGN", factor: 0.96 },
   { id: "dus", city: "Düsseldorf", cityKu: "دوسلدۆرف", country: "Germany", countryKu: "ئەڵمانیا", code: "DUS", factor: 0.96 },
   { id: "ams", city: "Amsterdam", cityKu: "ئەمستردام", country: "Netherlands", countryKu: "هۆڵەندا", code: "AMS", factor: 0.98 },
   { id: "bru", city: "Brussels", cityKu: "برۆکسل", country: "Belgium", countryKu: "بەلجیکا", code: "BRU", factor: 1 },
@@ -91,6 +94,7 @@ export const DESTS: Dest[] = [
 type Other = Exclude<Lang, "ckb" | "en">;
 
 const CITY: Record<string, Partial<Record<Other, string>>> = {
+  Cologne: { ku: "Köln", ar: "كولونيا", fa: "کلن", tr: "Köln", de: "Köln" },
   Berlin: { ku: "Berlîn", ar: "برلين", fa: "برلین", tr: "Berlin", de: "Berlin" },
   Düsseldorf: { ku: "Düsseldorf", ar: "دوسلدورف", fa: "دوسلدورف", tr: "Düsseldorf", de: "Düsseldorf" },
   Amsterdam: { ku: "Amsterdam", ar: "أمستردام", fa: "آمستردام", tr: "Amsterdam", de: "Amsterdam" },
@@ -209,7 +213,7 @@ export function formatIqdFromEur(eur: number) {
 }
 
 export function getOrigin(id?: string) {
-  return ORIGINS.find((item) => item.id === id) ?? ORIGINS[0];
+  return ORIGINS.find((item) => item.id === id) ?? ORIGINS.find((item) => item.id === "cgn") ?? ORIGINS[0];
 }
 
 export function getDest(id?: string) {

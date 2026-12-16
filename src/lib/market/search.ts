@@ -51,7 +51,7 @@ export function marketView(
   const filtered = isMarketFiltered(search);
   const catalogueEmpty = count === 0 && !filtered && search.page === 1;
   return {
-    filters: !catalogueEmpty,
+    filters: true,
     empty: count > 0 ? null : catalogueEmpty ? ("catalogue" as const) : ("filtered" as const),
     reset: count === 0 && filtered,
     pager: pages > 1 || search.page > 1,

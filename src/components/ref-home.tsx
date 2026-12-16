@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Calculator,
+  Check,
   Heart,
   PackageSearch,
   ShoppingBag,
@@ -15,10 +16,7 @@ import { responsiveImage } from "@/lib/images";
 import { useI18n } from "@/lib/i18n";
 import { refHomeCopy } from "@/lib/ref-home-copy";
 import { redesignCopy } from "@/lib/redesign-copy";
-import { storeCopy } from "@/lib/store-copy";
-import { storeById } from "@/lib/stores";
-import { CATEGORY_TILES, featuredGoods } from "@/lib/ref-home-data";
-import { DEFAULT_MARKET_SEARCH } from "@/lib/market/search";
+import { CATEGORY_TILES } from "@/lib/ref-home-data";
 import { JOURNEY_COPY } from "@/lib/journey-copy";
 import { iqd, marketCopy } from "@/lib/market-copy";
 import type { DiscoveryData } from "./market-discovery";
@@ -37,11 +35,9 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
   const j = JOURNEY_COPY[lang];
   const m = marketCopy(lang);
   const c = refHomeCopy(lang);
-  const sc = storeCopy(lang);
   const rc = redesignCopy(lang);
-  const featured = featuredGoods(sc.goods);
-  // Real, stored marketplace products come first; the labelled bundled examples only fill the
-  // row while the marketplace has none. Prices are only the stored lowest verified offer.
+  // Only real, stored marketplace products are featured. No example products, no invented
+  // prices or stock: an empty marketplace shows an honest request card instead.
   const listed = market && !("error" in market) ? market.items.slice(0, 4) : [];
   return (
     <div className="rl-ref" data-layout-exempt>
@@ -59,8 +55,8 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
           </p>
           <div className="rl-ref-actions">
             <Link
-              to="/market"
-              search={DEFAULT_MARKET_SEARCH}
+              to="/stores/request"
+              search={{ intent: "buy", store: undefined, item: undefined }}
               className="rl-ref-btn"
               data-variant="primary"
             >
@@ -68,15 +64,27 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
               <Icon as={ArrowRight} />
             </Link>
             <Link
-              to="/stores/request"
-              search={{ intent: "buy", store: undefined, item: undefined }}
+              to="/quote"
+              search={{ from: undefined, to: undefined, kg: undefined }}
               className="rl-ref-btn"
               data-variant="light"
             >
-              <span dir="auto">{j.bring}</span>
-              <Icon as={ArrowRight} />
+              <span dir="auto">{c.quoteCta}</span>
+              <Icon as={Calculator} />
+            </Link>
+            <Link to="/track" search={{ id: "" }} className="rl-ref-btn" data-variant="light">
+              <span dir="auto">{c.trackCta}</span>
+              <Icon as={PackageSearch} />
             </Link>
           </div>
+          <ul className="rl-ref-trust">
+            {c.trust.map((item) => (
+              <li key={item}>
+                <Icon as={Check} />
+                <span dir="auto">{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="rl-ref-hero-art" aria-hidden="true">
           <HeroSilk />
@@ -138,9 +146,9 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
             </Link>
           }
         />
+        {listed.length ? (
         <FeaturedCoverflow label={c.featuredTitle}>
-          {listed.length
-            ? listed.map((item) => (
+          {listed.map((item) => (
                 <div key={item.slug} className="rl-ref-product" data-product={item.slug}>
                   <Link
                     to="/market/$slug"
@@ -179,46 +187,32 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
                     </Link>
                   </div>
                 </div>
-              ))
-            : featured.map((good) => (
-                <div key={good.id} className="rl-ref-product" data-good={good.id}>
-                  <Link
-                    to="/stores/request"
-                    search={{ store: good.storeId, intent: "buy", item: good.id }}
-                    className="rl-ref-product-image"
-                  >
-                    <img
-                      {...responsiveImage(good.image, "(min-width: 1024px) 200px, 45vw")}
-                      alt=""
-                      width={640}
-                      height={640}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <span className="rl-ref-badge">{c.example}</span>
-                  </Link>
-                  <div className="rl-ref-product-row">
-                    <div className="rl-ref-product-text">
-                      <h3 dir="auto">{sc.goods[good.id]}</h3>
-                      <p className="rl-ref-muted" dir="auto">
-                        <bdi dir="ltr">{storeById(good.storeId)?.name}</bdi> · {c.priceAwaiting}
-                      </p>
-                    </div>
-                    <Link
-                      to="/stores/request"
-                      search={{ store: good.storeId, intent: "buy", item: good.id }}
-                      className="rl-ref-cart"
-                      aria-label={`${c.addRequest}: ${sc.goods[good.id]}`}
-                    >
-                      <Icon as={ShoppingCart} />
-                    </Link>
-                  </div>
-                </div>
               ))}
         </FeaturedCoverflow>
+        ) : (
+          <div className="rl-empty-state" role="status">
+            <h3 dir="auto">{c.featuredEmptyTitle}</h3>
+            <p dir="auto">{c.featuredEmptyBody}</p>
+            <div className="rl-empty-actions">
+              <Link
+                to="/stores/request"
+                search={{ intent: "buy", store: undefined, item: undefined }}
+                className="rl-ref-btn"
+                data-variant="primary"
+              >
+                <span dir="auto">{j.bring}</span>
+                <Icon as={ArrowRight} />
+              </Link>
+              <Link to="/stores" className="rl-ref-btn" data-variant="light">
+                <span dir="auto">{j.stores}</span>
+                <Icon as={ArrowRight} directional />
+              </Link>
+            </div>
+          </div>
+        )}
       </section>
 
-      <section className="rl-ref-banners" aria-label={`${c.bringTitle} · R&L CARE+`}>
+      <section className="rl-ref-banners" aria-label={`${c.bringTitle} · ${c.careTitle}`}>
         <article className="rl-ref-banner rl-ref-banner-bring" dir="ltr">
           <div className="rl-ref-banner-text">
             <h2 dir="auto">{c.bringTitle}</h2>
@@ -254,12 +248,12 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
                 loading="lazy"
                 decoding="async"
               />
-              <span dir="ltr">CARE+</span>
+              <span dir="ltr">R&amp;L</span>
               <span className="rl-ref-soon">{c.careSoon}</span>
             </p>
             <h2 dir="auto">{c.careTitle}</h2>
             <p dir="auto">{c.careBody}</p>
-            <Link to="/contact" className="rl-ref-btn rl-ref-btn-sm" data-variant="primary">
+            <Link to="/track" search={{ id: "" }} className="rl-ref-btn rl-ref-btn-sm" data-variant="primary">
               <span dir="auto">{c.careCta}</span>
               <Icon as={ArrowRight} />
             </Link>
@@ -321,7 +315,7 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
       </section>
       <div className="rl-ref-section">
         <p className="rl-ref-note">
-          {listed.length ? null : `${c.featuredNote} `}
+          
           {rc.noPartner}
         </p>
       </div>

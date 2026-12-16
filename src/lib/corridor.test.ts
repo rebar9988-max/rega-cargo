@@ -149,7 +149,7 @@ describe("corridor lookups and formatters", () => {
     assert.equal(getOrigin("no-such-city").id, ORIGINS[0].id);
     assert.equal(getDest("no-such-city").id, DESTS[0].id);
     assert.equal(getMode("teleport").id, MODES[1].id); // economy
-    assert.equal(getOrigin(undefined).id, "ber");
+    assert.equal(getOrigin(undefined).id, "cgn");
     assert.equal(getDest("").id, "ebl");
   });
 
