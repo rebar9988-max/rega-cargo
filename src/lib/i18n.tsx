@@ -59,7 +59,8 @@ export function I18nProvider({
   const [ready, setReady] = useState(false);
   const setLang = useCallback(
     (next: Lang) => {
-      // The root route preloads this copy; the URL renders the same locale on reload and for crawlers.
+      // Apply immediately (no reload needed), then mirror the choice in the URL for reloads/crawlers.
+      void loadCopy(next).then(() => setLangState(next));
       const url = new URL(window.location.href);
       url.searchParams.set("lang", next);
       void navigate({ href: `${url.pathname}${url.search}${url.hash}`, replace: true });

@@ -78,7 +78,9 @@ export function Shell({
       <main id="content" className={path === "/" ? "flex-1" : "flex-1 clear-bottom-bar"}>
         {children}
       </main>
-      {path === "/" ? <SiteFooter bottomBar /> : null}
+      {path.startsWith("/admin") || path.startsWith("/dr") || path.startsWith("/owner") ? null : (
+        <SiteFooter bottomBar />
+      )}
     </div>
   );
 }

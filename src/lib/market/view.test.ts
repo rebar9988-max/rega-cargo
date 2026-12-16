@@ -4,9 +4,9 @@ import { marketView, validateMarketSearch } from "./search.ts";
 
 const search = (raw: Record<string, unknown> = {}) => validateMarketSearch(raw);
 
-test("an empty catalogue says so and shows no filters or pager", () => {
+test("an empty catalogue says so and still shows search and filters", () => {
   assert.deepEqual(marketView(search(), 0, 1), {
-    filters: false,
+    filters: true,
     empty: "catalogue",
     reset: false,
     pager: false,

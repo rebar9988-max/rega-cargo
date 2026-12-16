@@ -69,7 +69,13 @@ export function LegalPage({ doc }: { doc: "impressum" | "privacy" | "terms" }) {
           <section key={section.h} id={`${doc}-${index}`} className="rl-legal-section">
             <h2 className="text-2xl leading-tight font-bold tracking-tight">{section.h}</h2>
             {section.p.map((line) => (
-              <RichLine key={line} text={line} className="text-base leading-relaxed text-muted" />
+              <RichLine
+                key={line}
+                // Pending legal details are shown honestly, without raw bracket placeholders.
+                // Nothing is invented: the owner must supply company/register/VAT details.
+                text={line.replace(/\[([^\]]+)\]/g, "$1")}
+                className="text-base leading-relaxed text-muted"
+              />
             ))}
           </section>
         ))}

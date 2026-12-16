@@ -21,7 +21,9 @@ for (const lang of ["ckb", "en"]) {
     test.setTimeout(180_000);
     for (const path of routes) {
       await page.goto(`${path}?lang=${lang}`, { waitUntil: "networkidle" });
-      await expect(page.locator(".rl-site-footer")).toHaveCount(path === "/" ? 1 : 0);
+      await expect(page.locator(".rl-site-footer")).toHaveCount(
+        path.startsWith("/admin") || path.startsWith("/dr") || path.startsWith("/owner") ? 0 : 1,
+      );
       if (path === "/") {
         expect(
           await page.locator("main").evaluate((main) => main.nextElementSibling?.tagName),

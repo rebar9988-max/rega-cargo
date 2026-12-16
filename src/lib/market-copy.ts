@@ -27,7 +27,7 @@ const en = {
   total: "Total",
   seller: "Seller",
   history: "Price history",
-  favorite: "Favorite",
+  favorite: "Favourites",
   alert: "Alert me on this device under",
   save: "Save",
   review: "Review",

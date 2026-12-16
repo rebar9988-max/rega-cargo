@@ -371,11 +371,24 @@ export function SiteHeader({
                 <Icon as={ChevronRight} directional />
               </Link>
             ))}
-            <Link to="/contact" className="rl-mobile-menu-link" onClick={() => setMobile(false)}>
-              {j.help}
+            <Link
+              to="/contact"
+              hash="faq"
+              className="rl-mobile-menu-link"
+              onClick={() => setMobile(false)}
+            >
+              <span className="rl-row">
+                <Icon as={PackageSearch} />
+                {j.help}
+              </span>
+              <Icon as={ChevronRight} directional />
             </Link>
             <Link to="/stores" className="rl-mobile-menu-link" onClick={() => setMobile(false)}>
-              {j.stores}
+              <span className="rl-row">
+                <Icon as={ShoppingBag} />
+                {j.stores}
+              </span>
+              <Icon as={ChevronRight} directional />
             </Link>
           </nav>
           <details>
@@ -411,7 +424,7 @@ export function SiteHeader({
               )}
             </nav>
           </details>
-          <nav className="rl-row" aria-label={d.services}>
+          <nav className="rl-stack" aria-label={d.services}>
             <Link
               to="/quote"
               search={{ from: undefined, to: undefined, kg: undefined }}

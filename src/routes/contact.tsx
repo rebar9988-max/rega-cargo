@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
-import { Mail } from "lucide-react";
+import { Mail, Warehouse } from "lucide-react";
 import { PageHeader, Shell } from "@/components/shell";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { useI18n } from "@/lib/i18n";
@@ -48,6 +48,22 @@ function ContactPage() {
           <Mail className="size-4" aria-hidden="true" />
           {UX_COPY[lang].sendEmail}
         </a>
+        <section id="faq" className="rl-faq" aria-labelledby="rl-faq-title">
+          <p className="text-sm font-medium text-pine">{t.faqKicker}</p>
+          <h2 id="rl-faq-title" className="text-2xl leading-tight font-bold">
+            {t.faqTitle}
+          </h2>
+          {t.faq.map((item) => (
+            <details key={item.q}>
+              <summary dir="auto">{item.q}</summary>
+              <p dir="auto">{item.a}</p>
+            </details>
+          ))}
+        </section>
+        <p className="flex items-center gap-2 text-sm text-muted">
+          <Warehouse className="size-5" aria-hidden="true" />
+          <span dir="auto">{t.warehouse}</span>
+        </p>
         <ComplaintPanel />
         <TrustSummary />
       </div>

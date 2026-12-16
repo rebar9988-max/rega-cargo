@@ -560,7 +560,12 @@ export function QuotePanel({
                             {row.price.chargeable.toFixed(1)} kg × €{row.mode.perKg.toFixed(2)} ×{" "}
                             {origin.factor.toFixed(2)}
                           </bdi>
-                          {row.price.minApplied ? <span> · {t.minApplied}</span> : null}
+                          {row.price.minApplied ? (
+                              <span>
+                                {" "}
+                                · {t.minApplied} (<bdi dir="ltr">{formatEur(row.mode.min)}</bdi>)
+                              </span>
+                            ) : null}
                           {row.price.bulky ? <span> · {t.bulky}</span> : null}
                           {dest.surcharge > 0 ? (
                             <span>
@@ -573,7 +578,7 @@ export function QuotePanel({
                         </p>
                         {less > 0.5 ? (
                           <p className="mt-2 text-sm text-pine">
-                            <Eur value={less} /> {t.saveVs}
+                            <Eur value={less} />{" "}{t.saveVs}
                           </p>
                         ) : null}
                         <div className="mt-4 flex flex-wrap gap-2">

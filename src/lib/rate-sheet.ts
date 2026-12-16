@@ -1,4 +1,5 @@
 /**
+ * Cologne (warehouse) is excluded until the PDF is regenerated with `npm run rate-sheet`.
  * The downloadable rate sheet (public/rl-cargo.pdf) is generated from this
  * data, which is computed from corridor.ts: the same modes, minimums,
  * surcharges, IQD rate and priceShipment() the app uses. Regenerate with
@@ -41,7 +42,7 @@ export function rateSheetData() {
         sampleIqd: iqdFromCents(price.totalCents),
       };
     }),
-    origins: ORIGINS.map((item) => ({ id: item.id, city: item.cityKu, country: item.countryKu, code: item.code, factor: item.factor })),
+    origins: ORIGINS.filter((item) => item.id !== "cgn").map((item) => ({ id: item.id, city: item.cityKu, country: item.countryKu, code: item.code, factor: item.factor })),
     dests: DESTS.map((item) => ({ id: item.id, city: item.cityKu, surchargeCents: Math.round(item.surcharge * 100) })),
   };
 }

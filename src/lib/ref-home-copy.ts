@@ -46,21 +46,26 @@ export type RefHomeCopy = {
   careSoon: string;
   careCta: string;
   benefits: readonly { title: string; body: string }[];
+  trust: readonly string[];
+  featuredEmptyTitle: string;
+  featuredEmptyBody: string;
+  trackCta: string;
+  quoteCta: string;
 };
 
 const en: RefHomeCopy = {
-  searchPlaceholder: "Search for products, brands or services…",
+  searchPlaceholder: "Search products or stores…",
   search: "Search",
   ai: "R&L AI assistant",
   aiLabel: "R&L AI",
   menu: "Menu",
   language: "Language",
-  eyebrow: "Technology for a better life",
-  titleLines: ["Renew your", "world"],
-  lede: "Discover innovative tech that powers your lifestyle.",
-  shop: "Browse and order",
+  eyebrow: "Europe → Kurdistan & Iraq",
+  titleLines: ["Shop in Europe.", "Delivered by R&L."],
+  lede: "Send a product link or ship a parcel. Cologne warehouse, clear euro and dinar prices, and tracking with your code.",
+  shop: "Bring For Me",
   compare: "Compare prices",
-  categoriesTitle: "Marketplace categories",
+  categoriesTitle: "Shop by category",
   categoriesAll: "All categories",
   cats: {
     phone: "Mobile & tech",
@@ -72,25 +77,30 @@ const en: RefHomeCopy = {
     fashion: "Fashion",
     more: "More",
   },
-  featuredTitle: "Featured examples",
+  featuredTitle: "Featured in the Marketplace",
   featuredAll: "All stores",
   featuredNote: "Photos are examples only, not available stock.",
   priceAwaiting: "Price awaiting confirmation",
   example: "Example",
   addRequest: "Request this item",
-  bringTitle: "Bring it for me",
+  bringTitle: "Bring For Me",
   bringBody: "From European stores to Kurdistan and Iraq.",
   bringCta: "Learn more",
-  careTitle: "More protection for your goods",
-  careBody: "R&L CARE+ is not available yet.",
-  careSoon: "Coming soon",
-  careCta: "Contact us",
+  careTitle: "Track every parcel",
+  careBody: "Follow your order or parcel with the tracking code R&L gives you.",
+  careSoon: "Tracking",
+  careCta: "Track a parcel",
   benefits: [
     { title: "Clear prices", body: "Euro and dinar, by chargeable weight" },
     { title: "Track your parcel", body: "Follow it with your tracking code" },
     { title: "Store requests", body: "Order from European stores" },
-    { title: "Saved stores", body: "Keep your favorite stores" },
+    { title: "Saved stores", body: "Keep your favourite stores" },
   ],
+  trust: ["Cologne warehouse", "Euro & dinar prices", "Reviewed before buying", "Tracking code"],
+  featuredEmptyTitle: "No Marketplace products listed yet",
+  featuredEmptyBody: "Send a product link from a European store and R&L will review availability and costs before anything is confirmed.",
+  trackCta: "Track",
+  quoteCta: "Shipping price",
 };
 
 // TODO(translate-review): all Sorani lines were written from the owner's reference; spelling of
@@ -102,13 +112,13 @@ const ckb: RefHomeCopy = {
   aiLabel: "R&L AI",
   menu: "مەنیو",
   language: "زمان",
-  eyebrow: "تەکنەلۆژیا بۆ ژیانێکی باشتر",
-  titleLines: ["جیهانەکەت", "نوێ بکەرەوە"],
+  eyebrow: "ئەوروپا ← کوردستان و عێراق",
+  titleLines: ["لە ئەوروپا بکڕە.", "R&L دەیهێنێت."],
   // The reference keeps this line in English inside the Sorani composition.
-  lede: "Discover innovative tech that powers your lifestyle.",
-  shop: "پشکنە و بیکڕە",
+  lede: "Send a product link or ship a parcel. Cologne warehouse, clear euro and dinar prices, and tracking with your code.",
+  shop: "کاڵام بۆ بهێنەوە",
   compare: "نرخەکان بەراورد بکە",
-  categoriesTitle: "کاتیگۆرییەکانی بازاڕ",
+  categoriesTitle: "بەپێی کاتیگۆری بکڕە",
   categoriesAll: "هەموو کاتیگۆرییەکان",
   cats: {
     phone: "مۆبایل و تەکنەلۆژی",
@@ -120,7 +130,7 @@ const ckb: RefHomeCopy = {
     fashion: "جل و پۆشاک",
     more: "زیاتر",
   },
-  featuredTitle: "پێشنیارە تایبەتییەکان",
+  featuredTitle: "دیارەکان لە بازاڕدا",
   featuredAll: "هەموو فرۆشگاکان",
   featuredNote: "وێنەکان تەنها نموونەن، نەک کاڵای بەردەست.",
   priceAwaiting: "نرخ چاوەڕوانی پشتڕاستکردنەوەیە",
@@ -129,16 +139,21 @@ const ckb: RefHomeCopy = {
   bringTitle: "کاڵام بۆ بهێنەوە",
   bringBody: "لە فرۆشگا ئەوروپییەکانەوە بۆ کوردستان و عێراق.",
   bringCta: "زیاتر بزانە",
-  careTitle: "پاراستنی زیاتر بۆ کاڵاکانت",
-  careBody: "R&L CARE+ هێشتا بەردەست نییە.",
-  careSoon: "بەمزووانە",
-  careCta: "پەیوەندیمان پێوە بکە",
+  careTitle: "هەموو بارێک شوێنپێ بکە",
+  careBody: "بە کۆدی شوێنپێکردنی R&L داواکاری یان بارەکەت بەدواداچوون بکە.",
+  careSoon: "شوێنپێکردن",
+  careCta: "بار شوێنپێ بکە",
   benefits: [
     { title: "نرخی ڕوون", body: "بە یۆرۆ و دینار، بەپێی کێشی حیسابکراو" },
     { title: "بارەکەت بەدواداچوون بکە", body: "بە کۆدی بەدواداچوون" },
     { title: "داواکاری فرۆشگا", body: "لە فرۆشگا ئەوروپییەکان داوا بکە" },
     { title: "فرۆشگا دڵخوازەکان", body: "فرۆشگاکانی خۆت هەڵبگرە" },
   ],
+  trust: ["کۆگای کۆڵن", "نرخ بە یۆرۆ و دینار", "پێش کڕین دەپشکنرێت", "کۆدی شوێنپێکردن"],
+  featuredEmptyTitle: "هێشتا کاڵایەک لە بازاڕدا تۆمار نەکراوە",
+  featuredEmptyBody: "لینکی کاڵایەک لە فرۆشگایەکی ئەوروپی بنێرە؛ R&L بوون و تێچوو دەپشکنێت پێش پشتڕاستکردنەوەی هەر شتێک.",
+  trackCta: "شوێنپێکردن",
+  quoteCta: "نرخی ناردن",
 };
 
 // TODO(translate-review): Arabic copy.
@@ -149,9 +164,9 @@ const ar: RefHomeCopy = {
   aiLabel: "R&L AI",
   menu: "القائمة",
   language: "اللغة",
-  eyebrow: "تقنية لحياة أفضل",
-  titleLines: ["جدّد", "عالمك"],
-  lede: "اكتشف تقنيات مبتكرة تدعم أسلوب حياتك.",
+  eyebrow: "أوروبا ← كردستان والعراق",
+  titleLines: ["تسوّق في أوروبا.", "والتوصيل مع R&L."],
+  lede: "أرسل رابط منتج أو اشحن طرداً. مستودع كولونيا، أسعار واضحة باليورو والدينار، وتتبع برمزك.",
   shop: "تصفّح واطلب",
   compare: "قارن الأسعار",
   categoriesTitle: "فئات السوق",
@@ -166,7 +181,7 @@ const ar: RefHomeCopy = {
     fashion: "الملابس والأزياء",
     more: "المزيد",
   },
-  featuredTitle: "أمثلة مختارة",
+  featuredTitle: "المميز في السوق",
   featuredAll: "كل المتاجر",
   featuredNote: "الصور للتوضيح فقط وليست مخزوناً متاحاً.",
   priceAwaiting: "السعر بانتظار التأكيد",
@@ -175,21 +190,86 @@ const ar: RefHomeCopy = {
   bringTitle: "أحضره لي",
   bringBody: "من المتاجر الأوروبية إلى كردستان والعراق.",
   bringCta: "اعرف المزيد",
-  careTitle: "حماية أكبر لبضاعتك",
-  careBody: "خدمة R&L CARE+ غير متاحة بعد.",
-  careSoon: "قريباً",
-  careCta: "تواصل معنا",
+  careTitle: "تتبّع كل طرد",
+  careBody: "تابع طلبك أو طردك برمز التتبع الذي تمنحك إياه R&L.",
+  careSoon: "التتبع",
+  careCta: "تتبّع طرداً",
   benefits: [
     { title: "أسعار واضحة", body: "باليورو والدينار حسب الوزن المحتسب" },
     { title: "تتبّع شحنتك", body: "برمز التتبع الخاص بك" },
     { title: "طلبات المتاجر", body: "اطلب من المتاجر الأوروبية" },
     { title: "المتاجر المفضلة", body: "احفظ متاجرك المفضلة" },
   ],
+  trust: ["مستودع كولونيا", "أسعار باليورو والدينار", "مراجعة قبل الشراء", "رمز التتبع"],
+  featuredEmptyTitle: "لا توجد منتجات مدرجة في السوق بعد",
+  featuredEmptyBody: "أرسل رابط منتج من متجر أوروبي وستراجع R&L التوفر والتكاليف قبل تأكيد أي شيء.",
+  trackCta: "التتبع",
+  quoteCta: "سعر الشحن",
 };
 
-// TODO(translate-review): German, Persian, Turkish and Kurmanji reuse the English copy until
-// reviewed (same convention as the catalogue copy).
-const ALL: Record<Lang, RefHomeCopy> = { en, ckb, ar, fa: en, de: en, tr: en, ku: en };
+// TODO(translate-review): German, Persian, Turkish and Kurmanji hero/service lines below;
+// remaining labels reuse English until native review (same convention as the catalogue copy).
+const de: RefHomeCopy = {
+  ...en,
+  searchPlaceholder: "Produkte oder Shops suchen…",
+  eyebrow: "Europa → Kurdistan & Irak",
+  titleLines: ["In Europa einkaufen.", "Lieferung mit R&L."],
+  lede: "Produktlink senden oder Paket versenden. Warenhaus in Köln, klare Preise in Euro und Dinar, Tracking mit Ihrem Code.",
+  shop: "Für mich besorgen",
+  categoriesTitle: "Nach Kategorie einkaufen",
+  featuredTitle: "Aus dem Marktplatz",
+  featuredEmptyTitle: "Noch keine Produkte auf dem Marktplatz",
+  featuredEmptyBody: "Senden Sie einen Produktlink aus einem europäischen Shop; R&L prüft Verfügbarkeit und Kosten vor jeder Bestätigung.",
+  trackCta: "Tracking",
+  quoteCta: "Versandpreis",
+  trust: ["Warenhaus in Köln", "Preise in Euro & Dinar", "Prüfung vor dem Kauf", "Trackingcode"],
+};
+const fa: RefHomeCopy = {
+  ...en,
+  searchPlaceholder: "جستجوی کالا یا فروشگاه…",
+  eyebrow: "اروپا ← کردستان و عراق",
+  titleLines: ["از اروپا خرید کنید.", "تحویل با R&L."],
+  lede: "لینک کالا بفرستید یا بسته ارسال کنید. انبار کلن، قیمت روشن به یورو و دینار، رهگیری با کد شما.",
+  shop: "برای من بیاور",
+  categoriesTitle: "خرید بر اساس دسته",
+  featuredTitle: "برگزیده‌های بازار",
+  featuredEmptyTitle: "هنوز کالایی در بازار ثبت نشده است",
+  featuredEmptyBody: "لینک کالا را از فروشگاه اروپایی بفرستید؛ R&L موجودی و هزینه‌ها را پیش از هر تأییدی بررسی می‌کند.",
+  trackCta: "رهگیری",
+  quoteCta: "قیمت ارسال",
+  trust: ["انبار کلن", "قیمت به یورو و دینار", "بررسی پیش از خرید", "کد رهگیری"],
+};
+const tr: RefHomeCopy = {
+  ...en,
+  searchPlaceholder: "Ürün veya mağaza ara…",
+  eyebrow: "Avrupa → Kürdistan & Irak",
+  titleLines: ["Avrupa'dan alışveriş.", "R&L ile teslimat."],
+  lede: "Ürün bağlantısı gönderin veya paket yollayın. Köln deposu, euro ve dinar ile net fiyatlar, kodunuzla takip.",
+  shop: "Benim için getir",
+  categoriesTitle: "Kategoriye göre alışveriş",
+  featuredTitle: "Pazardan öne çıkanlar",
+  featuredEmptyTitle: "Pazarda henüz ürün listelenmedi",
+  featuredEmptyBody: "Avrupa mağazasından ürün bağlantısı gönderin; R&L her onaydan önce stok ve masrafları inceler.",
+  trackCta: "Takip",
+  quoteCta: "Kargo fiyatı",
+  trust: ["Köln deposu", "Euro & dinar fiyatları", "Satın alma öncesi inceleme", "Takip kodu"],
+};
+const ku: RefHomeCopy = {
+  ...en,
+  searchPlaceholder: "Berhem an firotgehê bigere…",
+  eyebrow: "Ewropa → Kurdistan & Iraq",
+  titleLines: ["Ji Ewropayê bikire.", "Gihandin bi R&L."],
+  lede: "Lînka berhemê bişîne an pakêtê bişîne. Depoya Kölnê, bihayên zelal bi euro û dînar, şopandin bi koda te.",
+  shop: "Ji min re bîne",
+  categoriesTitle: "Li gorî kategoriyê bikire",
+  featuredTitle: "Ji bazarê yên bijarte",
+  featuredEmptyTitle: "Hêj berhem li bazarê nehatine tomarkirin",
+  featuredEmptyBody: "Lînka berhemekê ji firotgeha Ewropayê bişîne; R&L hebûn û mesrefan berî her piştrastkirinê kontrol dike.",
+  trackCta: "Şopandin",
+  quoteCta: "Bihayê şandinê",
+  trust: ["Depoya Kölnê", "Biha bi euro & dînar", "Kontrol berî kirînê", "Koda şopandinê"],
+};
+const ALL: Record<Lang, RefHomeCopy> = { en, ckb, ar, fa, de, tr, ku };
 
 export function refHomeCopy(lang: Lang): RefHomeCopy {
   return ALL[lang];

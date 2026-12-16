@@ -28,6 +28,9 @@ export function SiteFooter({
         className={`rl-site-footer rl-store-compact-footer ${bottomBar ? "clear-bottom-bar" : ""}`}
       >
         <nav className="page rl-compact-links" aria-label={c.footerLegal}>
+          <Link to="/contact" hash="faq">
+            {j.help}
+          </Link>
           <Link to="/contact">{t.nav.contact}</Link>
           {(["impressum", "privacy", "terms"] as const).map((doc) => (
             <Link key={doc} to={`/${doc}`}>
