@@ -126,7 +126,7 @@ for (const lang of ["ckb", "ar", "en"] as const)
       await page.addInitScript(
         ({ lang, theme }) => {
           localStorage.setItem("rl-lang-v4", lang);
-          localStorage.setItem("rl-theme-v1", theme);
+          localStorage.setItem("rl-theme-v2", theme);
         },
         { lang, theme },
       );
