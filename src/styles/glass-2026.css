@@ -493,3 +493,10 @@ html[data-textdir="ltr"] :where(ol, ul) {
     transform: none;
   }
 }
+
+/* Regional commerce patterns (Iraq/Jordan/UAE/Kuwait inspiration, original adaptation). */
+main { padding-block-end: calc(var(--bottom-bar-h) + var(--safe-bottom, 0px) + 2.5rem); }
+.rl-ref-search input { min-width: 0; text-overflow: ellipsis; }
+.rl-empty-steps { display: grid; gap: 0.5rem; margin: 1rem 0; padding: 0; list-style: none; }
+.rl-empty-steps li { display: flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; }
+.rl-empty-steps li > span:first-child { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999rem; background: var(--rl-brand, #dd0303); color: #fff; font-weight: 700; flex: none; }

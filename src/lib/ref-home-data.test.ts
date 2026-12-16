@@ -44,6 +44,6 @@ test("reference home: copy is complete in every language and makes no commercial
     assert.doesNotMatch(all, /[€$]|IQD|\d\s?%|★/, `${lang.id}: no prices, discounts or ratings`);
     assert.equal(isProhibitedQuery(all), false, lang.id);
   }
-  assert.equal(refHomeCopy("ckb").searchPlaceholder, "گەڕان بەدوای کاڵا، مارکە، یان خزمەتگوزاری…");
+  assert.equal(refHomeCopy("ckb").searchPlaceholder, "گەڕان بەدوای کاڵا یان فرۆشگا…");
   assert.deepEqual(refHomeCopy("ckb").titleLines, ["لە ئەوروپا بکڕە.", "R&L دەیهێنێت."]);
 });
