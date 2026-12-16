@@ -214,7 +214,7 @@ const de: RefHomeCopy = {
   searchPlaceholder: "Produkte oder Shops suchen…",
   eyebrow: "Europa → Kurdistan & Irak",
   titleLines: ["In Europa einkaufen.", "Lieferung mit R&L."],
-  lede: "Produktlink senden oder Paket versenden. Lager in Köln, klare Preise in Euro und Dinar, Tracking mit Ihrem Code.",
+  lede: "Produktlink senden oder Paket versenden. Warenhaus in Köln, klare Preise in Euro und Dinar, Tracking mit Ihrem Code.",
   shop: "Für mich besorgen",
   categoriesTitle: "Nach Kategorie einkaufen",
   featuredTitle: "Aus dem Marktplatz",
@@ -222,7 +222,7 @@ const de: RefHomeCopy = {
   featuredEmptyBody: "Senden Sie einen Produktlink aus einem europäischen Shop; R&L prüft Verfügbarkeit und Kosten vor jeder Bestätigung.",
   trackCta: "Tracking",
   quoteCta: "Versandpreis",
-  trust: ["Lager in Köln", "Preise in Euro & Dinar", "Prüfung vor dem Kauf", "Trackingcode"],
+  trust: ["Warenhaus in Köln", "Preise in Euro & Dinar", "Prüfung vor dem Kauf", "Trackingcode"],
 };
 const fa: RefHomeCopy = {
   ...en,
