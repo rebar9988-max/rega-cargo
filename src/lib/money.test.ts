@@ -101,9 +101,9 @@ describe("money: integer-cents refactor gives exactly the old outputs", () => {
         assert.equal(dutyEstimate(contents, value), expected);
       }
     const est = landedEstimate({ priceEur: 249.99, weightKg: 4.8, modeId: "express", contents: "personal" })!;
-    assert.equal(est.shippingEur, 37.44);
+    assert.equal(est.shippingEur, 35.94); // Cologne warehouse default origin (factor 0.96)
     assert.equal(est.dutyEur, 12.5);
-    assert.equal(est.totalEur, 299.93);
-    assert.equal(est.totalIqd, Math.round(299.93 * 1520));
+    assert.equal(est.totalEur, 298.43);
+    assert.equal(est.totalIqd, Math.round(298.43 * 1520));
   });
 });

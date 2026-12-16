@@ -331,8 +331,8 @@ test("landed-cost estimate = item + corridor shipping + duty estimate", () => {
   });
   assert.ok(commercial);
   assert.equal(commercial.dutyEur, 24);
-  assert.equal(commercial.shippingEur, 50);
-  assert.equal(commercial.totalEur, 374);
+  assert.equal(commercial.shippingEur, 48.16); // Cologne warehouse default origin (factor 0.96) + Sulaymaniyah surcharge
+  assert.equal(commercial.totalEur, 372.16);
   assert.equal(landedEstimate({ priceEur: Number.NaN, weightKg: 1 }), null);
   assert.equal(landedEstimate({ priceEur: 10, weightKg: 0 }), null);
 });
