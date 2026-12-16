@@ -11,7 +11,7 @@ for (const [bin,args] of cmds) {
   const label=args[args.length-1];
   try { execFileSync(bin,args,{encoding:"utf8",stdio:"pipe"}); }
   catch(e){ failed++; const out=`${e.stdout??""}\n${e.stderr??""}`;
-    for(const l of out.split("\n").filter(x=>/✖|fail|Error|assert|expected|actual/i.test(x)).slice(-20)) writeSync(1,`::error::DIAG ${label} ${l.slice(0,280)}\n`);
+    const ls=out.split("\n").filter(x=>/✖/.test(x)); writeSync(1,`::error::DIAGFAIL ${label} :: ${ls.join(" | ").slice(0,280)}\n`);
   }
 }
 writeSync(1,`::notice::DIAG DONE failed=${failed}\n`);
