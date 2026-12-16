@@ -83,9 +83,11 @@ export function measureLayout(args: { bp: Bp; layout: typeof LAYOUT; sheet: bool
     const r = bar.getBoundingClientRect();
     if (Math.abs(r.height - layout.bottomBarHeight) > 0.5)
       out.push(`bottom bar height ${px(r.height)} != ${layout.bottomBarHeight}`);
-    if (Math.abs(r.bottom - vh) > 1)
-      out.push(`bottom bar not at viewport bottom (${px(r.bottom)} vs ${vh})`);
-    if (Math.abs(r.width - vw) > 1) out.push(`bottom bar width ${px(r.width)} != ${vw}`);
+    // Floating glass bottom navigation (Glass 2026): inset 12px from the viewport edges.
+    if (Math.abs(r.bottom - (vh - 12)) > 1)
+      out.push(`bottom bar not floating 12px above viewport bottom (${px(r.bottom)} vs ${vh - 12})`);
+    if (Math.abs(r.width - (vw - 24)) > 1)
+      out.push(`bottom bar width ${px(r.width)} != ${vw - 24}`);
   }
 
   // 4. Page containers: within max width, centred, fixed gutters.
