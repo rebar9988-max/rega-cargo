@@ -6,19 +6,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [theme, updateTheme] = useState<Theme>("light");
   useEffect(() => {
-    const saved = rawGet("rl-theme-v1");
-    updateTheme(
-      saved === "light" || saved === "dark"
-        ? saved
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light",
-    );
+    const saved = rawGet("rl-theme-v2");
+    // Pearl White light is the default; dark only when the user chose it.
+    updateTheme(saved === "dark" ? "dark" : "light");
     setReady(true);
   }, []);
   function setTheme(next: Theme) {
     updateTheme(next);
-    rawSet("rl-theme-v1", next);
+    rawSet("rl-theme-v2", next);
   }
   useEffect(() => {
     if (ready) document.documentElement.dataset.theme = theme;
