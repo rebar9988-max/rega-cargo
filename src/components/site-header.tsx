@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
+  Bell,
+  ShoppingCart,
   ChevronDown,
   ChevronRight,
   Headphones,
@@ -35,6 +37,7 @@ import { rlAiEnabled } from "@/lib/ai/flag";
 import { ITEMS_COPY } from "@/lib/items-copy";
 import { JOURNEY_COPY } from "@/lib/journey-copy";
 import { refHomeCopy } from "@/lib/ref-home-copy";
+import { testAppHomeCopy } from "@/lib/test-app-home-copy";
 import type { ShellSearch } from "./shell";
 
 export function SiteHeader({
@@ -101,6 +104,7 @@ export function SiteHeader({
     }
   }
   const rc = refHomeCopy(lang);
+  const tc = testAppHomeCopy(lang);
   const tabs = [
     { to: "/", label: t.nav.home, icon: House },
     { to: "/market", label: j.market, icon: ShoppingBag },
@@ -141,6 +145,27 @@ export function SiteHeader({
               then a separate search pill with R&L AI. Same routes and behaviour as before. */}
           <div className="rl-ref-header-inner">
           <div className="rl-ref-header-row" dir="ltr" data-layout="ref-header">
+            {/* Test App physical order (left → right): cart, language flag, support · logo ·
+                notifications, menu. Notifications open the existing account inbox; no badge
+                count is shown because none is invented. */}
+            <div className="rl-ref-hside">
+            <Link to="/stores/request" search={{ store: undefined, item: undefined, intent: "buy" }} className="rl-ref-icon-btn" aria-label={j.bring}>
+              <Icon as={ShoppingCart} />
+            </Link>
+            <div className="rl-ref-lang">
+              <HeaderLangPicker lang={lang} setLang={setLang} title={rc.language} flag />
+            </div>
+            <Link to="/contact" className="rl-ref-icon-btn" data-variant="support" aria-label={j.help}>
+              <Icon as={Headphones} />
+            </Link>
+            </div>
+            <Link to="/" className="rl-ref-brand" aria-label={t.nav.home}>
+              <img src="/rl-mark-168.webp" alt="R&L" width={96} height={64} decoding="async" fetchPriority="high" />
+            </Link>
+            <div className="rl-ref-hside" data-end>
+            <Link to="/account" className="rl-ref-icon-btn" aria-label={tc.notifications}>
+              <Icon as={Bell} />
+            </Link>
             <button
               type="button"
               data-layout="menu-button"
@@ -151,18 +176,7 @@ export function SiteHeader({
             >
               <Icon as={Menu} />
             </button>
-            <Link to="/contact" className="rl-ref-icon-btn" data-variant="support" aria-label={j.help}>
-              <Icon as={Headphones} />
-            </Link>
-            <Link to="/" className="rl-ref-brand" aria-label={t.nav.home}>
-              <img src="/rl-mark-168.webp" alt="R&L" width={96} height={64} decoding="async" fetchPriority="high" />
-            </Link>
-            <div className="rl-ref-lang">
-              <HeaderLangPicker lang={lang} setLang={setLang} title={rc.language} />
             </div>
-            <Link to="/stores/request" search={{ store: undefined, item: undefined, intent: "buy" }} className="rl-ref-icon-btn" aria-label={j.bring}>
-              <Icon as={ShoppingBag} />
-            </Link>
           </div>
           <div className="rl-ref-search-row" dir="ltr">
             <div className="rl-ref-search">

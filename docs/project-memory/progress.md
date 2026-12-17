@@ -254,3 +254,7 @@ Checks: focused CRM/i18n tests 27/27; full `npm test` 547 passed, 0 failed; `npm
 - Open owner actions: enable Dependabot alerts and security updates, and secret-scanning push protection, in repository settings (API refused with 403 from this environment).
 
 - 2026-12-17 dead-code cleanup (owner request): removed 3 source files that nothing imports or references (`src/components/home-page.tsx` — the route defines its own `HomePage`; `src/lib/preview-embedder-origin.ts`; `src/lib/service-initial.ts`). Verified by repository-wide search (names, paths, `import.meta.glob`). Local gate: typecheck clean, lint 0 errors, `npm test` 557/0, production build OK. No visual, route, data, asset, guard or R&L AI file touched. Left in place on purpose: `public/home/ai-robot.webp` (unreferenced, R&L AI baseline — owner decision), `public/bazaar/*` (referenced by template in `src/lib/images.ts`), `docs/verification/*` and memory files (append-only), layout screenshot baselines, `scripts/i18n-audit.mjs` (standalone CLI).
+
+## 2026-12-17 — Test App home migration, step 2
+
+Homepage moved onto the Test App's own markup and stylesheet (carousel, steps, categories, store cards, brand offers), header in Test App order, fashion rails men → women → kids with the Test App's women's/kids' photos. Real data only. Details, exclusions and what remains: [test-app-transfer-2026.md](../redesign/test-app-transfer-2026.md). Release status: see PR and deployments.md.

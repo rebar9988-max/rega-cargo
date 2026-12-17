@@ -3,12 +3,12 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./ui";
 import { useI18n } from "@/lib/i18n";
-import { GARMENT_IMAGES, RAIL_COPY } from "@/lib/garment-rail-data";
+import { GARMENT_IMAGES, KIDS_IMAGES, RAIL_COPY, WOMEN_IMAGES, WOMEN_KIDS_COPY } from "@/lib/garment-rail-data";
 import { JOURNEY_COPY } from "@/lib/journey-copy";
 
-const SIZES = ["S", "M", "L", "XL"] as const;
+const SIZES = ["XS", "S", "M", "L", "XL"] as const;
 const TITLES = {
-  ckb: { men: "جلی پیاوان", kids: "جلی منداڵان", women: "جلی ئافرەتان", dress: "کراسی ئافرەتان" },
+  ckb: { men: "جلی پیاوان", kids: "جلی منداڵان", women: "جلی ژنان", dress: "کراسی ئافرەتان" },
   ku: { men: "Cilên mêran", kids: "Cilên zarokan", women: "Cilên jinan", dress: "Kirasê jinan" },
   de: { men: "Herrenbekleidung", kids: "Kinderbekleidung", women: "Damenbekleidung", dress: "Damenkleid" },
   en: { men: "Men's clothing", kids: "Children's clothing", women: "Women's clothing", dress: "Women's dress" },
@@ -24,7 +24,7 @@ const TITLES = {
  * Bring For Me instead.
  */
 type RailItem = { src: string; name: string; fabric: string; colour: string };
-function RailSection({ title, items, sizes, sub }: { title: string; items: RailItem[]; sizes: readonly string[]; sub?: string }) {
+function RailSection({ title, items, sizes, sub, cat = "fashion" }: { title: string; items: RailItem[]; sizes: readonly string[]; sub?: string; cat?: string }) {
   const { lang } = useI18n();
   const c = RAIL_COPY[lang];
   const j = JOURNEY_COPY[lang];
@@ -197,7 +197,7 @@ function RailSection({ title, items, sizes, sub }: { title: string; items: RailI
               <span dir="auto">{j.bring}</span>
               <Icon as={ArrowRight} />
             </Link>
-            <Link to="/stores" search={{ cat: "fashion", sub }} className="rl-ref-btn" data-variant="light">
+            <Link to="/stores" search={{ cat, sub }} className="rl-ref-btn" data-variant="light">
               <span dir="auto">{c.detail}</span>
             </Link>
           </div>
@@ -221,23 +221,20 @@ function RailSection({ title, items, sizes, sub }: { title: string; items: RailI
   );
 }
 
-/** Exactly three fashion sections (owner): men, children, women — never mixed. */
+/** Exactly three fashion sections (owner), in the Test App order: men, women, kids — never mixed. */
 export function GarmentRail() {
   const { lang } = useI18n();
   const c = RAIL_COPY[lang];
+  const wk = WOMEN_KIDS_COPY[lang];
   const t = TITLES[lang];
-  const item = (i: number): RailItem => ({ src: GARMENT_IMAGES[i], ...c.garments[i] });
-  const men = GARMENT_IMAGES.map((_, i) => item(i));
-  const women: RailItem[] = [
-    { src: "/bazaar/dress-640.webp", name: t.dress, fabric: c.garments[3].fabric, colour: c.garments[4].colour },
-    item(5), item(4), item(6),
-  ];
-  const kids = [item(2), item(0), item(3), item(5)];
+  const men: RailItem[] = GARMENT_IMAGES.map((src, i) => ({ src, ...c.garments[i] }));
+  const women: RailItem[] = WOMEN_IMAGES.map((src, i) => ({ src, ...wk.women[i] }));
+  const kids: RailItem[] = KIDS_IMAGES.map((src, i) => ({ src, ...wk.kids[i] }));
   return (
     <>
       <RailSection title={t.men} items={men} sizes={SIZES} sub="men" />
-      <RailSection title={t.kids} items={kids} sizes={["4-6", "7-9", "10-12"]} />
       <RailSection title={t.women} items={women} sizes={SIZES} sub="women" />
+      <RailSection title={t.kids} items={kids} sizes={wk.kidSizes} sub="kids-clothing" cat="baby" />
     </>
   );
 }
