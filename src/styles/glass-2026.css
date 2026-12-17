@@ -561,3 +561,53 @@ main { padding-block-end: calc(var(--bottom-bar-h) + var(--safe-bottom, 0px) + 2
 .rl-price-panel fieldset{border:1px solid #e5e5e5;border-radius:.875rem;padding:1rem;background:#ffffff}
 .rl-price-panel label{display:grid;gap:.375rem;font-size:.875rem;font-weight:600}
 .rl-price-panel input,.rl-price-panel select{min-height:2.75rem;border:1px solid #d4d4d4;border-radius:.625rem;padding:0 .75rem;background:#ffffff;color:#111111}
+
+/* ---------- Follow-up live-check fixes (2026-12-17): aligned pills, no pink, unified header ---------- */
+.rl-ref-header{max-inline-size:75rem;margin-inline:auto;padding:.5rem 1rem 0;box-sizing:border-box}
+.rl-ref-header-row,.rl-ref-search-row{inline-size:100%;max-inline-size:none;margin-inline:0;box-sizing:border-box}
+.rl-ref-header-row{grid-template-columns:2.75rem 2.75rem 1fr 2.75rem 2.75rem;padding-inline:.625rem;min-height:4.5rem}
+.rl-ref-brand img{width:5rem;height:3.375rem}
+@media(min-width:48rem){.rl-ref-brand img{width:6rem;height:4rem}.rl-ref-header-row{min-height:5rem}}
+.rl-ref-lang button[data-layout="lang-button"]{color:var(--rl-ink);background:transparent}
+.rl-ref-lang button[data-layout="lang-button"]:hover{background:#f5f5f5}
+:root[data-theme="dark"] .rl-ref-lang button[data-layout="lang-button"]:hover{background:#2c2c2c}
+.rl-ref-search-row{padding:.375rem}
+.rl-ref-search-row .rl-ref-search{flex:1 1 auto;min-width:0}
+.rl-ref-search .rl-search-form{inline-size:100%}
+.rl-ref-search .rl-search-field{flex-direction:row;min-block-size:2.75rem;padding-inline:.75rem}
+.rl-ref-search .rl-search-field input{flex:1;min-width:0;text-align:start;min-block-size:2.75rem}
+@media(min-width:48rem){.rl-ref-search .rl-search-field,.rl-ref-search .rl-search-field input{min-block-size:3rem}}
+.rl-ref-ai{min-inline-size:0;block-size:2.75rem;padding-inline:.875rem;font-size:.875rem;justify-content:center;white-space:nowrap}
+@media(min-width:48rem){.rl-ref-ai{block-size:3rem;font-size:1rem}}
+/* No pink anywhere: pure white / owner red / neutral grey only. */
+.rl-ref-hero,:root[data-theme="dark"] .rl-ref-hero{background:#ffffff}
+:root[data-theme="dark"] .rl-ref-hero{background:var(--rl-paper)}
+.rl-empty-state{background:#ffffff}
+:root[data-theme="dark"] .rl-empty-state{background:#1c1c1c}
+[role="option"][aria-selected="true"]{background:#f5f5f5 !important;color:var(--rl-owner-red)}
+:root[data-theme="dark"] [role="option"][aria-selected="true"]{background:#2c2c2c !important}
+[class*="bg-pine/"]{background-color:#f5f5f5 !important}
+:root[data-theme="dark"] [class*="bg-pine/"]{background-color:#2c2c2c !important}
+.rl-empty-steps li>span:first-child{background:var(--rl-owner-red);color:#ffffff}
+/* Hero: CTA clear of art fade, trust chips balanced 2x2. */
+.rl-ref-actions{margin-block-start:1.25rem;position:relative;z-index:2}
+.rl-ref-trust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-inline-size:32.5rem}
+.rl-ref-trust li{justify-content:flex-start;background:#ffffff}
+:root[data-theme="dark"] .rl-ref-trust li{background:#1c1c1c}
+/* Standard consistent section spacing, no large white gaps. */
+.rl-ref{padding-block-end:1.5rem}
+.rl-ref-section,.rl-ref-banners{margin-block-start:1.25rem}
+.rl-site-footer{margin-block-start:1.5rem}
+main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 1.5rem)}
+/* Carousel cards (real categories, standard size, peeking sides via coverflow). */
+.rl-ref-carousel-card{display:flex;flex-direction:column;background:#ffffff;border:1px solid #e5e5e5;border-radius:.875rem;box-shadow:var(--rl-card-3d);overflow:hidden;text-decoration:none;height:100%}
+:root[data-theme="dark"] .rl-ref-carousel-card{background:#1c1c1c;border-color:#383838}
+.rl-ref-carousel-card img{width:100%;height:11rem;object-fit:cover;display:block}
+.rl-ref-carousel-card span{display:block;padding:.75rem;font-weight:700;color:var(--rl-ink);text-align:center}
+.rl-coverflow-track{height:15.5rem}
+@media(min-width:48rem){.rl-coverflow-track{height:16.5rem}.rl-ref-carousel-card img{height:12rem}}
+/* Fashion: even paired grid, distinct images. */
+.rl-ref-fashion-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;padding:0}
+@media(min-width:48rem){.rl-ref-fashion-rail{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rl-ref-fashion-card{flex:none}
+.rl-ref-cat-more img{object-fit:cover;border-radius:.625rem}

@@ -472,7 +472,7 @@ test("accessibility: every homepage landmark is named and all page text sits in 
   }
   await expect(
     page.locator(".rl-ref section[aria-labelledby], .rl-ref section[aria-label]"),
-  ).toHaveCount(5);
+  ).toHaveCount(9);
   const outside = await page.evaluate(() => {
     const landmarks =
       "header, nav, main, footer, aside, section[aria-labelledby], section[aria-label]";

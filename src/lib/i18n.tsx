@@ -56,11 +56,17 @@ export function I18nProvider({
   catalog[initialLang] = initialCopy;
   const navigate = useNavigate();
   const [lang, setLangState] = useState<Lang>(initialLang);
+  const [copy, setCopy] = useState<Copy>(initialCopy);
   const [ready, setReady] = useState(false);
   const setLang = useCallback(
     (next: Lang) => {
       // Apply immediately (no reload needed), then mirror the choice in the URL for reloads/crawlers.
-      void loadCopy(next).then(() => setLangState(next));
+      setLangState(next);
+      if (catalog[next]) setCopy(catalog[next]);
+      void loadCopy(next).then((loaded) => {
+        setCopy(loaded);
+        setLangState(next);
+      });
       const url = new URL(window.location.href);
       url.searchParams.set("lang", next);
       void navigate({ href: `${url.pathname}${url.search}${url.hash}`, replace: true });
@@ -69,7 +75,8 @@ export function I18nProvider({
   );
   useEffect(() => {
     setLangState(initialLang);
-  }, [initialLang]);
+    setCopy(initialCopy);
+  }, [initialLang, initialCopy]);
 
   useEffect(() => {
     const stored = getItem("lang");
@@ -105,8 +112,8 @@ export function I18nProvider({
   }, [lang, ready]);
 
   const value = useMemo<Ctx>(
-    () => ({ lang, t: catalog[lang] ?? initialCopy, setLang }),
-    [lang, setLang, initialCopy],
+    () => ({ lang, t: catalog[lang] ?? copy, setLang }),
+    [lang, setLang, copy],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
