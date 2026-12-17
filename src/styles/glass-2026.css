@@ -792,3 +792,75 @@ main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + .75re
 .rl-ref-brand-card{min-height:5rem;overflow:hidden}
 .rl-ref-brand-rail>li:nth-child(8) .rl-ref-brand-card img,.rl-ref-brand-rail>li:nth-child(9) .rl-ref-brand-card img{transform:scale(1.45)}
 .rl-ref-brand-rail>li:nth-child(1) .rl-ref-brand-card img,.rl-ref-brand-rail>li:nth-child(6) .rl-ref-brand-card img{transform:scale(1.2)}
+
+/* ---------- Polish fix 5 (2026-12-17): search-open, ghosting, rail, logos ---------- */
+/* Root causes: (a) SearchBox open state adds Tailwind max-md:fixed sheet
+   classes to the <form>/panel; ref-home only neutralised the container, so
+   the form floated over the header row. This unlayered layer is imported
+   last and beats layered utilities. (b) Transformed content could paint
+   into the gap below the header pills; opaque extension + z-index +
+   isolation close it. (c) Brand scale(1.45) overflowed overflow:hidden
+   cards. (d) Rail floor ellipse + stacked drop-shadows read as a hard
+   black ellipse; floor removed, shadow softened. */
+/* 1. Search open: clean in-pill input row + dropdown, RTL and LTR. */
+.rl-ref-search .rl-header-search{position:relative}
+.rl-ref-search .rl-search-form{position:relative;inset:auto;z-index:2;width:100%;margin:0;padding:0;background:transparent;box-shadow:none}
+.rl-ref-search .rl-search-field{display:flex;flex-direction:row;align-items:center;gap:.5rem;min-block-size:2.75rem;padding-inline:.75rem}
+.rl-ref-search .rl-search-field>button{flex:none;margin:0}
+.rl-ref-search .rl-search-field input{flex:1 1 auto;min-width:0;width:auto}
+.rl-ref-search [data-layout="sheet"]{position:absolute;inset-inline:0;inset-block-start:calc(100% + .625rem);inset-block-end:auto;z-index:70;max-block-size:min(62vh,32rem);overflow-y:auto;overscroll-behavior:contain;background:#ffffff;border:1px solid #e5e5e5;border-radius:1rem;box-shadow:0 18px 44px rgb(17 17 17/.16);padding:.5rem}
+:root[data-theme="dark"] .rl-ref-search [data-layout="sheet"]{background:#1c1c1c;border-color:#383838}
+.rl-ref-search [data-layout="sheet"]>div{max-block-size:none;overflow:visible;border:0;box-shadow:none;background:transparent}
+/* 2. Header: fully opaque backing incl. gap below search pill, compact. */
+.rl-ref-header{position:sticky;inset-block-start:0;z-index:90;isolation:isolate;background:#ffffff;padding:.25rem .75rem .375rem;box-shadow:0 1px 0 #e5e5e5}
+:root[data-theme="dark"] .rl-ref-header{background:#141416;box-shadow:0 1px 0 #383838}
+.rl-ref-header::after{content:"";position:absolute;inset-inline:0;inset-block-start:100%;block-size:.625rem;background:#ffffff;pointer-events:none}
+:root[data-theme="dark"] .rl-ref-header::after{background:#141416}
+.rl-ref-header-row{position:relative;z-index:1;min-height:3.25rem;padding:.25rem .5rem}
+.rl-ref-brand img{width:2.75rem;height:2.75rem}
+.rl-ref-search-row{position:relative;z-index:1;margin-top:.25rem;padding:.25rem}
+.rl-ref-search .rl-search-field,.rl-ref-search .rl-search-field input{min-block-size:2.75rem}
+.rl-ref-ai{block-size:2.75rem}
+:root{scroll-padding-block-start:7.75rem}
+:where(section,article,li,div)[id]{scroll-margin-block-start:7.75rem}
+@media(min-width:48rem){.rl-ref-header-row{min-height:3.5rem}.rl-ref-brand img{width:3.25rem;height:3.25rem}}
+/* 3. Garment rail: no floor ellipse, soft shadow, bar ends at front hanger. */
+.rl-rail-floor{display:none}
+.rl-rail-bar{top:2.2rem;right:31%;width:60%;transform:rotate(15deg);box-shadow:0 1px 4px rgb(17 17 17/.14)}
+.rl-rail-garment{right:2%;width:min(52%,14rem)}
+.rl-rail-garment img{filter:drop-shadow(0 0 1px rgb(17 17 17/.32)) drop-shadow(0 8px 12px rgb(17 17 17/.08))}
+.rl-rail-stage{overflow:hidden}
+/* 4. Brand logos: contain, even scale, never clipped. */
+.rl-ref-brand-card{min-height:4.75rem;padding:.75rem;overflow:hidden}
+.rl-ref-brand-card img{width:auto;height:auto;max-width:82%;max-height:2.25rem;object-fit:contain;transform:none}
+.rl-ref-brand-rail>li:nth-child(5) .rl-ref-brand-card img,.rl-ref-brand-rail>li:nth-child(6) .rl-ref-brand-card img{max-width:58%;max-height:1.5rem}
+.rl-ref-brand-rail>li:nth-child(8) .rl-ref-brand-card img,.rl-ref-brand-rail>li:nth-child(9) .rl-ref-brand-card img{max-width:88%;max-height:2.5rem;transform:none}
+.rl-ref-brand-rail>li:nth-child(10) .rl-ref-brand-card img{max-width:94%;max-height:2.75rem}
+.rl-ref-brand-rail>li:nth-child(1) .rl-ref-brand-card img{max-width:72%;max-height:2rem;transform:none}
+/* 5. Carousel: caption only on centre slide, controls clear bottom nav. */
+.rl-coverflow{padding-block-end:1rem;scroll-margin-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 1rem)}
+.rl-coverflow-slot .rl-ref-carousel-card span{transition:opacity .2s ease}
+.rl-coverflow-slot:not([data-position="center"]) .rl-ref-carousel-card span{opacity:0}
+.rl-coverflow-controls{position:relative;z-index:5;background:#ffffff}
+:root[data-theme="dark"] .rl-coverflow-controls{background:#1c1c1c}
+/* 6. Bottom nav: opaque strip below floating bar, nothing peeks under. */
+.rl-bottom-nav{overflow:visible;isolation:isolate}
+.rl-bottom-nav::after{content:"";position:absolute;inset-inline:-.75rem;inset-block-start:100%;block-size:calc(.75rem + var(--safe-bottom,0px));background:#ffffff;z-index:-1;pointer-events:none}
+:root[data-theme="dark"] .rl-bottom-nav::after{background:#141416}
+main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 2rem)}
+/* 7. Footer: tight balanced columns, no blank band, integrated controls. */
+.rl-site-footer{margin-block-start:0;padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + .75rem)}
+.rl-footer-grid{gap:.625rem 1rem;padding-block:.75rem;align-items:start}
+.rl-footer-grid .rl-stack{gap:.25rem}
+.rl-footer-grid h2{margin:0 0 .25rem}
+.rl-site-footer nav a{min-block-size:2.75rem;padding-block:.125rem}
+.rl-footer-grid p{margin:0;line-height:1.45}
+.rl-footer-note{padding-block:.5rem}
+@media(max-width:47.999rem){
+  .rl-footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .rl-footer-grid>:first-child{grid-column:1/-1}
+  .rl-footer-grid>:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem 1rem;align-items:end}
+  .rl-footer-grid>:last-child>nav{grid-column:1/-1}
+  .rl-footer-grid>:last-child label,.rl-footer-grid>:last-child .rl-button{margin:0}
+}
+@media(min-width:64rem){.rl-site-footer{padding-block-end:.75rem}}

@@ -25,7 +25,7 @@ export function ServiceWorkerSetup() {
     document.addEventListener("visibilitychange", checkForUpdate);
     const register = () => {
       navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
         .then((reg) => {
           registration = reg;
           return reg.update();
