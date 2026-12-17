@@ -52,8 +52,8 @@
 .rl-hr-specs dd{margin:0;font-size:.8125rem;color:var(--hr-ink)}
 .rl-hr-specs div:nth-child(1),.rl-hr[data-detail] .rl-hr-specs div:nth-child(3){display:none}
 .rl-hr-kicker{display:flex;flex-wrap:wrap;gap:.4rem;align-items:baseline}
-.rl-hr[data-rtl] .rl-hr-sec{font-family:var(--rl-font-body)}
 .rl-hr[data-rtl] .rl-hr-sec,.rl-hr[data-rtl] .rl-hr-specs dt,.rl-hr[data-rtl] .rl-hr-foot .rl-hr-mono{font-family:inherit;letter-spacing:0;text-transform:none}
+.rl-hr[data-rtl] .rl-hr-sec{font-family:var(--rl-font-body)}
 .rl-hr:not([data-detail]) .rl-hr-specs,.rl-hr:not([data-detail]) .rl-hr-panel hr{display:none}
 .rl-hr-link{justify-self:start;display:inline-flex;gap:.35rem;align-items:center;padding:.2rem 0;border:0;border-bottom:1px solid var(--hr-ink);background:none;color:var(--hr-ink);font-size:.8125rem;font-weight:500;cursor:pointer;text-decoration:none}
 .rl-hr-size-head{display:flex;justify-content:space-between;gap:.5rem;font-size:.75rem;color:var(--hr-mute);margin-top:.25rem}
