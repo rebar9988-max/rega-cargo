@@ -742,3 +742,53 @@ main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + .75re
   .rl-rail-garment img{height:19.5rem}
 }
 @media(prefers-reduced-motion:reduce){.rl-rail-garment{transition:none}}
+
+/* ---------- Polish fix 4 (2026-12-17): device-check defects ---------- */
+/* 1. Sticky header: fully opaque full-width backing, square corners, compact.
+   Nothing peeks through/under at any scroll position; pills stay centred. */
+.rl-ref-header{position:sticky;inset-block-start:0;z-index:60;inline-size:100%;max-inline-size:none;margin-inline:0;padding:.375rem .75rem .5rem;background:#ffffff;border:0;border-radius:0;box-shadow:0 1px 0 #e5e5e5,0 10px 24px rgb(17 17 17/.08);-webkit-backdrop-filter:none;backdrop-filter:none;box-sizing:border-box}
+:root[data-theme="dark"] .rl-ref-header{background:#141416;box-shadow:0 1px 0 #383838,0 10px 24px rgb(0 0 0/.4)}
+.rl-ref-header-row{min-height:3.5rem;padding:.25rem .5rem}
+.rl-ref-brand img{width:3rem;height:3rem}
+@media(min-width:48rem){.rl-ref-header-row{min-height:3.75rem}.rl-ref-brand img{width:3.5rem;height:3.5rem}}
+.rl-ref-search-row{margin-top:.375rem;padding:.25rem}
+.rl-ref-search .rl-search-field,.rl-ref-search .rl-search-field input{min-block-size:2.75rem}
+.rl-ref-ai{block-size:2.75rem}
+:root{scroll-padding-block-start:8.5rem}
+:where(section,article,li,div)[id]{scroll-margin-block-start:8.5rem}
+/* 2. Garment rail: solid garments, clearer diagonal, soft light shadow. */
+.rl-rail-bar{top:2.35rem;right:11%;width:78%;transform:rotate(12deg)}
+.rl-rail-floor{height:.7rem;background:radial-gradient(ellipse at center,rgb(17 17 17/.07),transparent 70%)}
+.rl-rail-garment{touch-action:pan-y;-webkit-user-drag:none;user-select:none}
+.rl-rail-garment img{filter:drop-shadow(0 10px 14px rgb(17 17 17/.12))}
+/* 3. Carousel: narrower centre card, visible peeking sides, caption clears nav. */
+.rl-coverflow{padding-block-end:.25rem}
+.rl-coverflow-track{height:12.5rem}
+.rl-coverflow-slot{inline-size:min(62%,18rem)}
+.rl-coverflow-slot[data-position="left"]{transform:translateX(calc(-50% - min(38vw,13rem))) translateZ(-80px) rotateY(14deg) scale(.88);opacity:1}
+.rl-coverflow-slot[data-position="right"]{transform:translateX(calc(-50% + min(38vw,13rem))) translateZ(-80px) rotateY(-14deg) scale(.88);opacity:1}
+.rl-ref-carousel-card img{height:9rem}
+.rl-coverflow-controls{margin-block-start:0;padding-block:.375rem}
+@media(min-width:48rem){.rl-coverflow-track{height:13.5rem}.rl-coverflow-slot{inline-size:min(38%,20rem)}.rl-coverflow-slot[data-position="left"]{transform:translateX(calc(-50% - 21rem)) translateZ(-80px) rotateY(14deg) scale(.88)}.rl-coverflow-slot[data-position="right"]{transform:translateX(calc(-50% + 21rem)) translateZ(-80px) rotateY(-14deg) scale(.88)}.rl-ref-carousel-card img{height:10rem}}
+/* 4. Footer: balanced columns, tight gaps, controls integrated. */
+.rl-site-footer{margin-block-start:0;background:#ffffff;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme="dark"] .rl-site-footer{background:#141416}
+.rl-footer-grid{align-items:start;gap:.75rem 1.25rem;padding-block:.875rem}
+.rl-footer-grid .rl-stack{gap:.25rem}
+.rl-site-footer nav a{min-block-size:2.75rem}
+.rl-footer-note{padding-block:.5rem}
+@media(max-width:47.999rem){
+  .rl-footer-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+  .rl-footer-grid>:first-child{grid-column:1/-1}
+  .rl-footer-grid>:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem 1rem;align-items:end}
+  .rl-footer-grid>:last-child>nav{grid-column:1/-1;grid-row:auto}
+}
+/* 5. Bottom nav: opaque pure white, no pink wash, red active only. */
+.rl-bottom-nav{background:#ffffff;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme="dark"] .rl-bottom-nav{background:#1c1c1c}
+.rl-bottom-nav a[aria-current="page"]{background:#ffffff;color:var(--rl-owner-red)}
+:root[data-theme="dark"] .rl-bottom-nav a[aria-current="page"]{background:#1c1c1c}
+/* 6. Brand logos: even visual scale, tiles full. */
+.rl-ref-brand-card{min-height:5rem;overflow:hidden}
+.rl-ref-brand-rail>li:nth-child(8) .rl-ref-brand-card img,.rl-ref-brand-rail>li:nth-child(9) .rl-ref-brand-card img{transform:scale(1.45)}
+.rl-ref-brand-rail>li:nth-child(1) .rl-ref-brand-card img,.rl-ref-brand-rail>li:nth-child(6) .rl-ref-brand-card img{transform:scale(1.2)}

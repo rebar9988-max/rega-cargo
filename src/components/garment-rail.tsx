@@ -68,8 +68,8 @@ export function GarmentRail() {
             const velocity = dx / dt;
             start.current = null;
             setDrag(0);
-            if (dx < -48 || velocity < -0.45) go(active + 1);
-            else if (dx > 48 || velocity > 0.45) go(active - 1);
+            if (dx < -36 || velocity < -0.4) go(active + 1);
+            else if (dx > 36 || velocity > 0.4) go(active - 1);
           }}
           onPointerCancel={() => {
             start.current = null;
@@ -80,8 +80,8 @@ export function GarmentRail() {
           {GARMENT_IMAGES.map((src, i) => {
             const pos = i - active - drag / 110;
             const behind = pos >= 0;
-            const scale = behind ? Math.max(0.52, 1 - pos * 0.085) : Math.max(0.9, 1 + pos * 0.04);
-            const opacity = behind ? Math.max(0.35, 1 - pos * 0.1) : Math.max(0, 1 + pos * 1.4);
+            const scale = behind ? Math.max(0.58, 1 - pos * 0.07) : Math.max(0.9, 1 + pos * 0.04);
+            const opacity = behind ? 1 : Math.max(0, 1 + pos * 1.4);
             return (
               <button
                 key={c.garments[i].name}
@@ -92,11 +92,13 @@ export function GarmentRail() {
                 aria-current={i === active || undefined}
                 tabIndex={i === active ? -1 : 0}
                 style={{
-                  transform: `translate(${-pos * 34}px, ${-pos * 10}px) scale(${scale})`,
+                  transform: `translate(${-pos * 46}px, ${-pos * 16}px) scale(${scale})`,
                   opacity,
                   zIndex: 20 - Math.round(Math.abs(pos) * 2) - (behind ? 0 : 5),
                   pointerEvents: opacity < 0.1 ? "none" : undefined,
                 }}
+                onPointerDown={(e) => e.currentTarget.setPointerCapture?.(e.pointerId)}
+                onDragStart={(e) => e.preventDefault()}
                 onClick={() => {
                   if (!moved.current) go(i);
                 }}
