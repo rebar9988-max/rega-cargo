@@ -197,7 +197,7 @@ const COPY: Record<Lang, Copy> = {
     shipsLine: "از انبار کلن ارسال می‌شود",
     descriptionLine: "کت‌وشلوار قرمز کلاسیک با برش شیک.",
     fabricLine: "پارچه: نمونه — ترکیب پشم",
-    modelNames: ["مدل نمونه ۱", "مدل نمونه ۲", "مدل نمونه ۳"],
+    modelNames: ["مدل نمونه 1", "مدل نمونه 2", "مدل نمونه 3"],
   },
   en: {
     title: "Model information",
