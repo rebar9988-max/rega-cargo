@@ -5,10 +5,17 @@ import { Icon } from "./ui";
 import { useI18n } from "@/lib/i18n";
 import { GARMENT_IMAGES, RAIL_COPY } from "@/lib/garment-rail-data";
 import { JOURNEY_COPY } from "@/lib/journey-copy";
-import { catalogueCopy } from "@/lib/catalogue-copy";
 
 const SIZES = ["S", "M", "L", "XL"] as const;
-const SUBS = ["women", "men", "shoes", "bags"] as const;
+const TITLES = {
+  ckb: { men: "جلی پیاوان", kids: "جلی منداڵان", women: "جلی ئافرەتان", dress: "کراسی ئافرەتان" },
+  ku: { men: "Cilên mêran", kids: "Cilên zarokan", women: "Cilên jinan", dress: "Kirasê jinan" },
+  de: { men: "Herrenbekleidung", kids: "Kinderbekleidung", women: "Damenbekleidung", dress: "Damenkleid" },
+  en: { men: "Men's clothing", kids: "Children's clothing", women: "Women's clothing", dress: "Women's dress" },
+  ar: { men: "ملابس رجالية", kids: "ملابس أطفال", women: "ملابس نسائية", dress: "فستان نسائي" },
+  fa: { men: "پوشاک مردانه", kids: "پوشاک کودکان", women: "پوشاک زنانه", dress: "پیراهن زنانه" },
+  tr: { men: "Erkek giyim", kids: "Çocuk giyim", women: "Kadın giyim", dress: "Kadın elbisesi" },
+} as const;
 
 /**
  * Diagonal garment rail: the front garment hangs large, the rest recede up a
@@ -16,14 +23,14 @@ const SUBS = ["women", "men", "shoes", "bags"] as const;
  * arrow keys. No prices: the panel links to the real fashion catalogue and
  * Bring For Me instead.
  */
-export function GarmentRail() {
+type RailItem = { src: string; name: string; fabric: string; colour: string };
+function RailSection({ title, items, sizes, sub }: { title: string; items: RailItem[]; sizes: readonly string[]; sub?: string }) {
   const { lang } = useI18n();
   const c = RAIL_COPY[lang];
   const j = JOURNEY_COPY[lang];
-  const cc = catalogueCopy(lang);
-  const count = GARMENT_IMAGES.length;
+  const count = items.length;
   const [active, setActive] = useState(0);
-  const [size, setSize] = useState<(typeof SIZES)[number]>("M");
+  const [size, setSize] = useState<string>(sizes[1] ?? sizes[0]);
   const [drag, setDrag] = useState(0);
   const start = useRef<{ x: number; t: number } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -39,19 +46,19 @@ export function GarmentRail() {
   const moved = useRef(false);
 
   const go = (next: number) => setActive(Math.max(0, Math.min(count - 1, next)));
-  const garment = c.garments[active];
+  const garment = items[active];
   // Rail geometry from actual hanger-hook positions. Garment box: right:2%,
   // top:2.9rem, width min(50%,13.5rem); hook at its top centre, moved by the
   // same translate the garment gets (scale is about that centre).
-  const garmentW = Math.min(stageW * 0.5, 216);
+  const garmentW = Math.min(stageW * 0.46, 176);
   const hookX0 = stageW * 0.98 - garmentW / 2;
-  const hookY0 = 46.4;
+  const hookY0 = 35.2;
   const hookFor = (i: number) => {
     const pos = i - active - drag / 110;
     const depth = pos >= 0 ? Math.min(pos, 4.5) : pos;
     return { x: hookX0 - depth * 29, y: hookY0 - depth * 9, pos };
   };
-  const visibleHooks = GARMENT_IMAGES.map((_, i) => hookFor(i)).filter(
+  const visibleHooks = items.map((_, i) => hookFor(i)).filter(
     (h) => h.pos >= -0.7 && h.pos <= 7,
   );
   const railStart = visibleHooks[0] ?? hookFor(active);
@@ -66,9 +73,9 @@ export function GarmentRail() {
   const railY2 = railEnd.y + (railDy / railLen) * cap;
 
   return (
-    <section className="rl-ref-section rl-rail" aria-labelledby="rl-ref-fashion">
+    <section className="rl-ref-section rl-rail" aria-label={title}>
       <div className="rl-ref-head">
-        <h2 id="rl-ref-fashion">{c.title}</h2>
+        <h2>{title}</h2>
         <span className="rl-rail-counter" dir="ltr">
           {active + 1} / {count}
         </span>
@@ -80,7 +87,7 @@ export function GarmentRail() {
           dir="ltr"
           role="group"
           aria-roledescription="carousel"
-          aria-label={c.title}
+          aria-label={title}
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === "ArrowRight") go(active + 1);
@@ -117,7 +124,7 @@ export function GarmentRail() {
             <circle cx={railX1} cy={railY1} r="4" fill="#737373" />
             <circle cx={railX2} cy={railY2} r="4" fill="#737373" />
           </svg>
-          {GARMENT_IMAGES.map((src, i) => {
+          {items.map((item, i) => {
             const pos = i - active - drag / 110;
             const behind = pos >= 0;
             const scale = behind ? Math.max(0.66, 1 - pos * 0.05) : Math.max(0.9, 1 + pos * 0.04);
@@ -127,11 +134,11 @@ export function GarmentRail() {
             const opacity = behind ? 1 : Math.max(0, 1 + pos * 1.4);
             return (
               <button
-                key={c.garments[i].name}
+                key={item.name}
                 type="button"
                 className="rl-rail-garment"
                 data-front={i === active || undefined}
-                aria-label={c.garments[i].name}
+                aria-label={item.name}
                 aria-current={i === active || undefined}
                 tabIndex={i === active ? -1 : 0}
                 style={{
@@ -147,7 +154,7 @@ export function GarmentRail() {
                 }}
               >
                 <span className="rl-rail-hook" aria-hidden="true" />
-                <img src={src} alt="" loading="lazy" decoding="async" draggable={false} />
+                <img src={item.src} alt="" loading="lazy" decoding="async" draggable={false} />
               </button>
             );
           })}
@@ -167,7 +174,7 @@ export function GarmentRail() {
           </dl>
           <div className="rl-rail-sizes" role="group" aria-label={c.sizes}>
             <span>{c.sizes}</span>
-            {SIZES.map((s) => (
+            {sizes.map((s) => (
               <button
                 key={s}
                 type="button"
@@ -190,7 +197,7 @@ export function GarmentRail() {
               <span dir="auto">{j.bring}</span>
               <Icon as={ArrowRight} />
             </Link>
-            <Link to="/stores" search={{ cat: "fashion" }} className="rl-ref-btn" data-variant="light">
+            <Link to="/stores" search={{ cat: "fashion", sub }} className="rl-ref-btn" data-variant="light">
               <span dir="auto">{c.detail}</span>
             </Link>
           </div>
@@ -210,15 +217,27 @@ export function GarmentRail() {
           </div>
         </div>
       </div>
-      <ul className="rl-rail-chips">
-        {SUBS.map((sub) => (
-          <li key={sub}>
-            <Link to="/stores" search={{ cat: "fashion", sub }} dir="auto">
-              {cc.subs.fashion[sub]}
-            </Link>
-          </li>
-        ))}
-      </ul>
     </section>
+  );
+}
+
+/** Exactly three fashion sections (owner): men, children, women — never mixed. */
+export function GarmentRail() {
+  const { lang } = useI18n();
+  const c = RAIL_COPY[lang];
+  const t = TITLES[lang];
+  const item = (i: number): RailItem => ({ src: GARMENT_IMAGES[i], ...c.garments[i] });
+  const men = GARMENT_IMAGES.map((_, i) => item(i));
+  const women: RailItem[] = [
+    { src: "/bazaar/dress-640.webp", name: t.dress, fabric: c.garments[3].fabric, colour: c.garments[4].colour },
+    item(5), item(4), item(6),
+  ];
+  const kids = [item(2), item(0), item(3), item(5)];
+  return (
+    <>
+      <RailSection title={t.men} items={men} sizes={SIZES} sub="men" />
+      <RailSection title={t.kids} items={kids} sizes={["4-6", "7-9", "10-12"]} />
+      <RailSection title={t.women} items={women} sizes={SIZES} sub="women" />
+    </>
   );
 }

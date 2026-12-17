@@ -976,3 +976,14 @@ main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 1rem)
 @media(min-width:64rem){.rl-site-footer{padding-block-end:.5rem}main{padding-block-end:1rem}}
 /* 5. Carousel: side captions fully hidden, including during transition. */
 .rl-coverflow-slot:not([data-position="center"]) .rl-ref-carousel-card span{opacity:0!important;visibility:hidden!important;transition:none!important}
+/* Three standard-size fashion rails (men / children / women), compact. */
+.rl-rail-layout{padding:.75rem;gap:.5rem}
+.rl-rail-stage{height:15.5rem}
+.rl-rail-garment{top:2.2rem;right:3%;width:min(46%,11rem)}
+.rl-rail-garment img{height:11.75rem}
+.rl-rail-panel{gap:.5rem}
+.rl-rail-panel h3{font-size:1.0625rem}
+.rl-rail-rows div{padding:.375rem .625rem}
+.rl-rail-sizes button{min-width:2.5rem;min-height:2.5rem}
+.rl-rail-controls button{width:2.5rem;height:2.5rem}
+@media(min-width:48rem){.rl-rail-stage{height:17rem}.rl-rail-garment img{height:13rem}}
