@@ -7,15 +7,6 @@ import { GARMENT_IMAGES, RAIL_COPY } from "@/lib/garment-rail-data";
 import { JOURNEY_COPY } from "@/lib/journey-copy";
 
 const SIZES = ["S", "M", "L", "XL"] as const;
-const TITLES = {
-  ckb: { men: "جلی پیاوان", kids: "جلی منداڵان", women: "جلی ئافرەتان", dress: "کراسی ئافرەتان" },
-  ku: { men: "Cilên mêran", kids: "Cilên zarokan", women: "Cilên jinan", dress: "Kirasê jinan" },
-  de: { men: "Herrenbekleidung", kids: "Kinderbekleidung", women: "Damenbekleidung", dress: "Damenkleid" },
-  en: { men: "Men's clothing", kids: "Children's clothing", women: "Women's clothing", dress: "Women's dress" },
-  ar: { men: "ملابس رجالية", kids: "ملابس أطفال", women: "ملابس نسائية", dress: "فستان نسائي" },
-  fa: { men: "پوشاک مردانه", kids: "پوشاک کودکان", women: "پوشاک زنانه", dress: "پیراهن زنانه" },
-  tr: { men: "Erkek giyim", kids: "Çocuk giyim", women: "Kadın giyim", dress: "Kadın elbisesi" },
-} as const;
 
 /**
  * Diagonal garment rail: the front garment hangs large, the rest recede up a
@@ -24,7 +15,12 @@ const TITLES = {
  * Bring For Me instead.
  */
 type RailItem = { src: string; name: string; fabric: string; colour: string };
-function RailSection({ title, items, sizes, sub }: { title: string; items: RailItem[]; sizes: readonly string[]; sub?: string }) {
+export function GarmentRail() {
+  const { lang: _lang } = useI18n();
+  const title = RAIL_COPY[_lang].title;
+  const items: RailItem[] = GARMENT_IMAGES.map((src, i) => ({ src, ...RAIL_COPY[_lang].garments[i] }));
+  const sizes = SIZES;
+  const sub = undefined;
   const { lang } = useI18n();
   const c = RAIL_COPY[lang];
   const j = JOURNEY_COPY[lang];
@@ -50,23 +46,23 @@ function RailSection({ title, items, sizes, sub }: { title: string; items: RailI
   // Rail geometry from actual hanger-hook positions. Garment box: right:2%,
   // top:2.9rem, width min(50%,13.5rem); hook at its top centre, moved by the
   // same translate the garment gets (scale is about that centre).
-  const garmentW = Math.min(stageW * 0.46, 176);
-  const hookX0 = stageW * 0.98 - garmentW / 2;
-  const hookY0 = 35.2;
+  const garmentW = Math.min(stageW * 0.5, 208);
+  const hookX0 = stageW * 0.97 - garmentW / 2;
+  const hookY0 = 36; // hook circle centre: garment top 3.4rem + hook offset
   const hookFor = (i: number) => {
     const pos = i - active - drag / 110;
-    const depth = pos >= 0 ? Math.min(pos, 4.5) : pos;
-    return { x: hookX0 - depth * 29, y: hookY0 - depth * 9, pos };
+    const depth = pos >= 0 ? Math.min(pos, 4) : pos;
+    return { x: hookX0 - depth * 26, y: hookY0 - depth * 6, pos };
   };
   const visibleHooks = items.map((_, i) => hookFor(i)).filter(
-    (h) => h.pos >= -0.7 && h.pos <= 7,
+    (h) => h.pos >= -0.7 && h.pos <= 4,
   );
   const railStart = visibleHooks[0] ?? hookFor(active);
   const railEnd = visibleHooks[visibleHooks.length - 1] ?? hookFor(active);
   const railDx = railEnd.x - railStart.x;
   const railDy = railEnd.y - railStart.y;
   const railLen = Math.hypot(railDx, railDy) || 1;
-  const cap = 10;
+  const cap = 0; // rail terminates exactly at front/back hooks
   const railX1 = railStart.x - (railDx / railLen) * cap;
   const railY1 = railStart.y - (railDy / railLen) * cap;
   const railX2 = railEnd.x + (railDx / railLen) * cap;
@@ -121,8 +117,6 @@ function RailSection({ title, items, sizes, sub }: { title: string; items: RailI
           <svg className="rl-rail-svg" aria-hidden="true" width="100%" height="100%">
             <line x1={railX1} y1={railY1} x2={railX2} y2={railY2} stroke="#8a8a8a" strokeWidth="4" strokeLinecap="round" />
             <line x1={railX1} y1={railY1 - 1} x2={railX2} y2={railY2 - 1} stroke="#d4d4d4" strokeWidth="1.5" strokeLinecap="round" />
-            <circle cx={railX1} cy={railY1} r="4" fill="#737373" />
-            <circle cx={railX2} cy={railY2} r="4" fill="#737373" />
           </svg>
           {items.map((item, i) => {
             const pos = i - active - drag / 110;
@@ -130,8 +124,8 @@ function RailSection({ title, items, sizes, sub }: { title: string; items: RailI
             const scale = behind ? Math.max(0.66, 1 - pos * 0.05) : Math.max(0.9, 1 + pos * 0.04);
             // Cap the receding rise/shift so hangers are never clipped by the
             // stage top/left edges (polish 6: decapitated garments).
-            const depth = behind ? Math.min(pos, 4.5) : pos;
-            const opacity = behind ? 1 : Math.max(0, 1 + pos * 1.4);
+            const depth = behind ? Math.min(pos, 4) : pos;
+            const opacity = behind ? (pos <= 4 ? 1 : 0) : Math.max(0, 1 + pos * 1.4);
             return (
               <button
                 key={item.name}
@@ -142,7 +136,7 @@ function RailSection({ title, items, sizes, sub }: { title: string; items: RailI
                 aria-current={i === active || undefined}
                 tabIndex={i === active ? -1 : 0}
                 style={{
-                  transform: `translate(${-depth * 29}px, ${-depth * 9}px) scale(${scale})`,
+                  transform: `translate(${-depth * 26}px, ${-depth * 6}px) scale(${scale})`,
                   opacity,
                   zIndex: 20 - Math.round(Math.abs(pos) * 2) - (behind ? 0 : 5),
                   pointerEvents: opacity < 0.1 ? "none" : undefined,
@@ -221,23 +215,3 @@ function RailSection({ title, items, sizes, sub }: { title: string; items: RailI
   );
 }
 
-/** Exactly three fashion sections (owner): men, children, women — never mixed. */
-export function GarmentRail() {
-  const { lang } = useI18n();
-  const c = RAIL_COPY[lang];
-  const t = TITLES[lang];
-  const item = (i: number): RailItem => ({ src: GARMENT_IMAGES[i], ...c.garments[i] });
-  const men = GARMENT_IMAGES.map((_, i) => item(i));
-  const women: RailItem[] = [
-    { src: "/bazaar/dress-640.webp", name: t.dress, fabric: c.garments[3].fabric, colour: c.garments[4].colour },
-    item(5), item(4), item(6),
-  ];
-  const kids = [item(2), item(0), item(3), item(5)];
-  return (
-    <>
-      <RailSection title={t.men} items={men} sizes={SIZES} sub="men" />
-      <RailSection title={t.kids} items={kids} sizes={["4-6", "7-9", "10-12"]} />
-      <RailSection title={t.women} items={women} sizes={SIZES} sub="women" />
-    </>
-  );
-}
