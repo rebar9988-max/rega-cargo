@@ -987,3 +987,42 @@ main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 1rem)
 .rl-rail-sizes button{min-width:2.5rem;min-height:2.5rem}
 .rl-rail-controls button{width:2.5rem;height:2.5rem}
 @media(min-width:48rem){.rl-rail-stage{height:17rem}.rl-rail-garment img{height:13rem}}
+
+/* ---------- Polish fix 8 (2026-12-17): single rail restored (owner correction:
+   three sections belong to the test app, not production), rail hooks, header
+   edge, footer. Root causes: JS hook geometry still used pre-compact garment
+   box (right 2%/top 2.9rem) while CSS had moved to right 3%/top 2.2rem, so the
+   SVG rail sat below the hook circles and hooks looked empty/disconnected;
+   rail caps extended 10px + ball ends past the outer hooks; all 8 garment
+   hooks rendered even when garments were hidden behind. Header wrapper was
+   opaque but only .5rem below the pill with a hairline edge, so headings cut
+   half-visible right under the pill. Footer phone grid left brand in one
+   column and legal links as a block with no separation. ---------- */
+/* 1. Single standard compact rail: full garment + hook inside stage. */
+.rl-rail-layout{padding:.875rem;gap:.625rem}
+.rl-rail-stage{height:19rem;overflow:hidden}
+.rl-rail-garment{top:3.4rem;right:3%;width:min(50%,13rem)}
+.rl-rail-garment img{height:14.5rem}
+@media(min-width:48rem){.rl-rail-stage{height:20.5rem}.rl-rail-garment img{height:15.75rem}}
+/* 2. Header: opaque wrapper extends cleanly below search pill, crisp edge. */
+html body .rl-ref-header{padding:0 0 .75rem!important;background:#ffffff!important;box-shadow:0 1px 0 #e5e5e5,0 12px 24px rgb(17 17 17/.06)!important}
+:root[data-theme="dark"] body .rl-ref-header{background:#141416!important;box-shadow:0 1px 0 #383838,0 12px 24px rgb(0 0 0/.35)!important}
+.rl-ref-header-inner{padding:.375rem .75rem 0}
+/* 3. Footer: compact, both columns filled, legal links separated, no overlap. */
+main{padding-block-end:.5rem}
+.rl-site-footer{margin-block-start:0!important}
+.rl-footer-grid{gap:.625rem 1.25rem!important;padding-block:.875rem!important}
+.rl-site-footer nav a{min-block-size:2.25rem!important;padding-block:.125rem!important}
+@media(max-width:47.999rem){
+  .rl-footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .rl-footer-grid>:first-child{grid-column:1/-1!important}
+  .rl-footer-grid>:nth-child(2){grid-column:1!important}
+  .rl-footer-grid>:nth-child(3){grid-column:2!important}
+  .rl-footer-grid>:last-child{grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem 1rem;align-items:end}
+  .rl-footer-grid>:last-child>nav{grid-column:1/-1!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem}
+  .rl-footer-grid>:last-child>nav h2{flex-basis:100%;margin:0}
+  .rl-footer-grid>:last-child>nav a{display:inline-flex;align-items:center;padding-inline:.125rem}
+  .rl-footer-grid>:last-child label{grid-column:1}
+  .rl-footer-grid>:last-child .rl-button{grid-column:2;inline-size:100%;margin:0}
+}
+@media(min-width:64rem){main{padding-block-end:1rem}}
