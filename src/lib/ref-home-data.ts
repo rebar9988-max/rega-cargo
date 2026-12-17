@@ -24,7 +24,7 @@ export const CATEGORY_TILES: readonly CategoryTile[] = [
   { key: "wearables", image: "/home/cat-watch.webp", cat: "electronics", sub: "accessories" },
   { key: "gaming", image: "/home/cat-gaming.webp", cat: "gaming" },
   { key: "home", image: "/home/cat-home.webp", cat: "home" },
-  { key: "fashion", image: "/bazaar/dress-640.webp", cat: "fashion" },
+  { key: "fashion", image: "/home/cat-fashion.webp", cat: "fashion" },
 ];
 
 /** Four of the bundled example photographs; they are not stock and carry no price. */

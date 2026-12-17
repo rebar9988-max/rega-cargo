@@ -108,7 +108,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
     </div>
   );
 }
-export function ThemeToggle() {
+export function ThemeToggle({ showLabel = false }: { showLabel?: boolean } = {}) {
   const { theme, setTheme } = useTheme();
   const { lang } = useI18n();
   const c = redesignCopy(lang);
@@ -119,6 +119,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(theme === "light" ? "dark" : "light")}
     >
       <Icon as={theme === "light" ? Moon : Sun} />
+      {showLabel ? <span>{theme === "light" ? c.dark : c.light}</span> : null}
     </Button>
   );
 }

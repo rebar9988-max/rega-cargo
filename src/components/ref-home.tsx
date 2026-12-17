@@ -4,8 +4,8 @@ import {
   Calculator,
   Check,
   Heart,
+  LayoutGrid,
   PackageSearch,
-  ShoppingBag,
   ShoppingCart,
   Shirt,
 } from "lucide-react";
@@ -150,7 +150,7 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
           ))}
           <li>
             <Link to="/stores" className="rl-ref-cat rl-ref-cat-more">
-              <img src="/home/hero-art.webp" alt="" width={108} height={114} loading="lazy" decoding="async" />
+              <span className="rl-ref-cat-more-icon" aria-hidden="true"><Icon as={LayoutGrid} /></span>
               <span dir="auto">{c.cats.more}</span>
             </Link>
           </li>
@@ -248,9 +248,8 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
         <ul className="rl-ref-brand-rail">
           {BRANDS.slice(0, 10).map((b) => (
             <li key={b.name}>
-              <Link to="/stores" search={{ cat: b.category }} className="rl-ref-brand-card">
-                <img src={b.logo} alt={b.name} loading="lazy" decoding="async" />
-                <span dir="ltr">{b.name}</span>
+              <Link to="/stores" search={{ cat: b.category }} className="rl-ref-brand-card" aria-label={b.name}>
+                <img src={b.logo} alt="" loading="lazy" decoding="async" />
               </Link>
             </li>
           ))}
@@ -302,38 +301,8 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
         </ol>
       </section>
 
-      <section className="rl-ref-section rl-ref-benefits-wrap" aria-label={c.benefits[0].title}>
-        <ul className="rl-ref-benefits">
-          <li>
-            <Link to="/quote" search={{ from: undefined, to: undefined, kg: undefined }}>
-              <Icon as={Calculator} />
-              <span>
-                <b dir="auto">{c.benefits[0].title}</b>
-                <small dir="auto">{c.benefits[0].body}</small>
-              </span>
-            </Link>
-          </li>
-          <li>
-            <Link to="/track" search={{ id: "" }}>
-              <Icon as={PackageSearch} />
-              <span>
-                <b dir="auto">{c.benefits[1].title}</b>
-                <small dir="auto">{c.benefits[1].body}</small>
-              </span>
-            </Link>
-          </li>
-          <li>
-            <Link
-              to="/stores/request"
-              search={{ store: undefined, item: undefined, intent: "buy" }}
-            >
-              <Icon as={ShoppingBag} />
-              <span>
-                <b dir="auto">{c.benefits[2].title}</b>
-                <small dir="auto">{c.benefits[2].body}</small>
-              </span>
-            </Link>
-          </li>
+      <section className="rl-ref-section rl-ref-benefits-wrap" aria-label={c.benefits[3].title}>
+        <ul className="rl-ref-benefits rl-ref-benefits--single">
           <li>
             <Link to="/stores" search={{ fav: 1 }}>
               <Icon as={Heart} />

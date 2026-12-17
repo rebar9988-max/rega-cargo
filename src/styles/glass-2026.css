@@ -655,3 +655,51 @@ main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 1.5re
 .rl-footer-grid .rl-stack{gap:.375rem}
 .rl-footer-note{padding-block:.75rem}
 main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + .75rem)}
+
+/* ---------- Polish fix 3 (2026-12-17): device-check defects ---------- */
+/* 1+2. Designed full-bleed tiles: men's fashion and category "More".
+   Specificity beats the generic card-label span rules that shrank the icon. */
+.rl-ref-fashion-card .rl-ref-fashion-icon{display:grid;place-items:center;width:100%;aspect-ratio:9/10;padding:0;background:linear-gradient(160deg,var(--rl-owner-red-hi),var(--rl-owner-red) 55%,var(--rl-owner-red-deep));color:#ffffff}
+.rl-ref-fashion-card .rl-ref-fashion-icon svg{width:5.5rem;height:5.5rem;stroke-width:1.1}
+.rl-ref-cat .rl-ref-cat-more-icon{display:grid;place-items:center;width:100%;aspect-ratio:9/10;padding:0;border-radius:.625rem;background:linear-gradient(160deg,var(--rl-owner-red-hi),var(--rl-owner-red) 55%,var(--rl-owner-red-deep));color:#ffffff}
+.rl-ref-cat .rl-ref-cat-more-icon svg{width:3.5rem;height:3.5rem;stroke-width:1.4}
+/* 3. Sticky header: full-width solid backdrop, rounded bottom edge, no heading
+   fragments peeking past the sides; pills stay centred at the standard width. */
+.rl-ref-header{inline-size:100%;max-inline-size:none;margin-inline:0;padding:.5rem 1rem .625rem;background:#ffffff;border:0;border-end-start-radius:1.25rem;border-end-end-radius:1.25rem;box-shadow:0 10px 28px rgb(17 17 17/.1);-webkit-backdrop-filter:none;backdrop-filter:none;box-sizing:border-box}
+:root[data-theme="dark"] .rl-ref-header{background:#141416}
+.rl-ref-header-row,.rl-ref-search-row{max-inline-size:75rem;margin-inline:auto}
+:root{scroll-padding-block-start:10.5rem}
+:where(section,article,li,div)[id]{scroll-margin-block-start:10.5rem}
+/* 9. Header logo: rounded clipping container only, artwork untouched. */
+.rl-ref-brand{display:block;border-radius:1rem;overflow:hidden;line-height:0}
+.rl-ref-brand img{display:block;width:3.375rem;height:3.375rem;object-fit:cover;border-radius:1rem}
+@media(min-width:48rem){.rl-ref-brand img{width:4rem;height:4rem}}
+/* 4. Single remaining benefit (favourites) spans the row evenly. */
+.rl-ref-benefits--single{grid-template-columns:minmax(0,1fr)}
+/* 5. Brand cards: logo fills the tile, no repeated text label, even heights. */
+.rl-ref-brand-card{min-height:5.5rem;padding:.875rem .75rem}
+.rl-ref-brand-card img{width:92%;height:3.5rem;max-width:92%;max-height:3.5rem;object-fit:contain}
+/* 6. Carousel: compact caption, side captions hidden so nothing clips at edges. */
+.rl-coverflow-track{height:13rem}
+.rl-ref-carousel-card img{height:9.5rem}
+.rl-ref-carousel-card span{padding:.5rem .75rem;font-size:.875rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-coverflow-slot[data-position="left"] .rl-ref-carousel-card span,.rl-coverflow-slot[data-position="right"] .rl-ref-carousel-card span{opacity:0}
+@media(min-width:48rem){.rl-coverflow-track{height:14rem}.rl-ref-carousel-card img{height:10.5rem}}
+/* 7. Bottom nav: wider centre tab, one-line 12px labels, nothing covered. */
+.rl-bottom-nav{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr)}
+.rl-bottom-nav a{padding-inline:.125rem}
+.rl-bottom-nav a span{font-size:.75rem;line-height:1.25;white-space:nowrap}
+/* 8. Compact empty state; balanced footer; labelled theme toggle. */
+.rl-empty-state{padding:1rem}
+.rl-empty-state h3{margin-block:0 .375rem}
+.rl-empty-state p{margin-block:0}
+.rl-empty-steps{gap:.375rem;margin-block:.75rem}
+.rl-empty-actions{margin-block-start:.75rem}
+.rl-footer-grid{gap:.875rem 1.25rem;padding-block:1rem}
+.rl-footer-grid>:first-child img{width:3rem;height:3rem;border-radius:.75rem}
+.rl-footer-grid p{margin-block:0}
+.rl-site-footer .rl-button{gap:.5rem}
+@media(max-width:47.999rem){
+  .rl-footer-grid>:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem 1.25rem;align-items:start}
+  .rl-footer-grid>:last-child>nav{grid-row:span 2}
+}
