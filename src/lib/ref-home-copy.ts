@@ -51,6 +51,9 @@ export type RefHomeCopy = {
   featuredEmptyBody: string;
   trackCta: string;
   quoteCta: string;
+  brandsTitle: string;
+  fashionTitle: string;
+  howTitle: string;
 };
 
 const en: RefHomeCopy = {
@@ -101,6 +104,9 @@ const en: RefHomeCopy = {
   featuredEmptyBody: "Send a product link from a European store and R&L will review availability and costs before anything is confirmed.",
   trackCta: "Track",
   quoteCta: "Shipping price",
+  brandsTitle: "Brands",
+  fashionTitle: "Fashion collection",
+  howTitle: "How it works",
 };
 
 // TODO(translate-review): all Sorani lines were written from the owner's reference; spelling of
@@ -154,6 +160,9 @@ const ckb: RefHomeCopy = {
   featuredEmptyBody: "لینکی کاڵایەک لە فرۆشگایەکی ئەوروپی بنێرە؛ R&L بوون و تێچوو دەپشکنێت پێش پشتڕاستکردنەوەی هەر شتێک.",
   trackCta: "شوێنپێکردن",
   quoteCta: "نرخی ناردن",
+  brandsTitle: "براندەکان",
+  fashionTitle: "کۆلێکشنی جلوبەرگ",
+  howTitle: "چۆن کار دەکات",
 };
 
 // TODO(translate-review): Arabic copy.
@@ -205,6 +214,9 @@ const ar: RefHomeCopy = {
   featuredEmptyBody: "أرسل رابط منتج من متجر أوروبي وستراجع R&L التوفر والتكاليف قبل تأكيد أي شيء.",
   trackCta: "التتبع",
   quoteCta: "سعر الشحن",
+  brandsTitle: "العلامات",
+  fashionTitle: "مجموعة الأزياء",
+  howTitle: "كيف يعمل",
 };
 
 // TODO(translate-review): German, Persian, Turkish and Kurmanji hero/service lines below;
@@ -222,6 +234,9 @@ const de: RefHomeCopy = {
   featuredEmptyBody: "Senden Sie einen Produktlink aus einem europäischen Shop; R&L prüft Verfügbarkeit und Kosten vor jeder Bestätigung.",
   trackCta: "Tracking",
   quoteCta: "Versandpreis",
+  brandsTitle: "Marken",
+  fashionTitle: "Modekollektion",
+  howTitle: "So funktioniert es",
   trust: ["Warenhaus in Köln", "Preise in Euro & Dinar", "Prüfung vor dem Kauf", "Trackingcode"],
 };
 const fa: RefHomeCopy = {
@@ -237,6 +252,9 @@ const fa: RefHomeCopy = {
   featuredEmptyBody: "لینک کالا را از فروشگاه اروپایی بفرستید؛ R&L موجودی و هزینه‌ها را پیش از هر تأییدی بررسی می‌کند.",
   trackCta: "رهگیری",
   quoteCta: "قیمت ارسال",
+  brandsTitle: "برندها",
+  fashionTitle: "کالکشن پوشاک",
+  howTitle: "چگونه کار می‌کند",
   trust: ["انبار کلن", "قیمت به یورو و دینار", "بررسی پیش از خرید", "کد رهگیری"],
 };
 const tr: RefHomeCopy = {
@@ -252,6 +270,9 @@ const tr: RefHomeCopy = {
   featuredEmptyBody: "Avrupa mağazasından ürün bağlantısı gönderin; R&L her onaydan önce stok ve masrafları inceler.",
   trackCta: "Takip",
   quoteCta: "Kargo fiyatı",
+  brandsTitle: "Markalar",
+  fashionTitle: "Moda koleksiyonu",
+  howTitle: "Nasıl çalışır",
   trust: ["Köln deposu", "Euro & dinar fiyatları", "Satın alma öncesi inceleme", "Takip kodu"],
 };
 const ku: RefHomeCopy = {
@@ -267,6 +288,9 @@ const ku: RefHomeCopy = {
   featuredEmptyBody: "Lînka berhemekê ji firotgeha Ewropayê bişîne; R&L hebûn û mesrefan berî her piştrastkirinê kontrol dike.",
   trackCta: "Şopandin",
   quoteCta: "Bihayê şandinê",
+  brandsTitle: "Brand",
+  fashionTitle: "Koleksiyona cilûbergan",
+  howTitle: "Çawa dixebite",
   trust: ["Depoya Kölnê", "Biha bi euro & dînar", "Kontrol berî kirînê", "Koda şopandinê"],
 };
 const ALL: Record<Lang, RefHomeCopy> = { en, ckb, ar, fa, de, tr, ku };

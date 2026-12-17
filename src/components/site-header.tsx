@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ChevronDown,
   ChevronRight,
+  Headphones,
   Heart,
   House,
   LayoutGrid,
@@ -136,46 +137,41 @@ export function SiteHeader({
           data-shrunk="false"
           data-layout-exempt
         >
+          {/* Test-app transfer: button pill (menu, support, centred logo, language, cart),
+              then a separate search pill with R&L AI. Same routes and behaviour as before. */}
           <div className="rl-ref-header-row" dir="ltr" data-layout="ref-header">
-            <Link to="/" className="rl-ref-brand" aria-label={t.nav.home}>
-              <img
-                src="/rl-mark-white-336.webp"
-                alt="R&L"
-                width={72}
-                height={72}
-                decoding="async"
-                fetchPriority="high"
-              />
-            </Link>
-            <div className="rl-ref-lang">
-              <HeaderLangPicker lang={lang} setLang={setLang} title={rc.language} />
-            </div>
-            <div className="rl-ref-search">
-              <SearchBox
-                embedded
-                search={search}
-                label={rc.searchPlaceholder}
-                closeLabel={t.menuClose}
-                lang={lang}
-                ai={rlAiEnabled()}
-              />
-            </div>
-            {rlAiEnabled() ? (
-              <Link to="/ai" className="rl-ref-ai" aria-label={rc.ai}>
-                <img src="/home/ai-robot.webp" alt="" width={35} height={28} decoding="async" />
-                <span dir="ltr">{rc.aiLabel}</span>
-              </Link>
-            ) : null}
             <button
               type="button"
               data-layout="menu-button"
-              className="rl-ref-menu"
+              className="rl-ref-icon-btn"
               aria-label={t.menuOpen}
               aria-expanded={mobile}
               onClick={() => setMobile(true)}
             >
               <Icon as={Menu} />
             </button>
+            <Link to="/contact" className="rl-ref-icon-btn" data-variant="support" aria-label={j.help}>
+              <Icon as={Headphones} />
+            </Link>
+            <Link to="/" className="rl-ref-brand" aria-label={t.nav.home}>
+              <img src="/rl-mark-168.webp" alt="R&L" width={72} height={48} decoding="async" fetchPriority="high" />
+            </Link>
+            <div className="rl-ref-lang">
+              <HeaderLangPicker lang={lang} setLang={setLang} title={rc.language} />
+            </div>
+            <Link to="/stores/request" search={{ store: undefined, item: undefined, intent: "buy" }} className="rl-ref-icon-btn" aria-label={j.bring}>
+              <Icon as={ShoppingBag} />
+            </Link>
+          </div>
+          <div className="rl-ref-search-row" dir="ltr">
+            <div className="rl-ref-search">
+              <SearchBox embedded search={search} label={rc.searchPlaceholder} closeLabel={t.menuClose} lang={lang} ai={rlAiEnabled()} />
+            </div>
+            {rlAiEnabled() ? (
+              <Link to="/ai" className="rl-ref-ai" aria-label={rc.ai}>
+                <span dir="ltr">{rc.aiLabel}</span>
+              </Link>
+            ) : null}
           </div>
         </header>
       ) : (

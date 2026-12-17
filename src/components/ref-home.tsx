@@ -17,6 +17,8 @@ import { useI18n } from "@/lib/i18n";
 import { refHomeCopy } from "@/lib/ref-home-copy";
 import { redesignCopy } from "@/lib/redesign-copy";
 import { CATEGORY_TILES } from "@/lib/ref-home-data";
+import { BRANDS } from "@/lib/catalog";
+import { DEFAULT_MARKET_SEARCH } from "@/lib/market/search";
 import { JOURNEY_COPY } from "@/lib/journey-copy";
 import { iqd, marketCopy } from "@/lib/market-copy";
 import type { DiscoveryData } from "./market-discovery";
@@ -39,6 +41,8 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
   // Only real, stored marketplace products are featured. No example products, no invented
   // prices or stock: an empty marketplace shows an honest request card instead.
   const listed = market && !("error" in market) ? market.items.slice(0, 4) : [];
+  const allItems = market && !("error" in market) ? market.items : [];
+  const byBrand = [...new Set(allItems.map((i) => i.brand).filter(Boolean))].map((brand) => ({ brand, items: allItems.filter((i) => i.brand === brand) }));
   return (
     <div className="rl-ref" data-layout-exempt>
       <section className="rl-ref-hero" aria-labelledby="rl-ref-title">
@@ -218,6 +222,60 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
             </div>
           </div>
         )}
+      </section>
+
+      <section className="rl-ref-section" aria-labelledby="rl-ref-brands">
+        <SectionHead id="rl-ref-brands" title={c.brandsTitle} action={<Link to="/stores" className="rl-ref-link">{c.featuredAll}<Icon as={ArrowRight} directional /></Link>} />
+        <ul className="rl-ref-brand-rail">
+          {BRANDS.slice(0, 10).map((b) => (
+            <li key={b.name}>
+              <Link to="/stores" search={{ cat: b.category }} className="rl-ref-brand-card">
+                <img src={b.logo} alt={b.name} loading="lazy" decoding="async" />
+                <span dir="ltr">{b.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {byBrand.map(({ brand, items }) => (
+        <section key={brand} className="rl-ref-section" aria-label={brand}>
+          <SectionHead id={`rl-ref-brand-${brand}`} title={brand} action={<Link to="/market" search={{ ...DEFAULT_MARKET_SEARCH, brand }} className="rl-ref-link">{c.featuredAll}<Icon as={ArrowRight} directional /></Link>} />
+          <ul className="rl-ref-brand-grid">
+            {items.map((item) => (
+              <li key={item.slug} className="rl-ref-product">
+                <Link to="/market/$slug" params={{ slug: item.slug }} className="rl-ref-product-image">
+                  {item.image ? <img {...responsiveImage(item.image, "(min-width: 1024px) 200px, 45vw")} alt="" width={640} height={640} loading="lazy" decoding="async" /> : null}
+                </Link>
+                <div className="rl-ref-product-row"><div className="rl-ref-product-text">
+                  <h3 dir="auto">{lang === "ckb" ? item.nameKu : item.nameEn}</h3>
+                  <p className="rl-ref-price">{item.lowest == null ? "—" : <bdi dir="ltr">{iqd(item.lowest)}</bdi>}</p>
+                </div></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section className="rl-ref-section" aria-labelledby="rl-ref-fashion">
+        <SectionHead id="rl-ref-fashion" title={c.fashionTitle} action={<Link to="/stores" search={{ cat: "fashion" }} className="rl-ref-link">{c.categoriesAll}<Icon as={ArrowRight} directional /></Link>} />
+        <div className="rl-ref-fashion-rail">
+          {(["women", "men", "shoes", "bags"] as const).map((sub) => (
+            <Link key={sub} to="/stores" search={{ cat: "fashion", sub }} className="rl-ref-fashion-card">
+              <img src="/home/cat-fashion.webp" alt="" loading="lazy" decoding="async" />
+              <span dir="auto">{sub}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="rl-ref-section" aria-labelledby="rl-ref-how">
+        <SectionHead id="rl-ref-how" title={c.howTitle} action={<Link to="/quote" search={{ from: undefined, to: undefined, kg: undefined }} className="rl-ref-link">{c.quoteCta}<Icon as={ArrowRight} directional /></Link>} />
+        <ol className="rl-ref-how">
+          {c.benefits.slice(0, 3).map((b, i) => (
+            <li key={b.title}><b aria-hidden="true">{i + 1}</b><span><strong dir="auto">{b.title}</strong><br /><small dir="auto">{b.body}</small></span></li>
+          ))}
+        </ol>
       </section>
 
       <section className="rl-ref-banners" aria-label={`${c.bringTitle} · ${c.careTitle}`}>

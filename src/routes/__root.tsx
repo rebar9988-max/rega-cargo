@@ -34,7 +34,7 @@ export const Route = createRootRoute({
         content:
           "R&L — Move smart. Deliver fast. Europe, Kurdistan, and Iraq. Chargeable-weight prices in euro and dinar.",
       },
-      { name: "theme-color", content: "#fbfaf7" },
+      { name: "theme-color", content: "#ffffff" },
       { property: "og:title", content: "R&L" },
       { property: "og:description", content: "MOVE SMART. DELIVER FAST." },
       { property: "og:image", content: "/og.jpg" },

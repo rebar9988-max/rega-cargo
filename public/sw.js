@@ -10,7 +10,7 @@
  * takes over immediately; pages stay network first, so nobody gets stuck.
  * Kill switch: replace this file with one that calls self.registration.unregister().
  */
-const VERSION = "rl-sw-v15"; // Calm Luxury 3D Liquid Glass 2026 redesign
+const VERSION = "rl-sw-v16"; // Calm Luxury 3D Liquid Glass 2026 redesign
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const STATIC = `${VERSION}-static`;
