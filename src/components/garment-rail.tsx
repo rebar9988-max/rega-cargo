@@ -80,7 +80,10 @@ export function GarmentRail() {
           {GARMENT_IMAGES.map((src, i) => {
             const pos = i - active - drag / 110;
             const behind = pos >= 0;
-            const scale = behind ? Math.max(0.62, 1 - pos * 0.055) : Math.max(0.9, 1 + pos * 0.04);
+            const scale = behind ? Math.max(0.66, 1 - pos * 0.05) : Math.max(0.9, 1 + pos * 0.04);
+            // Cap the receding rise/shift so hangers are never clipped by the
+            // stage top/left edges (polish 6: decapitated garments).
+            const depth = behind ? Math.min(pos, 4.5) : pos;
             const opacity = behind ? 1 : Math.max(0, 1 + pos * 1.4);
             return (
               <button
@@ -92,7 +95,7 @@ export function GarmentRail() {
                 aria-current={i === active || undefined}
                 tabIndex={i === active ? -1 : 0}
                 style={{
-                  transform: `translate(${-pos * 30}px, ${-pos * 10}px) scale(${scale})`,
+                  transform: `translate(${-depth * 29}px, ${-depth * 9}px) scale(${scale})`,
                   opacity,
                   zIndex: 20 - Math.round(Math.abs(pos) * 2) - (behind ? 0 : 5),
                   pointerEvents: opacity < 0.1 ? "none" : undefined,
