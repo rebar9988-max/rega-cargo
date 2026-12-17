@@ -60,7 +60,7 @@ jobs:
       # P0 isolation: REGA != R&L. Read-only; fails closed before anything is installed or built.
       - name: Project identity guard (R&L only)
         run: node scripts/project-identity-guard.mjs --project "R&L" --domain www.rlgo.net --worker rega-cargo
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
@@ -97,7 +97,7 @@ jobs:
       WRANGLER_SEND_METRICS: "false"
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
