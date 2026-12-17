@@ -62,6 +62,13 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.use({ reducedMotion: "no-preference" });
+// The owner-approved R&L Test App home (#209, 2026-12-17) replaced the silk hero with the
+// Test App carousel; `.rl-ref-hero-stage` is no longer rendered, so these checks would wait
+// for an element that does not exist (the WebGL step hung for 30+ minutes). They stay in the
+// repository with the unchanged component (src/components/hero-silk.tsx) and run again as soon
+// as the hero stage returns to the homepage.
+test.skip(true, "Silk hero is not on the Test App homepage (#209); re-enable when it returns.");
+
 
 async function ready(page: import("@playwright/test").Page) {
   await page.goto("/?lang=ckb", { waitUntil: "networkidle" });

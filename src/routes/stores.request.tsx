@@ -29,6 +29,7 @@ import { ContactNote } from "@/components/contact-note";
 import { ProductLinkAssist } from "@/components/product-link-assist";
 
 import { JOURNEY_COPY } from "@/lib/journey-copy";
+import { useHydrated } from "@/lib/use-hydrated";
 import { REQUEST_COPY as ACCOUNT_REQUEST_COPY } from "@/lib/requests/copy";
 import { useOrderDraft } from "@/lib/orders/use-draft";
 import { DRAFT_COPY } from "@/lib/orders/draft-copy";
@@ -76,6 +77,7 @@ function RequestPage() {
   const [failed, setFailed] = useState(false);
   const [declared, setDeclared] = useState(false);
   const ux = UX_COPY[lang];
+  const ready = useHydrated();
   const j = JOURNEY_COPY[lang];
   const formRef = useRef<HTMLFormElement>(null);
   const [fieldError, setFieldError] = useState("");
@@ -252,7 +254,8 @@ function RequestPage() {
                     type="checkbox"
                     checked={draft.enabled}
                     onChange={(event) => draft.setEnabled(event.target.checked)}
-                                        className="mt-0.5 size-6 shrink-0 accent-pine"
+                    disabled={!ready}
+                    className="mt-0.5 size-6 shrink-0 accent-pine"
                   />
                   <span>{dc.keep}</span>
                 </label>
@@ -340,7 +343,8 @@ function RequestPage() {
                   name="url"
                   aria-invalid={fieldError === "url" || undefined}
                   aria-describedby={fieldError === "url" ? "rl-request-error" : undefined}
-                                    className={controlClass}
+                  disabled={!ready}
+                  className={controlClass}
                   dir="ltr"
                   type="url"
                   inputMode="url"
@@ -355,7 +359,8 @@ function RequestPage() {
                   name="qty"
                   aria-invalid={fieldError === "qty" || undefined}
                   aria-describedby={fieldError === "qty" ? "rl-request-error" : undefined}
-                                    className={controlClass}
+                  disabled={!ready}
+                  className={controlClass}
                   dir="ltr"
                   type="number"
                   inputMode="numeric"
@@ -372,7 +377,8 @@ function RequestPage() {
                 <div className="grid grid-cols-2 gap-x-3 gap-y-4">
                   <Field label={t.size}>
                     <input
-                                            className={controlClass}
+                      disabled={!ready}
+                      className={controlClass}
                       maxLength={TEXT_MAX.size}
                       value={size}
                       onChange={(event) => setSize(event.target.value)}
@@ -380,7 +386,8 @@ function RequestPage() {
                   </Field>
                   <Field label={t.color}>
                     <input
-                                            className={controlClass}
+                      disabled={!ready}
+                      className={controlClass}
                       maxLength={TEXT_MAX.color}
                       value={color}
                       onChange={(event) => setColor(event.target.value)}
@@ -389,7 +396,8 @@ function RequestPage() {
                 </div>
                 <Field label={t.notesLabel}>
                   <textarea
-                                        className={`${controlClass} h-28 py-3`}
+                    disabled={!ready}
+                    className={`${controlClass} h-28 py-3`}
                     maxLength={TEXT_MAX.notes}
                     value={notes}
                     onChange={(event) => setNotes(event.target.value)}
@@ -405,7 +413,8 @@ function RequestPage() {
                   name="dest"
                   aria-invalid={fieldError === "dest" || undefined}
                   aria-describedby={fieldError === "dest" ? "rl-request-error" : undefined}
-                                    className={controlClass}
+                  disabled={!ready}
+                  className={controlClass}
                   value={dest}
                   onChange={(event) => setDest(event.target.value)}
                 >
@@ -422,7 +431,8 @@ function RequestPage() {
                   name="phone"
                   aria-invalid={fieldError === "phone" || undefined}
                   aria-describedby={fieldError === "phone" ? "rl-request-error" : undefined}
-                                    className={controlClass}
+                  disabled={!ready}
+                  className={controlClass}
                   dir="ltr"
                   type="tel"
                   inputMode="tel"
@@ -438,7 +448,8 @@ function RequestPage() {
               </h2>
               <label className="flex items-start gap-3 text-sm leading-relaxed">
                 <input
-                                    type="checkbox"
+                  disabled={!ready}
+                  type="checkbox"
                   name="declared"
                   aria-invalid={fieldError === "declared" || undefined}
                   aria-describedby={fieldError === "declared" ? "rl-request-error" : undefined}
@@ -465,8 +476,8 @@ function RequestPage() {
               <button
                 type="submit"
                 className={`${btnPrimary} disabled:opacity-60`}
-                disabled={busy}
-                aria-busy={busy}
+                disabled={busy || !ready}
+                aria-busy={busy || !ready}
               >
                 {busy ? ux.sending : ACCOUNT_REQUEST_COPY[lang].submit}
               </button>
