@@ -277,7 +277,7 @@ export function ModelInfoExample() {
             height={932}
             loading="lazy"
             decoding="async"
-            className="block aspect-[3/4] w-full object-cover object-top md:h-full"
+            className="block aspect-product w-full object-cover object-top md:h-full"
           />
           <span
             className="absolute start-3 top-3 rounded-full px-3 py-1 text-xs font-bold text-white"
