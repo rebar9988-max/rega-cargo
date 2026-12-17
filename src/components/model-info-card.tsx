@@ -241,23 +241,24 @@ export function ModelInfoExample() {
   ];
 
   return (
-    <section aria-labelledby="model-info-example-title" className="mx-auto flex w-full max-w-3xl flex-col gap-2 py-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 id="model-info-example-title" dir="auto" className="m-0 text-lg leading-tight font-bold">
+    <section aria-labelledby="model-info-example-title" className="mx-auto flex w-full max-w-3xl flex-col gap-1.5 py-3">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <h2 id="model-info-example-title" dir="auto" className="m-0 text-base leading-tight font-bold">
           {t.showcaseTitle}
         </h2>
-        <span className="rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: "#c40308" }}>
+        <span className="rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white" style={{ background: "#c40308" }}>
           {t.adBadge}
         </span>
-        <span className="rounded-full border border-line bg-white px-3 py-1 text-sm font-bold text-black">{t.aiBadge}</span>
+        <span className="rounded-full border border-line bg-white px-2 py-0.5 text-xs font-bold whitespace-nowrap text-black">{t.aiBadge}</span>
       </div>
-      <p dir="auto" className="m-0 text-sm font-medium">
-        {t.exampleNote}
-      </p>
 
-      <div className="grid grid-cols-5 overflow-hidden rounded-3xl border border-line bg-white text-black shadow-sm">
+      <div
+        className="grid overflow-hidden rounded-3xl border border-line bg-white text-black shadow-sm"
+        style={{ gridTemplateColumns: "38% 62%", height: "23.5rem" }}
+      >
         <div
-          className="relative col-span-2 min-h-80 md:min-h-96"
+          className="relative min-w-0"
+          style={{ background: "#f4f4f4" }}
           onTouchStart={(event) => {
             touchX.current = event.touches[0]?.clientX ?? null;
           }}
@@ -273,19 +274,19 @@ export function ModelInfoExample() {
             key={model.photo.slice(-24)}
             src={model.photo}
             alt={t.aiBadge}
-            width={640}
-            height={932}
+            width={480}
+            height={502}
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 block h-full w-full object-cover object-top"
+            className="absolute inset-0 block h-full w-full object-contain"
           />
           <span
-            className="absolute start-2 top-2 rounded-full px-2.5 py-1 text-sm font-bold text-white"
+            className="absolute start-1.5 top-1.5 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white"
             style={{ background: "#c40308" }}
           >
             {t.aiBadge}
           </span>
-          <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
+          <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-1.5">
             {EXAMPLE_MODELS.map((entry, dot) => (
               <button
                 key={entry.heightCm}
@@ -293,43 +294,40 @@ export function ModelInfoExample() {
                 aria-label={`${t.aiBadge} ${dot + 1}`}
                 aria-pressed={dot === index}
                 onClick={() => go(dot)}
-                className="h-2.5 rounded-full border border-white/80"
+                className="h-2 rounded-full border border-white/80"
                 style={{
-                  width: dot === index ? 22 : 10,
-                  background: dot === index ? "#c40308" : "rgba(255,255,255,0.85)",
+                  width: dot === index ? 18 : 8,
+                  background: dot === index ? "#c40308" : "rgba(255,255,255,0.9)",
                 }}
               />
             ))}
           </div>
           {[
-            { label: "‹", next: index - 1, cls: "start-3" },
-            { label: "›", next: index + 1, cls: "end-3" },
+            { label: "‹", next: index - 1, cls: "start-1.5" },
+            { label: "›", next: index + 1, cls: "end-1.5" },
           ].map((arrow) => (
             <button
               key={arrow.cls}
               type="button"
               aria-label={arrow.label}
               onClick={() => go(arrow.next)}
-              className={`absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl font-bold shadow ${arrow.cls}`}
+              className={`absolute top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-base font-bold shadow ${arrow.cls}`}
             >
               <span aria-hidden="true">{arrow.label}</span>
             </button>
           ))}
         </div>
 
-        <div className="col-span-3 flex min-w-0 flex-col gap-2.5 p-3 md:p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h3 dir="auto" className="m-0 text-lg leading-tight font-bold">
-                {t.productTitle}
-              </h3>
-              <p className="m-0 mt-1 text-lg font-bold tabular-nums" style={{ color: "#c40308" }}>
+        <div className="flex min-w-0 flex-col gap-1.5 overflow-hidden p-2.5 md:p-4">
+          <div className="flex items-start justify-between gap-2">
+            <h3 dir="auto" className="m-0 min-w-0 text-base leading-snug font-bold">
+              {t.productTitle}{" "}
+              <span className="whitespace-nowrap tabular-nums" style={{ color: "#c40308" }}>
                 <bdi dir="ltr">{price}</bdi>
-                <span className="ms-2 text-sm font-bold">{t.exampleBadge}</span>
-              </p>
-            </div>
+              </span>
+            </h3>
             <div
-              className="flex shrink-0 overflow-hidden rounded-full border border-line text-xs font-semibold"
+              className="flex shrink-0 overflow-hidden rounded-full border border-line text-xs font-bold"
               role="group"
               aria-label="EU · US"
             >
@@ -342,7 +340,7 @@ export function ModelInfoExample() {
                   type="button"
                   aria-pressed={us === unit.value}
                   onClick={() => setUs(unit.value)}
-                  className="min-h-9 px-3"
+                  className="min-h-8 px-2.5"
                   style={us === unit.value ? { background: "#c40308", color: "#ffffff" } : { background: "transparent" }}
                 >
                   <bdi dir="ltr">{unit.label}</bdi>
@@ -351,60 +349,49 @@ export function ModelInfoExample() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 rounded-2xl bg-paper px-3 py-2">
+          <div className="flex items-center gap-2">
             <img
               src={model.photo}
               alt=""
-              width={48}
-              height={48}
+              width={36}
+              height={36}
               loading="lazy"
               decoding="async"
-              className="h-11 w-11 shrink-0 rounded-full object-cover object-top"
+              className="h-9 w-9 shrink-0 rounded-full object-cover"
+              style={{ objectPosition: "50% 18%" }}
             />
-            <div className="min-w-0">
-              <p dir="auto" className="m-0 truncate text-base font-bold">
-                {t.modelNames[index]}
-              </p>
-              <p className="m-0 text-sm font-medium tabular-nums">
-                <bdi dir="ltr">
-                  {us ? heightImperial(model.heightCm) : formatMeasure(model.heightCm, false)}
-                  {" · "}
-                  {formatMeasure(model.bustCm, us)}/{formatMeasure(model.waistCm, us)}/
-                  {formatMeasure(model.hipCm, us)}
-                  {" · "}
-                  {formatWeight(model.weightKg, us)}
-                </bdi>
-              </p>
-            </div>
+            <p dir="auto" className="m-0 min-w-0 flex-1 truncate text-sm font-bold">
+              {t.modelNames[index]}
+            </p>
             <span
-              className="ms-auto shrink-0 rounded-full px-2.5 py-1 text-sm font-bold text-white"
+              className="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white"
               style={{ background: "#c40308" }}
             >
               {t.wears}: <bdi dir="ltr">{model.wearsSize}</bdi>
             </span>
           </div>
 
-          <dl className="m-0 grid grid-cols-2 gap-1.5">
+          <dl className="m-0 grid grid-cols-3 gap-1">
             {stats.map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-paper px-3 py-2">
-                <dt className="text-sm font-medium">{label}</dt>
-                <dd className="m-0 text-base font-bold tabular-nums">
+              <div key={label} className="min-w-0 rounded-xl bg-paper px-2 py-1">
+                <dt className="truncate text-xs font-medium whitespace-nowrap">{label}</dt>
+                <dd className="m-0 text-sm font-bold whitespace-nowrap tabular-nums">
                   <bdi dir="ltr">{value}</bdi>
                 </dd>
               </div>
             ))}
-            <div className="rounded-2xl px-3 py-2" style={{ background: "#c40308" }}>
-              <dt className="text-xs text-white/85">{t.wears}</dt>
-              <dd className="m-0 text-sm font-bold text-white">
+            <div className="min-w-0 rounded-xl px-2 py-1" style={{ background: "#c40308" }}>
+              <dt className="truncate text-xs font-medium whitespace-nowrap text-white">{t.wears}</dt>
+              <dd className="m-0 text-sm font-bold whitespace-nowrap text-white">
                 <bdi dir="ltr">{model.wearsSize}</bdi>
               </dd>
             </div>
           </dl>
 
-          <p dir="auto" className="m-0 text-base font-bold">
-            {t.size}
-          </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t.size}>
+          <div className="flex items-center gap-1.5" role="group" aria-label={t.size}>
+            <span dir="auto" className="shrink-0 text-sm font-bold whitespace-nowrap">
+              {t.size}
+            </span>
             {MODEL_SIZES.map((option) => {
               const active = size === option;
               const isModel = model.wearsSize === option;
@@ -415,7 +402,7 @@ export function ModelInfoExample() {
                   aria-pressed={active}
                   aria-label={isModel ? `${option} · ${t.modelSize}` : option}
                   onClick={() => setSize(option)}
-                  className="relative min-h-11 min-w-12 rounded-full border px-4 text-sm font-bold"
+                  className="relative min-h-9 min-w-9 shrink-0 rounded-full border px-2 text-sm font-bold whitespace-nowrap"
                   style={
                     active
                       ? { background: "#c40308", borderColor: "#c40308", color: "#ffffff" }
@@ -426,7 +413,7 @@ export function ModelInfoExample() {
                   {isModel ? (
                     <span
                       aria-hidden="true"
-                      className="absolute -top-1.5 -end-1 h-2.5 w-2.5 rounded-full border-2 border-white"
+                      className="absolute -top-1 -end-0.5 h-2 w-2 rounded-full border border-white"
                       style={{ background: "#c40308" }}
                     />
                   ) : null}
@@ -438,21 +425,21 @@ export function ModelInfoExample() {
           <button
             type="button"
             onClick={() => setDemo(true)}
-            className="min-h-12 rounded-full text-base font-bold text-white"
+            className="min-h-10 rounded-full text-sm font-bold whitespace-nowrap text-white"
             style={{ background: "#c40308" }}
           >
             {t.addToCart} · <bdi dir="ltr">{size}</bdi>
           </button>
           {demo ? (
-            <p dir="auto" role="status" className="m-0 rounded-2xl bg-paper px-3 py-2 text-sm font-semibold">
+            <p dir="auto" role="status" className="m-0 truncate rounded-xl bg-paper px-2 py-1 text-xs font-semibold">
               {t.demoNote}
             </p>
-          ) : null}
-
-          <ul dir="auto" className="m-0 flex list-none flex-col gap-1 p-0 text-sm font-medium">
-            <li>{t.deliveryLine}</li>
-            <li>{t.fabricLine}</li>
-          </ul>
+          ) : (
+            <ul dir="auto" className="m-0 flex list-none flex-col gap-0.5 p-0 text-xs font-medium">
+              <li className="truncate">{t.deliveryLine}</li>
+              <li className="truncate">{t.fabricLine}</li>
+            </ul>
+          )}
         </div>
       </div>
     </section>
