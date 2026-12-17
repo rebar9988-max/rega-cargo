@@ -59,7 +59,6 @@ export type ShellSearch = { q: string; setQ: (value: string) => void };
 export function Shell({
   children,
   search,
-  reference = false,
 }: {
   children: ReactNode;
   search?: ShellSearch;
@@ -74,7 +73,7 @@ export function Shell({
       <a href="#content" className="rl-skip">
         {t.skip}
       </a>
-      <SiteHeader search={search} reference={reference} />
+      <SiteHeader search={search} reference />
       <main id="content" className={path === "/" ? "flex-1" : "flex-1 clear-bottom-bar"}>
         {children}
       </main>
