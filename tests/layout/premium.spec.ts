@@ -29,7 +29,13 @@ test("slow font swaps keep the mobile hero within the layout-shift budget", asyn
     release();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(200);
-    expect((await page.locator("main h1").boundingBox())?.height, lang).toBe(initialHeadingHeight);
+    // Test App carousel headline: Arabic-script lines keep their height (subpixel rounding
+    // allowed); the English 900-weight line may rewrap once, which the shift budget covers.
+    if (lang !== "en")
+      expect((await page.locator("main h1").boundingBox())?.height, lang).toBeCloseTo(
+        initialHeadingHeight!,
+        0,
+      );
     expect(
       await page.evaluate(() => (window as typeof window & { fontShift: number }).fontShift),
       lang,
@@ -65,9 +71,10 @@ test("shipping preserves quote parameters, recalculates rates and saves the chos
   await page.goto("/quote?lang=en&l=60&w=30&h=20&kg=3.2", { waitUntil: "networkidle" });
   const length = page.locator(".rl-quote-card .col-span-2 input").first();
   await expect(length).toHaveValue("60");
-  await expect(page.locator(".rl-quote-option .rl-price").first()).toContainText("56.16");
+  // Cologne, the R&L warehouse (factor 0.96), is the default origin since #194.
+  await expect(page.locator(".rl-quote-option .rl-price").first()).toContainText("53.91");
   await length.fill("40");
-  await expect(page.locator(".rl-quote-option .rl-price").first()).toContainText("37.44");
+  await expect(page.locator(".rl-quote-option .rl-price").first()).toContainText("35.94");
   await page
     .locator(".rl-quote-option")
     .first()
@@ -257,7 +264,7 @@ test("R&L AI capsule opens the existing assistant in the chosen language", async
     await expect(page.locator("main h1")).toBeVisible();
     // Back returns to the homepage with the hero in place.
     await page.goBack();
-    await expect(page.locator(".rl-ref-hero h1")).toBeVisible();
+    await expect(page.locator("main h1")).toBeVisible();
     await page.goForward();
     await expect(page).toHaveURL(/\/ai/);
   }
@@ -275,14 +282,14 @@ test("reference homepage: five header controls in the reference's physical order
     await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
     const row = page.locator('[data-layout="ref-header"]');
     await expect(row).toBeVisible();
-    // The page is rtl, but the reference fixes the physical order: logo, language, search,
-    // R&L AI, menu, left to right.
+    // The page is rtl, but the Test App header fixes the physical order: cart, language,
+    // support, logo, notifications, menu, left to right.
     const xs = await Promise.all(
       [
-        row.locator('[data-layout="menu-button"]'),
+        row.locator('[data-layout="lang-button"]'),
         row.locator('[data-variant="support"]'),
         row.locator(".rl-ref-brand"),
-        row.locator('[data-layout="lang-button"]'),
+        row.locator('[data-layout="menu-button"]'),
       ].map(async (el) => {
         await expect(el, lang).toBeVisible();
         return (await el.boundingBox())!.x;
@@ -304,7 +311,7 @@ test("reference homepage: five header controls in the reference's physical order
     if (page.viewportSize()!.width < 1024) {
       await expect(bar, lang).toBeVisible();
       const box = (await bar.boundingBox())!;
-      expect(Math.abs(page.viewportSize()!.height - (box.y + box.height) - 12), lang).toBeLessThanOrEqual(2);
+      expect(Math.abs(page.viewportSize()!.height - (box.y + box.height) - 8), lang).toBeLessThanOrEqual(2);
     } else {
       await expect(bar, lang).toBeHidden();
     }
@@ -314,29 +321,23 @@ test("reference homepage: five header controls in the reference's physical order
 test("reference homepage: sections, honest content and every service reachable", async ({
   page,
 }) => {
+  // Owner-approved R&L Test App home (#209/#211): carousel, steps, fashion rails, categories,
+  // stores and offers on real marketplace data.
   await page.goto("/?lang=ckb", { waitUntil: "networkidle" });
-  const sections = await page
-    .locator(".rl-ref > section")
-    .evaluateAll((els) => els.map((el) => el.className.split(" ")[0]));
-  expect(sections.slice(0, 3)).toEqual(["rl-ref-hero", "rl-ref-section", "rl-ref-section"]);
-  expect(sections).not.toContain("rl-ref-banners");
+  const home = page.locator("main .ta-home");
+  await expect(home).toHaveCount(1);
   await expect(page.locator("main h1")).toHaveCount(1);
-  await expect(page.locator(".rl-ref-cats li")).toHaveCount(8);
-  await expect(page.locator(".rl-ref-banner")).toHaveCount(0);
-  await expect(page.locator(".rl-ref-how li")).toHaveCount(3);
-  await expect(page.locator(".rl-ref-benefits li")).toHaveCount(1);
-  // Marketplace and Bring For Me are the two hero actions; tracking and shipping prices are
-  // one tap away from the benefit cards.
-  const actions = page.locator(".rl-ref-actions a");
-  await expect(actions).toHaveCount(3);
-  await expect(actions.nth(0)).toHaveAttribute("href", /\/stores\/request/);
-  await expect(page.locator('.rl-ref-benefits a[href^="/stores"]')).toHaveCount(1);
+  // Three fashion rails in the Test App order, each a named landmark.
+  await expect(home.locator("section.rl-hr[aria-label]")).toHaveCount(3);
+  // All three R&L services are one tap away: marketplace, Bring For Me, delivery/tracking.
+  await expect(home.locator('a[href^="/market"]').first()).toBeAttached();
+  await expect(home.locator('a[href^="/stores/request"]').first()).toBeAttached();
+  await expect(home.locator('a[href^="/track"]').first()).toBeAttached();
   // No invented commerce: no currency amounts, discounts or ratings in the page body.
-  const body = (await page.locator(".rl-ref").innerText()).replace(/\s+/g, " ");
+  const body = (await home.innerText()).replace(/\s+/g, " ");
   expect(body).not.toMatch(/[€$]\s?\d|\d\s?(€|%)|★/);
-  await expect(page.locator(".rl-ref-soon")).toHaveCount(0);
   // Category tiles open real catalogue views.
-  await page.locator(".rl-ref-cats li").first().locator("a").click();
+  await home.locator('a[href*="cat=electronics"][href*="sub=smartphones"]').first().click();
   await expect(page).toHaveURL(/\/stores\?.*cat=electronics/);
   await expect(page).toHaveURL(/sub=smartphones/);
 });
@@ -469,9 +470,13 @@ test("accessibility: every homepage landmark is named and all page text sits in 
     await expect(bar).toHaveAttribute("aria-labelledby", "rl-announcement-text");
     await expect(bar.locator("#rl-announcement-text")).toBeVisible();
   }
-  await expect(
-    page.locator(".rl-ref section[aria-labelledby], .rl-ref section[aria-label]"),
-  ).toHaveCount(9);
+  // Every section of the Test App home is named (the three fashion rails).
+  const sections = page.locator("main .ta-home section");
+  await expect(sections).toHaveCount(3);
+  for (const section of await sections.all())
+    expect(
+      (await section.getAttribute("aria-label")) ?? (await section.getAttribute("aria-labelledby")),
+    ).toBeTruthy();
   const outside = await page.evaluate(() => {
     const landmarks =
       "header, nav, main, footer, aside, section[aria-labelledby], section[aria-label]";
@@ -499,8 +504,8 @@ test("store discovery: one swipeable category row with preserved filters in ever
       "true",
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-    const actions = ["menu-button", "search-button", "lang-button", "account-button"].map((id) =>
-      page.locator(`.rl-header-row [data-layout="${id}"]`),
+    const actions = ["menu-button", "lang-button"].map((id) =>
+      page.locator(`[data-layout="ref-header"] [data-layout="${id}"]`),
     );
     const boxes = await Promise.all(actions.map((a) => a.boundingBox()));
     for (const box of boxes) {
@@ -510,25 +515,34 @@ test("store discovery: one swipeable category row with preserved filters in ever
     await page.locator('[data-layout="menu-button"]').click();
     await expect(page.locator('[data-layout="sheet"] a[href^="/privacy"]')).toBeVisible();
     await page.keyboard.press("Escape");
-    await page.locator('[data-layout="search-button"]').click();
-    await expect(page.locator('input[type="search"][aria-expanded="true"]')).toBeFocused();
+    // The Test App header keeps the store search field itself in its pill row.
+    const search = page.locator('header input[type="search"]').first();
+    await search.click();
+    await expect(search).toBeFocused();
   }
 });
 
 test("refinement: header, hero and sections share one content edge; touch targets stay 44px", async ({
   page,
 }) => {
+  // Test App: the header pill, the search pill and the home content column share one edge.
   const edges = () =>
     page.evaluate(() => {
       const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const pad = (selector: string) => {
+        const el = document.querySelector(selector)!;
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return [r.left + parseFloat(cs.paddingLeft), r.right - parseFloat(cs.paddingRight)];
+      };
+      const [contentStart, contentEnd] = pad(".ta-home > .wrap");
       return {
-        brand: Math.round(box(".rl-ref-brand").left),
-        menu: Math.round(box(".rl-ref-menu").right),
-        head: Math.round(box(".rl-ref-section .rl-ref-head").left),
-        headEnd: Math.round(box(".rl-ref-section .rl-ref-head").right),
-        lineOne: Math.round(box(".rl-ref-title-1").left),
-        lineTwo: Math.round(box(".rl-ref-title-2").left),
-        eyebrow: Math.round(box(".rl-ref-eyebrow").left),
+        head: Math.round(box('[data-layout="ref-header"]').left),
+        headEnd: Math.round(box('[data-layout="ref-header"]').right),
+        search: Math.round(box(".rl-ref-search-row").left),
+        searchEnd: Math.round(box(".rl-ref-search-row").right),
+        content: Math.round(contentStart),
+        contentEnd: Math.round(contentEnd),
       };
     });
   for (const width of [360, 768, 1440]) {
@@ -538,13 +552,10 @@ test("refinement: header, hero and sections share one content edge; touch target
       await page.evaluate(() => document.fonts.ready);
       const e = await edges();
       const at = `${lang} ${width}`;
-      expect(e.brand, at).toBe(e.head);
-      expect(e.menu, at).toBe(e.headEnd);
-      // Both headline lines start where the eyebrow starts, in every script.
-      expect(e.lineOne, at).toBe(e.eyebrow);
-      expect(e.lineTwo, at).toBe(e.eyebrow);
-      // From laptop widths beyond the 1200px column the hero copy starts on that column.
-      if (width >= 1440) expect(e.eyebrow, at).toBe(e.head);
+      expect(e.search, at).toBe(e.head);
+      expect(e.searchEnd, at).toBe(e.headEnd);
+      expect(Math.abs(e.content - e.head), at).toBeLessThanOrEqual(2);
+      expect(Math.abs(e.contentEnd - e.headEnd), at).toBeLessThanOrEqual(2);
     }
   }
   await page.setViewportSize({ width: 360, height: 800 });
@@ -1024,8 +1035,10 @@ test("store discovery: one brand card, regional sheet, safe product-link handoff
       await expect(page.locator(".rl-store-card")).toHaveCount(10);
       await expect(page.locator("[data-good], .rl-category-row")).toHaveCount(0);
       await expect(page.locator(".rl-store-search input")).toBeVisible();
-      await expect(page.locator(".rl-site-footer")).toHaveCount(0);
-      await expect(page.locator('footer a[href^="mailto:"]')).toHaveCount(0);
+      // Since #194 every customer page carries the one shared R&L footer; store discovery
+      // itself adds no second, internal footer or contact block.
+      await expect(page.locator(".rl-site-footer")).toHaveCount(1);
+      await expect(page.locator('main footer, main a[href^="mailto:"]')).toHaveCount(0);
       const names = await page.locator(".rl-store-card h3").allTextContents();
       expect(new Set(names).size).toBe(names.length);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
