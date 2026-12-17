@@ -37,10 +37,28 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
  * the front one: the front hangs large on the left, the rest bunch up the rail
  * to the right, smaller and tighter, exactly like the reference video.
  */
+const RAIL = {
+  compact: { x1: 3, y1: 7, x2: 99, y2: 30 },
+  wide: { x1: 4, y1: 7, x2: 98, y2: 22 },
+} as const;
+const railY = (x: number, compact: boolean) => {
+  const r = compact ? RAIL.compact : RAIL.wide;
+  return r.y1 + ((x - r.x1) / (r.x2 - r.x1)) * (r.y2 - r.y1);
+};
+
+/**
+ * Slot geometry (percent of stage width) for a garment `pos` places away from
+ * the front one: the front hangs large on the left, the rest recede in
+ * perspective down a diagonal rail, each a little smaller and tighter.
+ */
 function slot(pos: number, compact: boolean) {
-  const front = compact ? 30 : 29;
-  const first = compact ? 61 : 57;
-  const steps = compact ? [0, 4.8, 9.1, 12.9, 16.2, 19.1, 21.5] : [0, 5.6, 10.6, 15.1, 19.1, 22.6, 25.6];
+  const front = compact ? 27 : 26;
+  const first = compact ? 55 : 52;
+  const gap0 = compact ? 7.4 : 6.8;
+  const shrink = 0.82;
+  // x of behind slot k (k >= 1): first + gap0 * (1 - shrink^(k-1)) / (1 - shrink)
+  const behindX = (k: number) => first + (gap0 * (1 - Math.pow(shrink, k - 1))) / (1 - shrink);
+  const behindS = (k: number) => 0.8 * Math.pow(0.93, k - 1);
   let x: number;
   let s: number;
   if (pos <= 0) {
@@ -48,17 +66,12 @@ function slot(pos: number, compact: boolean) {
     s = 1;
   } else if (pos <= 1) {
     x = front + (first - front) * pos;
-    s = 1 - 0.29 * pos;
+    s = 1 - 0.2 * pos;
   } else {
-    const k = Math.min(pos - 1, steps.length - 1.0001);
-    const i = Math.floor(k);
-    const f = k - i;
-    x = first + steps[i] + (steps[i + 1] - steps[i]) * f;
-    s = 0.71 - 0.012 * k;
+    x = behindX(pos);
+    s = behindS(pos);
   }
-  // Rail: 5% → 96% of the width, dropping 5% of the height (a gentle slope).
-  const y = 9 + ((x - 5) / 91) * 5;
-  return { x, y, s };
+  return { x, y: railY(x, compact), s };
 }
 
 function RailSection({ title, items, sizes, sub, cat = "fashion" }: { title: string; items: RailItem[]; sizes: readonly string[]; sub?: string; cat?: string }) {
@@ -174,17 +187,20 @@ function RailSection({ title, items, sizes, sub, cat = "fashion" }: { title: str
             }}
           >
             <svg className="rl-hr-rail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <line x1="5" y1="9" x2="96" y2="14" />
+              <line {...(() => {
+                const r = compact ? RAIL.compact : RAIL.wide;
+                return { x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2 };
+              })()} />
             </svg>
 
             {items.map((item, i) => {
               const pos = i - active - shift;
               let { x, y, s } = slot(pos, compact);
-              let opacity = pos < 0 ? clamp(1 + pos * 1.6, 0, 1) : pos > 7.2 ? 0 : 1;
+              let opacity = pos < 0 ? clamp(1 + pos * 1.6, 0, 1) : pos > 9.2 ? 0 : 1;
               if (detail) {
                 if (i === active) {
                   x = 50;
-                  y = 11.5;
+                  y = railY(50, compact);
                   s = compact ? 1.04 : 1.02;
                 } else {
                   opacity = 0;
@@ -202,14 +218,15 @@ function RailSection({ title, items, sizes, sub, cat = "fashion" }: { title: str
                   aria-current={front || undefined}
                   tabIndex={opacity < 0.1 ? -1 : 0}
                   style={{
-                    left: `${x}%`,
-                    top: `${y}%`,
-                    transform: `translateX(-50%) scale(${s})`,
-                    opacity,
+                    left: `${x.toFixed(3)}%`,
+                    top: `${y.toFixed(3)}%`,
+                    transform: `translateX(-50%) scale(${s.toFixed(4)})`,
+                    opacity: Number(opacity.toFixed(3)),
                     zIndex: Math.round(100 - Math.abs(pos) * 10),
                     pointerEvents: opacity < 0.1 ? "none" : undefined,
                     transition: drag ? "none" : undefined,
                     ["--k" as string]: Math.max(0, i - active),
+                    ["--d" as string]: clamp(pos, 0, 8).toFixed(2),
                   }}
                   onDragStart={(e) => e.preventDefault()}
                   onClick={() => {
