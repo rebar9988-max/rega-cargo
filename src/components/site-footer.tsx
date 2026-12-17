@@ -114,7 +114,7 @@ export function SiteFooter({
               ))}
             </Select>
           </label>
-          <ThemeToggle />
+          <ThemeToggle showLabel />
         </div>
       </div>
       <div className="page rl-footer-note">

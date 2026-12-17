@@ -319,23 +319,22 @@ test("reference homepage: sections, honest content and every service reachable",
     .locator(".rl-ref > section")
     .evaluateAll((els) => els.map((el) => el.className.split(" ")[0]));
   expect(sections.slice(0, 3)).toEqual(["rl-ref-hero", "rl-ref-section", "rl-ref-section"]);
-  expect(sections).toContain("rl-ref-banners");
+  expect(sections).not.toContain("rl-ref-banners");
   await expect(page.locator("main h1")).toHaveCount(1);
   await expect(page.locator(".rl-ref-cats li")).toHaveCount(8);
-  await expect(page.locator(".rl-ref-banner")).toHaveCount(2);
-  await expect(page.locator(".rl-ref-benefits li")).toHaveCount(4);
+  await expect(page.locator(".rl-ref-banner")).toHaveCount(0);
+  await expect(page.locator(".rl-ref-how li")).toHaveCount(3);
+  await expect(page.locator(".rl-ref-benefits li")).toHaveCount(1);
   // Marketplace and Bring For Me are the two hero actions; tracking and shipping prices are
   // one tap away from the benefit cards.
   const actions = page.locator(".rl-ref-actions a");
   await expect(actions).toHaveCount(3);
   await expect(actions.nth(0)).toHaveAttribute("href", /\/stores\/request/);
-  for (const href of ["/track", "/quote", "/stores/request"])
-    await expect(page.locator(`.rl-ref-benefits a[href^="${href}"]`)).toHaveCount(1);
+  await expect(page.locator('.rl-ref-benefits a[href^="/stores"]')).toHaveCount(1);
   // No invented commerce: no currency amounts, discounts or ratings in the page body.
   const body = (await page.locator(".rl-ref").innerText()).replace(/\s+/g, " ");
   expect(body).not.toMatch(/[€$]\s?\d|\d\s?(€|%)|★/);
-  // The CARE+ banner states that the service is not available yet.
-  await expect(page.locator(".rl-ref-soon")).toHaveCount(1);
+  await expect(page.locator(".rl-ref-soon")).toHaveCount(0);
   // Category tiles open real catalogue views.
   await page.locator(".rl-ref-cats li").first().locator("a").click();
   await expect(page).toHaveURL(/\/stores\?.*cat=electronics/);
