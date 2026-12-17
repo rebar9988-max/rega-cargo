@@ -10,6 +10,7 @@ import { contactHref } from "@/lib/market";
 import { JOURNEY_COPY } from "@/lib/journey-copy";
 import { DEFAULT_MARKET_SEARCH } from "@/lib/market/search";
 import { marketAlert, marketFavorite, marketProduct, marketReport, marketReview } from "@/lib/market/api";
+import { ModelInfoCard } from "@/components/model-info-card";
 
 export const Route = createFileRoute("/market/$slug")({
   loader: ({ params }) => marketProduct({ data: { slug: params.slug } }),
@@ -58,6 +59,7 @@ function ProductPage() {
         {data.image ? <img {...responsiveImage(data.image, "(min-width: 768px) 576px, 100vw")} alt="" width={640} height={640} decoding="async" className="aspect-square w-full rounded-2xl object-cover" /> : <div className="aspect-square rounded-2xl bg-paper" />}
         <div className="flex flex-col gap-4">
           <p className="font-sans text-sm text-muted"><bdi dir="ltr">{data.brand}</bdi>{data.specs ? ` · ${data.specs}` : ""}</p>
+          <ModelInfoCard model={data.model} />
           <p className="text-sm text-muted">{t.freeSort}</p>
           {data.avg != null ? <p className="text-sm"><bdi dir="ltr">{data.avg.toFixed(1)} / 5</bdi></p> : null}
           <div className="flex flex-wrap gap-2">

@@ -18,6 +18,7 @@ import { ADMIN_DASHBOARD_COPY } from "@/lib/admin/dashboard-copy";
 import { useI18n } from "@/lib/i18n";
 import { FinancialCalculator } from "@/components/financial-calculator";
 import { PriceControlPanel } from "@/components/price-control-panel";
+import { ModelInfoPreview } from "@/components/model-info-card";
 import { formatMoney } from "@/lib/crm/rules";
 
 type Metric = { label: string; value: number; href: string };
@@ -68,6 +69,7 @@ export function BusinessControlCenter({ initial }: { initial: CrmOverview }) {
       <PageHeader kicker="R&L" title={c.title} lede={c.lede} />
       <div className="page flex flex-col gap-7 py-6">
         <PriceControlPanel />
+        <ModelInfoPreview />
         <section aria-labelledby="control-finance-title" className="flex flex-col gap-3">
           <div>
             <h2 id="control-finance-title" className="text-lg leading-tight font-bold">

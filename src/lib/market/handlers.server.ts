@@ -346,6 +346,16 @@ export async function getProduct(slug: string, userId: string | null) {
     image: product.image ? String(product.image) : null,
     categoryKu: String(product.category_ku),
     categoryEn: String(product.category_en),
+    model: {
+      name: product.model_name ? String(product.model_name) : null,
+      heightCm: product.model_height_cm == null ? null : Number(product.model_height_cm),
+      bustCm: product.model_bust_cm == null ? null : Number(product.model_bust_cm),
+      waistCm: product.model_waist_cm == null ? null : Number(product.model_waist_cm),
+      hipCm: product.model_hip_cm == null ? null : Number(product.model_hip_cm),
+      weightKg: product.model_weight_kg == null ? null : Number(product.model_weight_kg),
+      wearsSize: product.model_wears_size ? String(product.model_wears_size) : null,
+      photo: product.model_photo ? String(product.model_photo) : null,
+    },
     offers,
     cheapestId: best?.id ?? null,
     history: history.map((point) => ({
