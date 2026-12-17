@@ -212,3 +212,5 @@ The R&L `/admin` dashboard update is on branch `codex/admin-dashboard-overview-2
 ## 2026-12-17 — Test App home migration, step 2 (PR #209)
 
 Merge `9f3da61` on `main`; Workers Build `1a38ee64` succeeded, Version `2c0ee361-e04f-46bf-967f-efd4aa53f200` (traffic allocation not readable from this session). Live www.rlgo.net serves the new home (`.ta-home`, carousel, SW `rl-sw-v24`); 11 routes/assets 200; no horizontal overflow and no page errors at 320/390/768/1280 px in ckb/en/ar (the earlier 401 px overflow at 390 px is gone). PR CI: verify + scope green; layout lock red as on `main` before (pixel baselines predate the Test App design).
+
+- 2026-12-17: PR #211 (squash `3724078`) — hanging garment rails for men/women/children (owner video). Owner approved the merge in chat. Workers Builds on `3724078`: success. Live check www.rlgo.net: `rl-hr` markup served, `sw.js` = `rl-sw-v25`, `/ta/garment-k-hoodie-cut.webp` 200, three rails rendered on a 390px phone. `verify`/`scope` passed; `layout lock` failed on stale home baselines (same pre-existing state as #206/#209; not a required check).
