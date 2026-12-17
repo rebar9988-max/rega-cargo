@@ -7,6 +7,7 @@ import {
   PackageSearch,
   ShoppingBag,
   ShoppingCart,
+  Shirt,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { HeroSilk } from "./hero-silk";
@@ -97,6 +98,25 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
         </div>
       </section>
 
+      <section className="rl-ref-section" aria-labelledby="rl-ref-carousel">
+        <SectionHead id="rl-ref-carousel" title={c.bringTitle} action={<Link to="/stores/request" search={{ intent: "buy", store: undefined, item: undefined }} className="rl-ref-link">{c.bringCta}<Icon as={ArrowRight} directional /></Link>} />
+        <FeaturedCoverflow label={c.bringTitle}>
+          {([
+            { title: c.bringTitle, image: "/home/banner-bring.webp", to: "/stores/request" },
+            { title: c.careTitle, image: "/home/banner-care.webp", to: "/track" },
+            { title: c.quoteCta, image: "/home/hero-art.webp", to: "/quote" },
+            { title: c.fashionTitle, image: "/bazaar/dress-640.webp", to: "/stores" },
+            { title: c.brandsTitle, image: "/bazaar/sneakers-640.webp", to: "/stores" },
+            { title: c.featuredTitle, image: "/bazaar/perfume-640.webp", to: "/market" },
+          ] as const).map((slide) => (
+            <Link key={slide.title} to={slide.to} className="rl-ref-carousel-card">
+              <img src={slide.image} alt="" loading="lazy" decoding="async" />
+              <span dir="auto">{slide.title}</span>
+            </Link>
+          ))}
+        </FeaturedCoverflow>
+      </section>
+
       <section className="rl-ref-section" aria-labelledby="rl-ref-cats">
         <SectionHead
           id="rl-ref-cats"
@@ -137,18 +157,6 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
         </ul>
       </section>
 
-
-      <section className="rl-ref-section" aria-labelledby="rl-ref-carousel">
-        <SectionHead id="rl-ref-carousel" title={c.categoriesTitle} action={<Link to="/stores" className="rl-ref-link">{c.categoriesAll}<Icon as={ArrowRight} directional /></Link>} />
-        <FeaturedCoverflow label={c.categoriesTitle}>
-          {CATEGORY_TILES.slice(0, 6).map((tile) => (
-            <Link key={tile.key} to="/stores" search={tile.cat ? { cat: tile.cat, sub: tile.sub } : {}} className="rl-ref-carousel-card">
-              <img src={tile.image} alt="" loading="lazy" decoding="async" />
-              <span dir="auto">{c.cats[tile.key]}</span>
-            </Link>
-          ))}
-        </FeaturedCoverflow>
-      </section>
 
       <section className="rl-ref-section" aria-labelledby="rl-ref-featured">
         <SectionHead
@@ -273,12 +281,12 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
         <div className="rl-ref-fashion-rail">
           {([
             { sub: "women", image: "/bazaar/dress-640.webp" },
-            { sub: "men", image: "/home/banner-bring.webp" },
+            { sub: "men", image: "" },
             { sub: "shoes", image: "/bazaar/sneakers-640.webp" },
             { sub: "bags", image: "/home/cat-fashion.webp" },
           ] as const).map(({ sub, image }) => (
             <Link key={sub} to="/stores" search={{ cat: "fashion", sub }} className="rl-ref-fashion-card">
-              <img src={image} alt="" loading="lazy" decoding="async" />
+              {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : <span className="rl-ref-fashion-icon" aria-hidden="true"><Icon as={Shirt} /></span>}
               <span dir="auto">{cc.subs.fashion[sub]}</span>
             </Link>
           ))}
@@ -292,64 +300,6 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
             <li key={b.title}><b aria-hidden="true">{i + 1}</b><span><strong dir="auto">{b.title}</strong><br /><small dir="auto">{b.body}</small></span></li>
           ))}
         </ol>
-      </section>
-
-      <section className="rl-ref-banners" aria-label={`${c.bringTitle} · ${c.careTitle}`}>
-        <article className="rl-ref-banner rl-ref-banner-bring" dir="ltr">
-          <div className="rl-ref-banner-text">
-            <h2 dir="auto">{c.bringTitle}</h2>
-            <p dir="auto">{c.bringBody}</p>
-            <Link
-              to="/stores/request"
-              search={{ store: undefined, item: undefined, intent: "buy" }}
-              className="rl-ref-btn rl-ref-btn-sm"
-              data-variant="light"
-            >
-              <span dir="auto">{c.bringCta}</span>
-              <Icon as={ArrowRight} />
-            </Link>
-          </div>
-          <img
-            src="/home/banner-bring.webp"
-            alt=""
-            width={212}
-            height={221}
-            loading="lazy"
-            decoding="async"
-            aria-hidden="true"
-          />
-        </article>
-        <article className="rl-ref-banner rl-ref-banner-care" dir="ltr">
-          <div className="rl-ref-banner-text">
-            <p className="rl-ref-care-mark">
-              <img
-                src="/rl-mark-168.webp"
-                alt="R&L"
-                width={32}
-                height={32}
-                loading="lazy"
-                decoding="async"
-              />
-              <span dir="ltr">R&amp;L</span>
-              <span className="rl-ref-soon">{c.careSoon}</span>
-            </p>
-            <h2 dir="auto">{c.careTitle}</h2>
-            <p dir="auto">{c.careBody}</p>
-            <Link to="/track" search={{ id: "" }} className="rl-ref-btn rl-ref-btn-sm" data-variant="primary">
-              <span dir="auto">{c.careCta}</span>
-              <Icon as={ArrowRight} />
-            </Link>
-          </div>
-          <img
-            src="/home/banner-care.webp"
-            alt=""
-            width={270}
-            height={221}
-            loading="lazy"
-            decoding="async"
-            aria-hidden="true"
-          />
-        </article>
       </section>
 
       <section className="rl-ref-section rl-ref-benefits-wrap" aria-label={c.benefits[0].title}>

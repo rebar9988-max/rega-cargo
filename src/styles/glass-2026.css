@@ -611,3 +611,47 @@ main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 1.5re
 @media(min-width:48rem){.rl-ref-fashion-rail{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .rl-ref-fashion-card{flex:none}
 .rl-ref-cat-more img{object-fit:cover;border-radius:.625rem}
+
+/* ---------- Test-app fidelity fix (2026-12-17): black hero, cache, duplicates ---------- */
+/* Solid backdrop behind the sticky two-pill header: no ghosting, headings not covered. */
+.rl-ref-header{background:#ffffff;padding-bottom:.5rem;box-shadow:0 8px 24px rgb(17 17 17/.08)}
+:root[data-theme="dark"] .rl-ref-header{background:#141416}
+:root{scroll-padding-block-start:11rem}
+:where(section,article,li,div)[id]{scroll-margin-block-start:11rem}
+/* Red silk corners already come from .rl-ref::before/::after; hero stays pure white. */
+.rl-ref-hero{background:#ffffff}
+:root[data-theme="dark"] .rl-ref-hero{background:var(--rl-paper)}
+/* Hero art: contained rounded card at phone width — image visible, never a
+   black rectangle shifted/clipped at the viewport edge, no RTL overflow. */
+.rl-ref-hero{overflow:hidden}
+.rl-ref-hero-art{margin:1rem;inline-size:auto;aspect-ratio:16/10;max-block-size:15rem;border-radius:1.25rem;overflow:hidden;box-shadow:var(--rl-card-3d)}
+.rl-ref-hero-stage{position:absolute;inset:0;inline-size:100%;block-size:100%;max-inline-size:100%;aspect-ratio:auto;-webkit-mask-image:none;mask-image:none}
+.rl-ref-hero-stage>*{object-fit:cover;object-position:center}
+@media(min-width:48rem){
+  .rl-ref-hero-art{margin:1.25rem;max-block-size:22rem;aspect-ratio:504/420}
+  .rl-ref-hero-stage{-webkit-mask-image:none;mask-image:none}
+}
+/* Carousel: standard compact card like the test app, peeking sides, sharp images. */
+.rl-coverflow-track{height:15rem;background:#ffffff}
+:root[data-theme="dark"] .rl-coverflow-track{background:#1c1c1c}
+.rl-coverflow-slot{inline-size:min(72%,20rem);inset-block-start:.5rem;block-size:calc(100% - 1rem)}
+.rl-coverflow-slot[data-position="left"]{transform:translateX(calc(-50% - min(42vw,15rem))) translateZ(-80px) rotateY(14deg) scale(.86);opacity:.88}
+.rl-coverflow-slot[data-position="right"]{transform:translateX(calc(-50% + min(42vw,15rem))) translateZ(-80px) rotateY(-14deg) scale(.86);opacity:.88}
+.rl-ref-carousel-card img{height:10.5rem;object-fit:cover;object-position:center}
+.rl-ref-carousel-card span{padding:.625rem .75rem;font-size:.9375rem}
+@media(min-width:48rem){.rl-coverflow-track{height:16rem}.rl-ref-carousel-card img{height:11.5rem}}
+/* Brand cards: logos fill the standard tile, no mostly-empty cards. */
+.rl-ref-brand-card{min-height:7rem;gap:.625rem;padding:1rem .75rem}
+.rl-ref-brand-card img{width:88%;height:3rem;max-width:88%;max-height:3rem;object-fit:contain}
+/* Fashion icon tile (no men's clothing asset exists in the repo; no wrong image). */
+.rl-ref-fashion-icon{display:grid;place-items:center;aspect-ratio:9/10;background:#ffffff;color:var(--rl-owner-red,#c40308)}
+.rl-ref-fashion-icon svg{width:4rem;height:4rem;stroke-width:1.25}
+:root[data-theme="dark"] .rl-ref-fashion-icon{background:#1c1c1c}
+/* Tighten gaps before/within footer; balanced columns. */
+.rl-ref{padding-block-end:.5rem}
+.rl-site-footer{margin-block-start:1rem}
+.rl-footer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.25rem;padding-block:1.25rem}
+@media(min-width:48rem){.rl-footer-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rl-footer-grid .rl-stack{gap:.375rem}
+.rl-footer-note{padding-block:.75rem}
+main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + .75rem)}
