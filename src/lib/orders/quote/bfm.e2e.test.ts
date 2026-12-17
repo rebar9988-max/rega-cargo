@@ -87,7 +87,7 @@ function fixtureEntries(skip: (key: string) => boolean = () => false) {
     if (skip(def.key)) continue;
     let value: number | string;
     if (def.kind === "enum") {
-      value = def.key.endsWith(".zone")
+      value = def.key === "model_info.example_card" ? "on" : def.key.endsWith(".zone")
         ? def.key.includes(".erbil.") ||
           def.key.includes(".sulaymaniyah.") ||
           def.key.includes(".duhok.") ||

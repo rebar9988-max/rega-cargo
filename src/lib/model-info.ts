@@ -61,6 +61,9 @@ type Copy = {
   previewTitle: string;
   previewNote: string;
   previewExample: string;
+  exampleBadge: string;
+  exampleNote: string;
+  exampleToggleNote: string;
 };
 
 const COPY: Record<Lang, Copy> = {
@@ -78,6 +81,9 @@ const COPY: Record<Lang, Copy> = {
     previewNote:
       "بۆ هەر کاڵایەکی جلوبەرگ لە بەشی بەڕێوەبردن (Admin ← products) خانەکانی model_name، model_height_cm، model_bust_cm، model_waist_cm، model_hip_cm، model_weight_kg، model_wears_size و model_photo پڕ بکەرەوە. کارتەکە تەنها کاتێک دەردەکەوێت کە زانیاریی ڕاستەقینە هەبێت.",
     previewExample: "پێشبینین — نموونە",
+    exampleBadge: "نموونە",
+    exampleNote: "ئەمە نموونەیە بۆ نیشاندانی تایبەتمەندییەکە؛ زانیاریی ڕاستەقینەی مۆدێلی هەر کاڵایەک لە پەڕەی کاڵاکە دەردەکەوێت.",
+    exampleToggleNote: "نموونەکە لە پەڕەی سەرەکی دەردەکەوێت؛ بۆ شاردنەوەی لە کۆنترۆڵی نرخەکاندا model_info.example_card بکە بە off.",
   },
   ku: {
     title: "Agahiya modelê",
@@ -93,6 +99,9 @@ const COPY: Record<Lang, Copy> = {
     previewNote:
       "Ji bo her berhemeke cilûberg di Admin ← products de qadên model_name, model_height_cm, model_bust_cm, model_waist_cm, model_hip_cm, model_weight_kg, model_wears_size û model_photo dagire. Kart tenê dema agahiya rast hebe xuya dibe.",
     previewExample: "Pêşdîtin — mînak",
+    exampleBadge: "Mînak",
+    exampleNote: "Ev mînak e ji bo nîşandana taybetmendiyê; agahiya rast a modelê li rûpela her berhemê xuya dibe.",
+    exampleToggleNote: "Mînak li rûpela sereke xuya dibe; ji bo veşartinê di kontrola nirxan de model_info.example_card bike off.",
   },
   ar: {
     title: "معلومات العارضة",
@@ -108,6 +117,9 @@ const COPY: Record<Lang, Copy> = {
     previewNote:
       "لكل منتج ملابس، املأ حقول model_name وmodel_height_cm وmodel_bust_cm وmodel_waist_cm وmodel_hip_cm وmodel_weight_kg وmodel_wears_size وmodel_photo في Admin ← products. لا تظهر البطاقة إلا عند وجود بيانات حقيقية.",
     previewExample: "معاينة — مثال",
+    exampleBadge: "مثال",
+    exampleNote: "هذا مثال لعرض الميزة؛ معلومات العارضة الحقيقية تظهر في صفحة كل منتج.",
+    exampleToggleNote: "يظهر المثال في الصفحة الرئيسية؛ لإخفائه اجعل model_info.example_card على off في التحكم بالأسعار.",
   },
   fa: {
     title: "اطلاعات مدل",
@@ -123,6 +135,9 @@ const COPY: Record<Lang, Copy> = {
     previewNote:
       "برای هر محصول پوشاک، فیلدهای model_name، model_height_cm، model_bust_cm، model_waist_cm، model_hip_cm، model_weight_kg، model_wears_size و model_photo را در Admin ← products پر کنید. کارت فقط وقتی داده واقعی باشد نمایش داده می‌شود.",
     previewExample: "پیش‌نمایش — نمونه",
+    exampleBadge: "نمونه",
+    exampleNote: "این نمونه برای نمایش ویژگی است؛ اطلاعات واقعی مدل در صفحه هر محصول نمایش داده می‌شود.",
+    exampleToggleNote: "نمونه در صفحه اصلی نمایش داده می‌شود؛ برای پنهان‌کردن، model_info.example_card را در کنترل قیمت‌ها off کنید.",
   },
   en: {
     title: "Model information",
@@ -138,6 +153,9 @@ const COPY: Record<Lang, Copy> = {
     previewNote:
       "For each clothing product, fill model_name, model_height_cm, model_bust_cm, model_waist_cm, model_hip_cm, model_weight_kg, model_wears_size and model_photo in Admin → products. The card appears only when real data is present.",
     previewExample: "Preview — example",
+    exampleBadge: "Example",
+    exampleNote: "This is an example showing the feature; each product’s real model information appears on its product page.",
+    exampleToggleNote: "The example shows on the homepage; to hide it, set model_info.example_card to off in price control.",
   },
   de: {
     title: "Model-Informationen",
@@ -153,6 +171,9 @@ const COPY: Record<Lang, Copy> = {
     previewNote:
       "Für jedes Kleidungsstück model_name, model_height_cm, model_bust_cm, model_waist_cm, model_hip_cm, model_weight_kg, model_wears_size und model_photo unter Admin → products ausfüllen. Die Karte erscheint nur mit echten Daten.",
     previewExample: "Vorschau — Beispiel",
+    exampleBadge: "Beispiel",
+    exampleNote: "Dies ist ein Beispiel zur Anzeige der Funktion; die echten Model-Informationen erscheinen auf jeder Produktseite.",
+    exampleToggleNote: "Das Beispiel erscheint auf der Startseite; zum Ausblenden model_info.example_card in der Preiskontrolle auf off setzen.",
   },
   tr: {
     title: "Model bilgisi",
@@ -168,6 +189,9 @@ const COPY: Record<Lang, Copy> = {
     previewNote:
       "Her giyim ürünü için Admin → products bölümünde model_name, model_height_cm, model_bust_cm, model_waist_cm, model_hip_cm, model_weight_kg, model_wears_size ve model_photo alanlarını doldurun. Kart yalnızca gerçek veri varken görünür.",
     previewExample: "Önizleme — örnek",
+    exampleBadge: "Örnek",
+    exampleNote: "Bu, özelliği gösteren bir örnektir; her ürünün gerçek model bilgisi ürün sayfasında görünür.",
+    exampleToggleNote: "Örnek ana sayfada görünür; gizlemek için fiyat kontrolünde model_info.example_card değerini off yapın.",
   },
 };
 
