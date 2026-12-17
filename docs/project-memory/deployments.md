@@ -208,3 +208,7 @@ Production browser proof: 35/35 passed (26 Chromium/Firefox journeys + 9 WebKit 
 # 2026-11-29 — Admin dashboard overview (no release)
 
 The R&L `/admin` dashboard update is on branch `codex/admin-dashboard-overview-20261129`; no deploy or migration occurred. Local typecheck, lint (4 existing warnings), and `build:dev` passed; tests were not run. `/dr` sign-in and production remain unchanged. Review the draft PR before any merge/deploy.
+
+## 2026-12-17 — Test App home migration, step 2 (PR #209)
+
+Merge `9f3da61` on `main`; Workers Build `1a38ee64` succeeded, Version `2c0ee361-e04f-46bf-967f-efd4aa53f200` (traffic allocation not readable from this session). Live www.rlgo.net serves the new home (`.ta-home`, carousel, SW `rl-sw-v24`); 11 routes/assets 200; no horizontal overflow and no page errors at 320/390/768/1280 px in ckb/en/ar (the earlier 401 px overflow at 390 px is gone). PR CI: verify + scope green; layout lock red as on `main` before (pixel baselines predate the Test App design).
