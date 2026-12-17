@@ -37,3 +37,22 @@ baseline is owner-protected). Not yet migrated: New Arrivals + fitting room, fas
 (serif title layout), desktop top navigation pills, scan button, and the other Test App views
 (market, compare, auction, wallet, orders, notifications, profile, ship) — they need real backends
 or a separate owner decision. Rollback: revert the merge commit (SW `rl-sw-v24`).
+
+## Desktop top navigation + box scanner (2026-12-17, branch `claude/test-app-topnav-scan`)
+
+From the "not yet migrated" list above: the Test App's desktop top navigation pills (`.topnav`)
+and its box scanner (`#scanBtn` / `#scanWrap`), both on real routes and data.
+- Top navigation: shown from 64rem, where the bottom bar hides, so every width has exactly one
+  primary navigation. Same five routes, order and labels as the bottom bar (home, market,
+  Bring For Me, tracking, account); the Test App's orders/wallet/notifications/profile already
+  alias to the account page there. No compare/auction/wallet entries (no backend).
+- Box scanner: scan button in the search pill after R&L AI. Camera (BarcodeDetector where the
+  browser has it; torch, pause, flip) or a typed code; the result opens the existing `/track?id=`
+  lookup. Nothing is stored or sent elsewhere. `Permissions-Policy` already allows `camera=(self)`.
+- Also fixed: `/contact` email card overflowed 3 px at 320 px (`min-w-0`, width cap kept).
+- Files: `src/components/box-scanner.tsx`, `src/lib/test-app-nav-copy.ts` (7 languages),
+  `src/styles/test-app-nav.css`, `src/components/site-header.tsx`, `src/styles.css`,
+  `src/routes/contact.tsx`, `public/sw.js` (`rl-sw-v26`).
+- Still not migrated: New Arrivals + fitting room, fashion info panel, and the Test App views
+  that need a backend or owner decision (compare, auction, wallet).
+- Rollback: revert the merge commit.

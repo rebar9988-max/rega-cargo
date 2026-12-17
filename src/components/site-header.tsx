@@ -38,6 +38,8 @@ import { ITEMS_COPY } from "@/lib/items-copy";
 import { JOURNEY_COPY } from "@/lib/journey-copy";
 import { refHomeCopy } from "@/lib/ref-home-copy";
 import { testAppHomeCopy } from "@/lib/test-app-home-copy";
+import { testAppNavCopy } from "@/lib/test-app-nav-copy";
+import { ScanButton } from "./box-scanner";
 import type { ShellSearch } from "./shell";
 
 export function SiteHeader({
@@ -105,6 +107,7 @@ export function SiteHeader({
   }
   const rc = refHomeCopy(lang);
   const tc = testAppHomeCopy(lang);
+  const nc = testAppNavCopy(lang);
   const tabs = [
     { to: "/", label: t.nav.home, icon: House },
     { to: "/market", label: j.market, icon: ShoppingBag },
@@ -187,7 +190,17 @@ export function SiteHeader({
                 <span dir="ltr">{rc.aiLabel}</span>
               </Link>
             ) : null}
+            <ScanButton />
           </div>
+          {/* Test App desktop top navigation (≥64rem, where the bottom bar hides): the same
+              five real routes as the bottom bar, in the same order. */}
+          <nav className="rl-ta-topnav" aria-label={nc.topNav}>
+            {tabs.map((tab) => (
+              <Link key={tab.to} to={tab.to} aria-current={journey === tab.to ? "page" : undefined}>
+                {tab.label}
+              </Link>
+            ))}
+          </nav>
           </div>
         </header>
       ) : (
