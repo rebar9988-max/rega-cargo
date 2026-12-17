@@ -86,7 +86,7 @@ export function ModelInfoCard({ model }: { model: ModelInfo | null | undefined }
       </div>
 
       {rows.length > 0 ? (
-        <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <dl className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-3">
           {rows.map(([label, value]) => (
             <div key={label} className="rounded-2xl bg-paper px-3 py-2">
               <dt className="text-xs text-muted">{label}</dt>
