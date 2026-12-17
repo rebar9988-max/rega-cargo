@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "./ui";
 import { useI18n } from "@/lib/i18n";
 import { GARMENT_IMAGES, RAIL_COPY } from "@/lib/garment-rail-data";
@@ -26,10 +26,44 @@ export function GarmentRail() {
   const [size, setSize] = useState<(typeof SIZES)[number]>("M");
   const [drag, setDrag] = useState(0);
   const start = useRef<{ x: number; t: number } | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageW, setStageW] = useState(520);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setStageW(el.clientWidth));
+    ro.observe(el);
+    setStageW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
   const moved = useRef(false);
 
   const go = (next: number) => setActive(Math.max(0, Math.min(count - 1, next)));
   const garment = c.garments[active];
+  // Rail geometry from actual hanger-hook positions. Garment box: right:2%,
+  // top:2.9rem, width min(50%,13.5rem); hook at its top centre, moved by the
+  // same translate the garment gets (scale is about that centre).
+  const garmentW = Math.min(stageW * 0.5, 216);
+  const hookX0 = stageW * 0.98 - garmentW / 2;
+  const hookY0 = 46.4;
+  const hookFor = (i: number) => {
+    const pos = i - active - drag / 110;
+    const depth = pos >= 0 ? Math.min(pos, 4.5) : pos;
+    return { x: hookX0 - depth * 29, y: hookY0 - depth * 9, pos };
+  };
+  const visibleHooks = GARMENT_IMAGES.map((_, i) => hookFor(i)).filter(
+    (h) => h.pos >= -0.7 && h.pos <= 7,
+  );
+  const railStart = visibleHooks[0] ?? hookFor(active);
+  const railEnd = visibleHooks[visibleHooks.length - 1] ?? hookFor(active);
+  const railDx = railEnd.x - railStart.x;
+  const railDy = railEnd.y - railStart.y;
+  const railLen = Math.hypot(railDx, railDy) || 1;
+  const cap = 10;
+  const railX1 = railStart.x - (railDx / railLen) * cap;
+  const railY1 = railStart.y - (railDy / railLen) * cap;
+  const railX2 = railEnd.x + (railDx / railLen) * cap;
+  const railY2 = railEnd.y + (railDy / railLen) * cap;
 
   return (
     <section className="rl-ref-section rl-rail" aria-labelledby="rl-ref-fashion">
@@ -41,6 +75,7 @@ export function GarmentRail() {
       </div>
       <div className="rl-rail-layout">
         <div
+          ref={stageRef}
           className="rl-rail-stage"
           dir="ltr"
           role="group"
@@ -76,7 +111,12 @@ export function GarmentRail() {
             setDrag(0);
           }}
         >
-          <span className="rl-rail-bar" aria-hidden="true" />
+          <svg className="rl-rail-svg" aria-hidden="true" width="100%" height="100%">
+            <line x1={railX1} y1={railY1} x2={railX2} y2={railY2} stroke="#8a8a8a" strokeWidth="4" strokeLinecap="round" />
+            <line x1={railX1} y1={railY1 - 1} x2={railX2} y2={railY2 - 1} stroke="#d4d4d4" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx={railX1} cy={railY1} r="4" fill="#737373" />
+            <circle cx={railX2} cy={railY2} r="4" fill="#737373" />
+          </svg>
           {GARMENT_IMAGES.map((src, i) => {
             const pos = i - active - drag / 110;
             const behind = pos >= 0;
@@ -106,6 +146,7 @@ export function GarmentRail() {
                   if (!moved.current) go(i);
                 }}
               >
+                <span className="rl-rail-hook" aria-hidden="true" />
                 <img src={src} alt="" loading="lazy" decoding="async" draggable={false} />
               </button>
             );

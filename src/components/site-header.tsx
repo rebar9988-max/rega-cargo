@@ -139,6 +139,7 @@ export function SiteHeader({
         >
           {/* Test-app transfer: button pill (menu, support, centred logo, language, cart),
               then a separate search pill with R&L AI. Same routes and behaviour as before. */}
+          <div className="rl-ref-header-inner">
           <div className="rl-ref-header-row" dir="ltr" data-layout="ref-header">
             <button
               type="button"
@@ -172,6 +173,7 @@ export function SiteHeader({
                 <span dir="ltr">{rc.aiLabel}</span>
               </Link>
             ) : null}
+          </div>
           </div>
         </header>
       ) : (
@@ -479,6 +481,7 @@ export function SiteHeader({
       </Modal>
       {/* Phones and tablets: the same five tabs on every page, the reference homepage included.
           Fixed to the viewport bottom (CSS), so it never depends on scroll position. */}
+      <div className="rl-bottom-nav-wrap">
       <nav
         data-layout="bottom-bar"
         className="rl-bottom-nav app-bottom-bar"
@@ -491,6 +494,7 @@ export function SiteHeader({
           </Link>
         ))}
       </nav>
+      </div>
     </>
   );
 }

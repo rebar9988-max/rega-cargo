@@ -920,3 +920,59 @@ main{position:relative;z-index:0}
 :root[data-theme="dark"] .rl-bottom-nav::before{background:#141416}
 :where(section,article,.rl-coverflow,.rl-rail-controls){scroll-margin-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 1.5rem)}
 main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 2.5rem)}
+
+/* ---------- Polish fix 7 (2026-12-17): opaque wrappers, dropdown, rail ----------
+   Root causes: header/bottom-nav were floating pills over a transparent
+   surround, so ::after/shadow strips could never mask scrolling content in
+   the strip below the pill; the search sheet anchored to a narrower box
+   than the pill; the rail bar was a fixed %/deg guess unrelated to hook
+   positions. Fix is structural: full-width opaque wrappers in markup,
+   sheet anchored to the search row's exact box, rail drawn from hooks. */
+/* 1. Header: sticky wrapper is a full-width opaque white block. */
+html body .rl-ref-header{position:sticky!important;top:0!important;inset-inline:0;z-index:95!important;isolation:isolate;width:100%;max-width:none;margin:0;padding:0 0 .5rem!important;background:#ffffff!important;border:0!important;border-radius:0!important;box-shadow:0 1px 0 #e5e5e5!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-sizing:border-box}
+html body .rl-ref-header::after{content:none!important}
+:root[data-theme="dark"] body .rl-ref-header{background:#141416!important;box-shadow:0 1px 0 #383838!important}
+.rl-ref-header-inner{max-width:75rem;margin-inline:auto;padding:.25rem .75rem 0;box-sizing:border-box}
+.rl-ref-header-row,.rl-ref-search-row{width:100%;max-width:none;margin-inline:0;box-sizing:border-box}
+/* 1b. Bottom nav: fixed opaque full-width wrapper containing the pill. */
+html body .rl-bottom-nav-wrap{position:fixed!important;inset-inline:0;bottom:0;z-index:90!important;isolation:isolate;background:#ffffff!important;padding:.5rem .75rem calc(.5rem + var(--safe-bottom,0px));box-shadow:0 -1px 0 #e5e5e5;box-sizing:border-box}
+:root[data-theme="dark"] body .rl-bottom-nav-wrap{background:#141416!important;box-shadow:0 -1px 0 #383838}
+html body .rl-bottom-nav{position:static!important;inset:auto!important;width:100%;max-width:75rem;margin-inline:auto;background:#ffffff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 10px 30px rgb(17 17 17/.12)!important;box-sizing:border-box}
+:root[data-theme="dark"] body .rl-bottom-nav{background:#1c1c1c!important}
+html body .rl-bottom-nav::before,html body .rl-bottom-nav::after{content:none!important}
+@media(min-width:64rem){html body .rl-bottom-nav-wrap{display:none!important}}
+/* 2. Search dropdown: exact search-pill box, internal scroll, no clipping. */
+.rl-ref-search-row{position:relative!important}
+.rl-ref-search,.rl-ref-search .rl-header-search,.rl-ref-search .rl-search-form{position:static!important}
+html body .rl-ref-search [data-layout="sheet"]{position:absolute!important;left:0!important;right:0!important;inset-inline:0!important;top:calc(100% + .5rem)!important;bottom:auto!important;width:100%!important;max-width:100%!important;box-sizing:border-box;max-height:min(70dvh,34rem);overflow-y:auto!important;overscroll-behavior:contain;padding:.5rem .5rem 1rem!important;background:#ffffff!important;border:1px solid #e5e5e5;border-radius:1rem;box-shadow:0 18px 44px rgb(17 17 17/.16);z-index:96}
+:root[data-theme="dark"] body .rl-ref-search [data-layout="sheet"]{background:#1c1c1c!important;border-color:#383838}
+.rl-ref-search [data-layout="sheet"]>div{width:100%;max-width:100%;margin:0;padding:0;box-sizing:border-box;max-height:none;overflow:visible}
+.rl-ref-search [data-layout="sheet"] .overflow-x-auto{scroll-padding-inline:1rem;padding-inline:1rem;box-sizing:border-box}
+.rl-ref-search [data-layout="sheet"] img{object-fit:contain;max-width:100%}
+/* 3. Rail: SVG bar from hook positions, visible hook per garment, grey disabled. */
+.rl-rail-svg{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:visible}
+.rl-rail-bar{display:none!important}
+.rl-rail-garment{overflow:visible}
+.rl-rail-hook{position:absolute;left:50%;top:-1.05rem;width:2px;height:1.25rem;margin-left:-1px;background:#737373;border-radius:999rem;z-index:2;pointer-events:none}
+.rl-rail-hook::before{content:"";position:absolute;left:50%;top:-.42rem;width:.62rem;height:.62rem;margin-left:-.31rem;border:2px solid #737373;border-bottom-color:transparent;border-radius:50%;transform:rotate(-35deg);box-sizing:border-box}
+.rl-rail-controls button:disabled{opacity:1!important;color:#a3a3a3!important;border-color:#e5e5e5!important;background:#ffffff!important}
+:root[data-theme="dark"] .rl-rail-controls button:disabled{background:#1c1c1c!important;border-color:#383838!important;color:#737373!important}
+/* 4. Footer: compact even spacing, aligned columns, no large gap before it. */
+main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 1rem)}
+.rl-site-footer{margin-block-start:0!important;padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + .5rem)}
+.rl-footer-grid{gap:.5rem 1rem!important;padding-block:.75rem!important;align-items:start!important}
+.rl-footer-grid .rl-stack{gap:.125rem!important;align-items:start;text-align:start}
+.rl-footer-grid h2{margin:0 0 .125rem!important}
+.rl-site-footer nav a{min-block-size:2.25rem!important;padding-block:.125rem!important}
+.rl-footer-grid p{margin:0!important;line-height:1.4}
+.rl-footer-note{padding-block:.375rem!important}
+@media(max-width:47.999rem){
+  .rl-footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .rl-footer-grid>:first-child{grid-column:auto!important}
+  .rl-footer-grid>:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.375rem 1rem;align-items:start}
+  .rl-footer-grid>:last-child>nav{grid-column:auto!important;display:block}
+  .rl-footer-grid>:last-child label,.rl-footer-grid>:last-child .rl-button{inline-size:100%;margin:0}
+}
+@media(min-width:64rem){.rl-site-footer{padding-block-end:.5rem}main{padding-block-end:1rem}}
+/* 5. Carousel: side captions fully hidden, including during transition. */
+.rl-coverflow-slot:not([data-position="center"]) .rl-ref-carousel-card span{opacity:0!important;visibility:hidden!important;transition:none!important}
