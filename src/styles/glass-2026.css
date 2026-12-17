@@ -864,3 +864,59 @@ main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 2rem)
   .rl-footer-grid>:last-child label,.rl-footer-grid>:last-child .rl-button{margin:0}
 }
 @media(min-width:64rem){.rl-site-footer{padding-block-end:.75rem}}
+
+/* ---------- Polish fix 6 (2026-12-17): rail clipping, header bleed, search
+   dropdown alignment, brand scale, footer balance, carousel caption/nav ----------
+   Root causes: (1) receding garments rose 10px/step with no cap inside an
+   overflow:hidden stage, so items 4+ were flat-clipped at the top and their
+   hangers vanished; rise/shift are now capped in garment-rail.tsx and the
+   stage gets top headroom. (2) The header ::after strip was only .625rem and
+   sat below the padding box; transformed content painted into the remaining
+   gap under the search pill. The whole sticky block now paints opaque via
+   background + a solid offset shadow strip. (3) The search sheet was
+   positioned against .rl-header-search (narrower than the pill because the
+   AI button sits beside it); it now anchors to the full search row. */
+/* 1. Garment rail: headroom so full garments + hangers show, nothing clipped. */
+.rl-rail-stage{height:20.5rem;overflow:hidden}
+.rl-rail-garment{top:2.9rem;right:2%;width:min(50%,13.5rem)}
+.rl-rail-garment img{height:15.75rem}
+.rl-rail-bar{top:3.35rem;right:23%;width:66%;transform:rotate(10deg)}
+@media(min-width:48rem){.rl-rail-stage{height:22rem}.rl-rail-garment img{height:17.25rem}.rl-rail-bar{top:3.6rem}}
+/* 2. Header: entire sticky block opaque top-to-below-pill, no transparent gap. */
+.rl-ref-header{position:sticky;inset-block-start:0;z-index:95;isolation:isolate;background:#ffffff;padding:.25rem .75rem .5rem;box-shadow:0 .875rem 0 #ffffff,0 1px 0 #e5e5e5}
+:root[data-theme="dark"] .rl-ref-header{background:#141416;box-shadow:0 .875rem 0 #141416,0 1px 0 #383838}
+.rl-ref-header::after{content:"";position:absolute;inset-inline:0;inset-block-start:100%;block-size:.875rem;background:#ffffff;pointer-events:none}
+:root[data-theme="dark"] .rl-ref-header::after{background:#141416}
+main{position:relative;z-index:0}
+/* 3. Search dropdown: exactly the pill width/edges, internal scroll, no clipped tiles. */
+.rl-ref-search-row{position:relative}
+.rl-ref-search .rl-header-search{position:static}
+.rl-ref-search [data-layout="sheet"]{position:absolute;inset-inline:0;inset-block-start:calc(100% + .875rem);inline-size:100%;max-inline-size:100%;box-sizing:border-box;max-block-size:min(62vh,32rem);overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+.rl-ref-search [data-layout="sheet"] *{max-inline-size:100%;box-sizing:border-box}
+.rl-ref-search [data-layout="sheet"] img{object-fit:contain}
+/* 4. Brand logos: normalised visual area per logo, contain, never clipped.
+   Order: 1 NIVEA 2 L'OREAL 3 GARNIER 4 SEPHORA 5 ZARA 6 H&M 7 ZALANDO
+   8 AMAZON 9 OTTO 10 DECATHLON. */
+.rl-ref-brand-card{min-height:5rem;padding:.75rem;overflow:hidden}
+.rl-ref-brand-card img{width:auto;height:auto;max-width:80%;max-height:2.25rem;object-fit:contain;transform:none}
+.rl-ref-brand-rail>li:nth-child(1) .rl-ref-brand-card img{max-width:64%;max-height:3.5rem}
+.rl-ref-brand-rail>li:nth-child(2) .rl-ref-brand-card img{max-width:72%;max-height:1.75rem}
+.rl-ref-brand-rail>li:nth-child(5) .rl-ref-brand-card img{max-width:90%;max-height:2.5rem}
+.rl-ref-brand-rail>li:nth-child(6) .rl-ref-brand-card img{max-width:62%;max-height:2.75rem}
+.rl-ref-brand-rail>li:nth-child(8) .rl-ref-brand-card img,.rl-ref-brand-rail>li:nth-child(9) .rl-ref-brand-card img{max-width:76%;max-height:2rem}
+.rl-ref-brand-rail>li:nth-child(10) .rl-ref-brand-card img{max-width:92%;max-height:2.25rem}
+/* 5. Footer: both phone columns actually filled, legal links spread full width. */
+@media(max-width:47.999rem){
+  .rl-footer-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.75rem 1rem}
+  .rl-footer-grid>:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem 1rem;align-items:end}
+  .rl-footer-grid>:last-child>nav{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.125rem 1.25rem}
+  .rl-footer-grid>:last-child>nav h2{flex-basis:100%}
+  .rl-footer-grid>:last-child label,.rl-footer-grid>:last-child .rl-button{inline-size:100%;margin:0}
+}
+/* 6. Bottom nav opaque surround + controls clear it at natural stops. */
+.rl-bottom-nav{box-shadow:0 1rem 0 #ffffff,0 18px 44px rgb(17 17 17/.16)}
+:root[data-theme="dark"] .rl-bottom-nav{box-shadow:0 1rem 0 #141416,0 18px 44px rgb(0 0 0/.4)}
+.rl-bottom-nav::before{content:"";position:absolute;inset-inline:-.75rem;inset-block-end:100%;block-size:.75rem;background:#ffffff;z-index:-1;pointer-events:none}
+:root[data-theme="dark"] .rl-bottom-nav::before{background:#141416}
+:where(section,article,.rl-coverflow,.rl-rail-controls){scroll-margin-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 1.5rem)}
+main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 2.5rem)}

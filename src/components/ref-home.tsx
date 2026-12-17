@@ -104,7 +104,7 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
             { title: c.careTitle, image: "/home/banner-care.webp", to: "/track" },
             { title: c.quoteCta, image: "/home/hero-art.webp", to: "/quote" },
             { title: c.fashionTitle, image: "/bazaar/dress-640.webp", to: "/stores" },
-            { title: c.brandsTitle, image: "/bazaar/sneakers-640.webp", to: "/stores" },
+            { title: c.cats.fashion, image: "/bazaar/sneakers-640.webp", to: "/stores" },
             { title: c.featuredTitle, image: "/bazaar/perfume-640.webp", to: "/market" },
           ] as const).map((slide) => (
             <Link key={slide.title} to={slide.to} className="rl-ref-carousel-card">
