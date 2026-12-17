@@ -11,7 +11,7 @@
  * takes over immediately; pages stay network first, so nobody gets stuck.
  * Kill switch: replace this file with one that calls self.registration.unregister().
  */
-const VERSION = "rl-sw-v29"; // AI model example showcase on homepage (2026-12-17)
+const VERSION = "rl-sw-v30"; // standard-size AI model example showcase (2026-12-17)
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const STATIC = `${VERSION}-static`;

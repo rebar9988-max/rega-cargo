@@ -61,7 +61,7 @@ export function ModelInfoCard({ model }: { model: ModelInfo | null | undefined }
           {model.name ? <p className="m-0 truncate text-sm text-muted">{model.name}</p> : null}
         </div>
         <div
-          className="flex shrink-0 overflow-hidden rounded-full border border-line text-xs font-semibold"
+          className="flex shrink-0 overflow-hidden rounded-full border border-line text-sm font-bold"
           role="group"
           aria-label="cm/kg · in/lb"
         >
@@ -74,7 +74,7 @@ export function ModelInfoCard({ model }: { model: ModelInfo | null | undefined }
               type="button"
               aria-pressed={imperial === unit.value}
               onClick={() => setImperial(unit.value)}
-              className="min-h-9 px-3"
+              className="min-h-10 px-3"
               style={
                 imperial === unit.value
                   ? { background: "#c40308", color: "#ffffff" }
@@ -91,16 +91,16 @@ export function ModelInfoCard({ model }: { model: ModelInfo | null | undefined }
         <dl className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-3">
           {rows.map(([label, value]) => (
             <div key={label} className="rounded-2xl bg-paper px-3 py-2">
-              <dt className="text-xs text-muted">{label}</dt>
-              <dd className="m-0 text-sm font-bold tabular-nums">
+              <dt className="text-sm font-medium">{label}</dt>
+              <dd className="m-0 text-base font-bold tabular-nums">
                 <bdi dir="ltr">{value}</bdi>
               </dd>
             </div>
           ))}
           {model.wearsSize ? (
             <div className="rounded-2xl px-3 py-2" style={{ background: "#c40308" }}>
-              <dt className="text-xs text-white/85">{t.wears}</dt>
-              <dd className="m-0 text-sm font-bold text-white">
+              <dt className="text-sm font-medium text-white">{t.wears}</dt>
+              <dd className="m-0 text-base font-bold text-white">
                 <bdi dir="ltr">{model.wearsSize}</bdi>
               </dd>
             </div>
@@ -120,7 +120,7 @@ export function ModelInfoCard({ model }: { model: ModelInfo | null | undefined }
               aria-pressed={active}
               aria-label={isModel ? `${option} · ${t.modelSize}` : option}
               onClick={() => setSize(option)}
-              className="relative min-h-11 min-w-12 rounded-full border px-4 text-sm font-bold"
+              className="relative min-h-11 min-w-11 rounded-full border px-3 text-base font-bold"
               style={
                 active
                   ? { background: "#c40308", borderColor: "#c40308", color: "#ffffff" }
@@ -241,23 +241,23 @@ export function ModelInfoExample() {
   ];
 
   return (
-    <section aria-labelledby="model-info-example-title" className="flex flex-col gap-3 py-6">
+    <section aria-labelledby="model-info-example-title" className="mx-auto flex w-full max-w-3xl flex-col gap-2 py-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="model-info-example-title" dir="auto" className="m-0 text-lg leading-tight font-bold">
           {t.showcaseTitle}
         </h2>
-        <span className="rounded-full px-3 py-1 text-xs font-bold text-white" style={{ background: "#c40308" }}>
+        <span className="rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: "#c40308" }}>
           {t.adBadge}
         </span>
-        <span className="rounded-full border border-line px-3 py-1 text-xs font-bold">{t.aiBadge}</span>
+        <span className="rounded-full border border-line bg-white px-3 py-1 text-sm font-bold text-black">{t.aiBadge}</span>
       </div>
-      <p dir="auto" className="m-0 text-sm text-muted">
+      <p dir="auto" className="m-0 text-sm font-medium">
         {t.exampleNote}
       </p>
 
-      <div className="grid gap-4 overflow-hidden rounded-3xl border border-line bg-surface/95 shadow-sm md:grid-cols-2">
+      <div className="grid grid-cols-5 overflow-hidden rounded-3xl border border-line bg-white text-black shadow-sm">
         <div
-          className="relative"
+          className="relative col-span-2 min-h-80 md:min-h-96"
           onTouchStart={(event) => {
             touchX.current = event.touches[0]?.clientX ?? null;
           }}
@@ -277,10 +277,10 @@ export function ModelInfoExample() {
             height={932}
             loading="lazy"
             decoding="async"
-            className="block aspect-product w-full object-cover object-top md:h-full"
+            className="absolute inset-0 block h-full w-full object-cover object-top"
           />
           <span
-            className="absolute start-3 top-3 rounded-full px-3 py-1 text-xs font-bold text-white"
+            className="absolute start-2 top-2 rounded-full px-2.5 py-1 text-sm font-bold text-white"
             style={{ background: "#c40308" }}
           >
             {t.aiBadge}
@@ -317,15 +317,15 @@ export function ModelInfoExample() {
           ))}
         </div>
 
-        <div className="flex flex-col gap-3 p-4 md:p-6">
+        <div className="col-span-3 flex min-w-0 flex-col gap-2.5 p-3 md:p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 dir="auto" className="m-0 text-xl leading-tight font-bold">
+              <h3 dir="auto" className="m-0 text-lg leading-tight font-bold">
                 {t.productTitle}
               </h3>
               <p className="m-0 mt-1 text-lg font-bold tabular-nums" style={{ color: "#c40308" }}>
                 <bdi dir="ltr">{price}</bdi>
-                <span className="ms-2 text-xs font-semibold text-muted">{t.exampleBadge}</span>
+                <span className="ms-2 text-sm font-bold">{t.exampleBadge}</span>
               </p>
             </div>
             <div
@@ -359,13 +359,13 @@ export function ModelInfoExample() {
               height={48}
               loading="lazy"
               decoding="async"
-              className="h-12 w-12 shrink-0 rounded-full object-cover object-top"
+              className="h-11 w-11 shrink-0 rounded-full object-cover object-top"
             />
             <div className="min-w-0">
-              <p dir="auto" className="m-0 truncate text-sm font-bold">
+              <p dir="auto" className="m-0 truncate text-base font-bold">
                 {t.modelNames[index]}
               </p>
-              <p className="m-0 text-xs text-muted tabular-nums">
+              <p className="m-0 text-sm font-medium tabular-nums">
                 <bdi dir="ltr">
                   {us ? heightImperial(model.heightCm) : formatMeasure(model.heightCm, false)}
                   {" · "}
@@ -377,18 +377,18 @@ export function ModelInfoExample() {
               </p>
             </div>
             <span
-              className="ms-auto shrink-0 rounded-full px-3 py-1 text-xs font-bold text-white"
+              className="ms-auto shrink-0 rounded-full px-2.5 py-1 text-sm font-bold text-white"
               style={{ background: "#c40308" }}
             >
               {t.wears}: <bdi dir="ltr">{model.wearsSize}</bdi>
             </span>
           </div>
 
-          <dl className="m-0 grid grid-cols-3 gap-2">
+          <dl className="m-0 grid grid-cols-2 gap-1.5">
             {stats.map(([label, value]) => (
               <div key={label} className="rounded-2xl bg-paper px-3 py-2">
-                <dt className="text-xs text-muted">{label}</dt>
-                <dd className="m-0 text-sm font-bold tabular-nums">
+                <dt className="text-sm font-medium">{label}</dt>
+                <dd className="m-0 text-base font-bold tabular-nums">
                   <bdi dir="ltr">{value}</bdi>
                 </dd>
               </div>
@@ -401,7 +401,7 @@ export function ModelInfoExample() {
             </div>
           </dl>
 
-          <p dir="auto" className="m-0 text-sm font-semibold">
+          <p dir="auto" className="m-0 text-base font-bold">
             {t.size}
           </p>
           <div className="flex flex-wrap gap-2" role="group" aria-label={t.size}>
@@ -438,7 +438,7 @@ export function ModelInfoExample() {
           <button
             type="button"
             onClick={() => setDemo(true)}
-            className="min-h-12 rounded-full text-sm font-bold text-white"
+            className="min-h-12 rounded-full text-base font-bold text-white"
             style={{ background: "#c40308" }}
           >
             {t.addToCart} · <bdi dir="ltr">{size}</bdi>
@@ -449,11 +449,8 @@ export function ModelInfoExample() {
             </p>
           ) : null}
 
-          <ul dir="auto" className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-muted">
+          <ul dir="auto" className="m-0 flex list-none flex-col gap-1 p-0 text-sm font-medium">
             <li>{t.deliveryLine}</li>
-            <li>{t.returnsLine}</li>
-            <li>{t.shipsLine}</li>
-            <li>{t.descriptionLine}</li>
             <li>{t.fabricLine}</li>
           </ul>
         </div>
