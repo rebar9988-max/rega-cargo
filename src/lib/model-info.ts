@@ -64,6 +64,18 @@ type Copy = {
   exampleBadge: string;
   exampleNote: string;
   exampleToggleNote: string;
+  aiBadge: string;
+  adBadge: string;
+  showcaseTitle: string;
+  productTitle: string;
+  addToCart: string;
+  demoNote: string;
+  deliveryLine: string;
+  returnsLine: string;
+  shipsLine: string;
+  descriptionLine: string;
+  fabricLine: string;
+  modelNames: [string, string, string];
 };
 
 const COPY: Record<Lang, Copy> = {
@@ -84,6 +96,18 @@ const COPY: Record<Lang, Copy> = {
     exampleBadge: "نموونە",
     exampleNote: "ئەمە نموونەیە بۆ نیشاندانی تایبەتمەندییەکە؛ زانیاریی ڕاستەقینەی مۆدێلی هەر کاڵایەک لە پەڕەی کاڵاکە دەردەکەوێت.",
     exampleToggleNote: "نموونەکە لە پەڕەی سەرەکی دەردەکەوێت؛ بۆ شاردنەوەی لە کۆنترۆڵی نرخەکاندا model_info.example_card بکە بە off.",
+    aiBadge: "مۆدێلی ژیری دەستکرد",
+    adBadge: "نموونە · ڕیکلام",
+    showcaseTitle: "جلەکە لەسەر مۆدێلەکە ببینە",
+    productTitle: "قاتی سووری ئافرەتان",
+    addToCart: "زیاد بکە بۆ سەبەتە",
+    demoNote: "نموونەیە — هیچ داواکارییەکی ڕاستەقینە دروست نابێت.",
+    deliveryLine: "گەیاندن لە ئەوروپاوە بۆ کوردستان",
+    returnsLine: "گەڕاندنەوە بەپێی مەرجەکانی فرۆشگا",
+    shipsLine: "لە کۆگای کۆڵنەوە دەنێردرێت",
+    descriptionLine: "قاتی سووری کلاسیک بە بڕینی ڕێک و جوان.",
+    fabricLine: "قوماش: نموونە — تێکەڵەی خوری",
+    modelNames: ["مۆدێلی نموونە 1", "مۆدێلی نموونە 2", "مۆدێلی نموونە 3"],
   },
   ku: {
     title: "Agahiya modelê",
@@ -102,6 +126,18 @@ const COPY: Record<Lang, Copy> = {
     exampleBadge: "Mînak",
     exampleNote: "Ev mînak e ji bo nîşandana taybetmendiyê; agahiya rast a modelê li rûpela her berhemê xuya dibe.",
     exampleToggleNote: "Mînak li rûpela sereke xuya dibe; ji bo veşartinê di kontrola nirxan de model_info.example_card bike off.",
+    aiBadge: "Modela AI",
+    adBadge: "Mînak · Reklam",
+    showcaseTitle: "Cilê li ser modelê bibîne",
+    productTitle: "Kostûma sor a jinan",
+    addToCart: "Têxe selikê",
+    demoNote: "Mînak e — tu daxwazeke rast çênabe.",
+    deliveryLine: "Gihandin ji Ewropayê bo Kurdistanê",
+    returnsLine: "Vegerandin li gorî şertên firoşgehê",
+    shipsLine: "Ji depoya Kölnê tê şandin",
+    descriptionLine: "Kostûma sor a klasîk bi birîna rast.",
+    fabricLine: "Qumaş: mînak — têkelê hirî",
+    modelNames: ["Modela mînak 1", "Modela mînak 2", "Modela mînak 3"],
   },
   ar: {
     title: "معلومات العارضة",
@@ -120,6 +156,18 @@ const COPY: Record<Lang, Copy> = {
     exampleBadge: "مثال",
     exampleNote: "هذا مثال لعرض الميزة؛ معلومات العارضة الحقيقية تظهر في صفحة كل منتج.",
     exampleToggleNote: "يظهر المثال في الصفحة الرئيسية؛ لإخفائه اجعل model_info.example_card على off في التحكم بالأسعار.",
+    aiBadge: "عارضة بالذكاء الاصطناعي",
+    adBadge: "مثال · إعلان",
+    showcaseTitle: "شاهدي القطعة على العارضة",
+    productTitle: "بدلة نسائية حمراء",
+    addToCart: "أضيفي إلى السلة",
+    demoNote: "مثال — لا يتم إنشاء أي طلب حقيقي.",
+    deliveryLine: "توصيل من أوروبا إلى كردستان",
+    returnsLine: "الإرجاع وفق شروط المتجر",
+    shipsLine: "يُشحن من مستودع كولونيا",
+    descriptionLine: "بدلة حمراء كلاسيكية بقصّة أنيقة.",
+    fabricLine: "القماش: مثال — مزيج صوف",
+    modelNames: ["عارضة مثال 1", "عارضة مثال 2", "عارضة مثال 3"],
   },
   fa: {
     title: "اطلاعات مدل",
@@ -138,6 +186,18 @@ const COPY: Record<Lang, Copy> = {
     exampleBadge: "نمونه",
     exampleNote: "این نمونه برای نمایش ویژگی است؛ اطلاعات واقعی مدل در صفحه هر محصول نمایش داده می‌شود.",
     exampleToggleNote: "نمونه در صفحه اصلی نمایش داده می‌شود؛ برای پنهان‌کردن، model_info.example_card را در کنترل قیمت‌ها off کنید.",
+    aiBadge: "مدل هوش مصنوعی",
+    adBadge: "نمونه · تبلیغ",
+    showcaseTitle: "لباس را روی مدل ببینید",
+    productTitle: "کت‌وشلوار قرمز زنانه",
+    addToCart: "افزودن به سبد",
+    demoNote: "نمونه است — هیچ سفارش واقعی ایجاد نمی‌شود.",
+    deliveryLine: "ارسال از اروپا به کردستان",
+    returnsLine: "بازگشت طبق شرایط فروشگاه",
+    shipsLine: "از انبار کلن ارسال می‌شود",
+    descriptionLine: "کت‌وشلوار قرمز کلاسیک با برش شیک.",
+    fabricLine: "پارچه: نمونه — ترکیب پشم",
+    modelNames: ["مدل نمونه 1", "مدل نمونه 2", "مدل نمونه 3"],
   },
   en: {
     title: "Model information",
@@ -156,6 +216,18 @@ const COPY: Record<Lang, Copy> = {
     exampleBadge: "Example",
     exampleNote: "This is an example showing the feature; each product’s real model information appears on its product page.",
     exampleToggleNote: "The example shows on the homepage; to hide it, set model_info.example_card to off in price control.",
+    aiBadge: "AI-generated model",
+    adBadge: "Example · Advertising",
+    showcaseTitle: "See it on the model",
+    productTitle: "Women's red suit",
+    addToCart: "Add to cart",
+    demoNote: "Example only — no real order is created.",
+    deliveryLine: "Delivery from Europe to Kurdistan",
+    returnsLine: "Returns under the store's terms",
+    shipsLine: "Ships from the Cologne warehouse",
+    descriptionLine: "Classic red suit with a tailored fit.",
+    fabricLine: "Fabric: example — wool blend",
+    modelNames: ["Example model 1", "Example model 2", "Example model 3"],
   },
   de: {
     title: "Model-Informationen",
@@ -174,6 +246,18 @@ const COPY: Record<Lang, Copy> = {
     exampleBadge: "Beispiel",
     exampleNote: "Dies ist ein Beispiel zur Anzeige der Funktion; die echten Model-Informationen erscheinen auf jeder Produktseite.",
     exampleToggleNote: "Das Beispiel erscheint auf der Startseite; zum Ausblenden model_info.example_card in der Preiskontrolle auf off setzen.",
+    aiBadge: "KI-generiertes Model",
+    adBadge: "Beispiel · Werbung",
+    showcaseTitle: "Am Model ansehen",
+    productTitle: "Roter Damenanzug",
+    addToCart: "In den Warenkorb",
+    demoNote: "Nur ein Beispiel — es wird keine echte Bestellung erstellt.",
+    deliveryLine: "Lieferung von Europa nach Kurdistan",
+    returnsLine: "Rückgabe gemäß den Bedingungen des Shops",
+    shipsLine: "Versand ab Lager Köln",
+    descriptionLine: "Klassischer roter Anzug mit taillierter Passform.",
+    fabricLine: "Stoff: Beispiel — Wollmischung",
+    modelNames: ["Beispiel-Model 1", "Beispiel-Model 2", "Beispiel-Model 3"],
   },
   tr: {
     title: "Model bilgisi",
@@ -192,6 +276,18 @@ const COPY: Record<Lang, Copy> = {
     exampleBadge: "Örnek",
     exampleNote: "Bu, özelliği gösteren bir örnektir; her ürünün gerçek model bilgisi ürün sayfasında görünür.",
     exampleToggleNote: "Örnek ana sayfada görünür; gizlemek için fiyat kontrolünde model_info.example_card değerini off yapın.",
+    aiBadge: "Yapay zekâ modeli",
+    adBadge: "Örnek · Reklam",
+    showcaseTitle: "Model üzerinde görün",
+    productTitle: "Kadın kırmızı takım",
+    addToCart: "Sepete ekle",
+    demoNote: "Örnektir — gerçek sipariş oluşturulmaz.",
+    deliveryLine: "Avrupa'dan Kürdistan'a teslimat",
+    returnsLine: "İade, mağaza şartlarına göre",
+    shipsLine: "Köln deposundan gönderilir",
+    descriptionLine: "Klasik kırmızı takım, zarif kesim.",
+    fabricLine: "Kumaş: örnek — yün karışımı",
+    modelNames: ["Örnek model 1", "Örnek model 2", "Örnek model 3"],
   },
 };
 
