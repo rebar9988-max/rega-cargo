@@ -15,6 +15,14 @@ const product = z
     description_ku: z.string().max(1000).default(""),
     specs: z.string().max(300).default(""),
     image: z.string().max(300).nullable().default(null),
+    model_name: z.string().trim().max(60).nullable().default(null),
+    model_height_cm: z.number().min(80).max(250).nullable().default(null),
+    model_bust_cm: z.number().min(30).max(250).nullable().default(null),
+    model_waist_cm: z.number().min(30).max(250).nullable().default(null),
+    model_hip_cm: z.number().min(30).max(250).nullable().default(null),
+    model_weight_kg: z.number().min(20).max(400).nullable().default(null),
+    model_wears_size: z.enum(["XS", "S", "M", "L", "XL"]).nullable().default(null),
+    model_photo: z.string().max(300).nullable().default(null),
     status: status.default("pending"),
   })
   .strict();
@@ -46,6 +54,14 @@ export const marketAdminResources: Record<string, ResourceSpec> = {
       "description_ku",
       "specs",
       "image",
+      "model_name",
+      "model_height_cm",
+      "model_bust_cm",
+      "model_waist_cm",
+      "model_hip_cm",
+      "model_weight_kg",
+      "model_wears_size",
+      "model_photo",
       "status",
       "compliance_status",
       "created_at",
@@ -59,6 +75,7 @@ export const marketAdminResources: Record<string, ResourceSpec> = {
       if (op === "delete") return data;
       const merged = { ...current, ...data };
       if ("image" in data) data.image = cleanImage(data.image);
+      if ("model_photo" in data) data.model_photo = cleanImage(data.model_photo);
       const result = await checkProductServer(sql, {
         title: String(merged.name_en),
         titleKu: String(merged.name_ku),
