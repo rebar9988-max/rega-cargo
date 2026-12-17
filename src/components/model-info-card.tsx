@@ -4,13 +4,233 @@ import { useI18n } from "@/lib/i18n";
 import { modelInfoExampleVisible } from "@/lib/model-info-api";
 import {
   MODEL_SIZES,
+  clampMeasurement,
+  cmToIn,
   formatMeasure,
   formatWeight,
   hasModelInfo,
   heightImperial,
+  inToCm,
+  kgToLb,
+  lbToKg,
   modelInfoCopy,
+  recommendSize,
+  type CustomerMeasurements,
   type ModelInfo,
 } from "@/lib/model-info";
+
+const STORAGE_KEY = "rl-customer-measurements";
+
+function loadMeasurements(fallback: CustomerMeasurements): CustomerMeasurements {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<CustomerMeasurements>;
+    const out = { ...fallback };
+    (Object.keys(fallback) as Array<keyof CustomerMeasurements>).forEach((key) => {
+      const value = parsed[key];
+      if (typeof value === "number" && Number.isFinite(value)) out[key] = clampMeasurement(key, value);
+    });
+    return out;
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Customer size finder shared by the product card and the homepage example:
+ * editable height / weight / bust / waist / hip with steppers in metric or
+ * imperial, a transparent recommended size, and a comparison with the model.
+ * Measurements stay on the device (localStorage), never sent to a server.
+ */
+function SizeFinder({
+  model,
+  imperial,
+  onApplySize,
+}: {
+  model: { heightCm: number | null; weightKg: number | null; wearsSize: string | null };
+  imperial: boolean;
+  onApplySize: (size: string) => void;
+}) {
+  const { lang } = useI18n();
+  const t = modelInfoCopy(lang);
+  const fallback: CustomerMeasurements = {
+    heightCm: model.heightCm ?? 170,
+    weightKg: model.weightKg ?? 60,
+    bustCm: 88,
+    waistCm: 68,
+    hipCm: 96,
+  };
+  const [open, setOpen] = useState(false);
+  const [mine, setMine] = useState<CustomerMeasurements>(fallback);
+  useEffect(() => {
+    setMine((current) => loadMeasurements(current));
+  }, []);
+  const update = (key: keyof CustomerMeasurements, metricValue: number) => {
+    setMine((current) => {
+      const next = { ...current, [key]: clampMeasurement(key, metricValue) };
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        /* private mode: keep in memory only */
+      }
+      return next;
+    });
+  };
+  const recommended = recommendSize(mine);
+  const fields: Array<{
+    key: keyof CustomerMeasurements;
+    label: string;
+    kind: "length" | "weight";
+  }> = [
+    { key: "heightCm", label: t.height, kind: "length" },
+    { key: "weightKg", label: t.weight, kind: "weight" },
+    { key: "bustCm", label: t.bust, kind: "length" },
+    { key: "waistCm", label: t.waist, kind: "length" },
+    { key: "hipCm", label: t.hip, kind: "length" },
+  ];
+  const display = (key: keyof CustomerMeasurements, kind: "length" | "weight") => {
+    const metric = mine[key];
+    if (!imperial) return Math.round(metric * 10) / 10;
+    return Math.round((kind === "weight" ? kgToLb(metric) : cmToIn(metric)) * 10) / 10;
+  };
+  const fromDisplay = (kind: "length" | "weight", shown: number) =>
+    imperial ? (kind === "weight" ? lbToKg(shown) : inToCm(shown)) : shown;
+  const stepShown = (kind: "length" | "weight") => (imperial ? (kind === "weight" ? 1 : 0.5) : 1);
+  const diffText = (
+    mineValue: number,
+    modelValue: number | null,
+    kind: "length" | "weight",
+    more: string,
+    less: string,
+    same: string,
+  ) => {
+    if (!modelValue) return null;
+    const diff = Math.round((mineValue - modelValue) * 10) / 10;
+    if (diff === 0) return same;
+    const amount =
+      kind === "weight" ? formatWeight(Math.abs(diff), imperial) : formatMeasure(Math.abs(diff), imperial);
+    return `${diff > 0 ? more : less} ${amount}`;
+  };
+  const modelSizeIndex = model.wearsSize ? MODEL_SIZES.indexOf(model.wearsSize as (typeof MODEL_SIZES)[number]) : -1;
+  const recommendedIndex = MODEL_SIZES.indexOf(recommended as (typeof MODEL_SIZES)[number]);
+  const sizeCompare =
+    modelSizeIndex < 0
+      ? null
+      : recommendedIndex === modelSizeIndex
+        ? t.sameSizeAsModel
+        : recommendedIndex > modelSizeIndex
+          ? t.sizeUpFromModel
+          : t.sizeDownFromModel;
+
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-10 w-full items-center justify-between rounded-full border px-3 text-sm font-bold"
+        style={{ borderColor: "#c40308", color: "#c40308" }}
+      >
+        <span dir="auto">{t.yourSize}</span>
+        <span aria-hidden="true">{open ? "−" : "+"}</span>
+      </button>
+      {open ? (
+        <div className="mt-2 rounded-2xl bg-paper p-2.5">
+          <div className="grid grid-cols-2 gap-2">
+            {fields.map((field) => {
+              const shown = display(field.key, field.kind);
+              const unit = imperial ? (field.kind === "weight" ? "lb" : "in") : field.kind === "weight" ? "kg" : "cm";
+              return (
+                <label key={field.key} className="min-w-0">
+                  <span dir="auto" className="block truncate text-xs font-semibold">
+                    {field.label} (<bdi dir="ltr">{unit}</bdi>)
+                  </span>
+                  <span className="mt-0.5 flex items-stretch overflow-hidden rounded-full border border-line bg-white text-black">
+                    <button
+                      type="button"
+                      aria-label={`${field.label} −`}
+                      onClick={() => update(field.key, fromDisplay(field.kind, shown - stepShown(field.kind)))}
+                      className="min-h-10 w-9 shrink-0 text-lg font-bold"
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      dir="ltr"
+                      aria-label={field.label}
+                      value={shown}
+                      onChange={(event) => {
+                        const value = Number(event.target.value);
+                        if (Number.isFinite(value)) update(field.key, fromDisplay(field.kind, value));
+                      }}
+                      className="min-w-0 flex-1 bg-transparent text-center text-base font-bold tabular-nums outline-none"
+                    />
+                    <button
+                      type="button"
+                      aria-label={`${field.label} +`}
+                      onClick={() => update(field.key, fromDisplay(field.kind, shown + stepShown(field.kind)))}
+                      className="min-h-10 w-9 shrink-0 text-lg font-bold"
+                    >
+                      +
+                    </button>
+                  </span>
+                </label>
+              );
+            })}
+            <div className="flex min-w-0 flex-col justify-end">
+              <p dir="auto" className="m-0 text-xs font-semibold">
+                {t.recommended}
+              </p>
+              <button
+                type="button"
+                onClick={() => onApplySize(recommended)}
+                className="mt-0.5 min-h-10 rounded-full text-base font-bold text-white"
+                style={{ background: "#c40308" }}
+              >
+                <bdi dir="ltr">{recommended}</bdi> · {t.applyRecommended}
+              </button>
+            </div>
+          </div>
+          <ul dir="auto" className="m-0 mt-2 flex list-none flex-col gap-0.5 p-0 text-sm font-medium">
+            {[
+              diffText(mine.heightCm, model.heightCm, "length", t.taller, t.shorter, t.sameHeight),
+              diffText(mine.weightKg, model.weightKg, "weight", t.heavier, t.lighter, t.sameWeight),
+              sizeCompare,
+            ]
+              .filter(Boolean)
+              .map((line) => (
+                <li key={line as string}>
+                  <bdi>{line}</bdi>
+                </li>
+              ))}
+          </ul>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <p dir="auto" className="m-0 text-xs font-medium">
+              {t.staysOnDevice}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setMine(fallback);
+                try {
+                  window.localStorage.removeItem(STORAGE_KEY);
+                } catch {
+                  /* ignore */
+                }
+              }}
+              className="min-h-9 shrink-0 rounded-full border border-line px-3 text-sm font-bold"
+            >
+              {t.reset}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 
 /**
  * Model information shown right where the shopper picks a size, so they can
@@ -149,6 +369,11 @@ export function ModelInfoCard({ model }: { model: ModelInfo | null | undefined }
           {t.modelSize}: <bdi dir="ltr">{model.wearsSize}</bdi>
         </p>
       ) : null}
+      <SizeFinder
+        model={{ heightCm: model.heightCm, weightKg: model.weightKg, wearsSize: model.wearsSize }}
+        imperial={imperial}
+        onApplySize={setSize}
+      />
     </section>
   );
 }
@@ -441,6 +666,16 @@ export function ModelInfoExample() {
             </ul>
           )}
         </div>
+      </div>
+      <div className="rounded-3xl border border-line bg-white p-2.5 text-black shadow-sm">
+        <SizeFinder
+          model={{ heightCm: model.heightCm, weightKg: model.weightKg, wearsSize: model.wearsSize }}
+          imperial={us}
+          onApplySize={(next) => {
+            setSize(next);
+            setDemo(false);
+          }}
+        />
       </div>
     </section>
   );
