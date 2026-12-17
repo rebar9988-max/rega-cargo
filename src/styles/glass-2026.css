@@ -987,3 +987,13 @@ main{padding-block-end:calc(var(--bottom-bar-h) + var(--safe-bottom,0px) + 1rem)
 .rl-rail-sizes button{min-width:2.5rem;min-height:2.5rem}
 .rl-rail-controls button{width:2.5rem;height:2.5rem}
 @media(min-width:48rem){.rl-rail-stage{height:17rem}.rl-rail-garment img{height:13rem}}
+
+/* R&L Test App header row (2026-12-17 migration): six controls in the Test App's physical
+   order, spread like its .hrow (flex, space-between; .hside is display:contents on phones and
+   a flexible half from tablets up, so the logo sits in the exact centre). */
+.rl-ref-header-row{display:flex;justify-content:space-between;align-items:center;gap:.25rem}
+.rl-ref-hside{display:contents}
+@media(min-width:48rem){
+  .rl-ref-hside{display:flex;align-items:center;gap:.625rem;flex:1;min-width:0}
+  .rl-ref-hside[data-end]{justify-content:flex-end}
+}

@@ -127,3 +127,48 @@ export const RAIL_COPY: Record<Lang, RailCopy> = {
     ]),
   },
 };
+
+/**
+ * Women's and kids' pieces from the owner-supplied R&L Test App (its own photos, recompressed
+ * to WebP in public/ta). Names, fabric and colour are the Test App's; no test prices are used.
+ */
+export const WOMEN_IMAGES = ["/ta/garment-w-dress.webp", "/ta/garment-w-coat.webp", "/ta/garment-w-blouse.webp", "/ta/garment-w-sweater.webp"] as const;
+export const KIDS_IMAGES = ["/ta/garment-k-hoodie.webp", "/ta/garment-k-denim.webp", "/ta/garment-k-tee.webp", "/ta/garment-k-dress.webp"] as const;
+
+export const WOMEN_KIDS_COPY: Record<Lang, { women: readonly GarmentCopy[]; kids: readonly GarmentCopy[]; kidSizes: readonly string[] }> = {
+  ckb: {
+    women: g([["عەزیی سووری ئافرەتان", "ڤیسکۆز", "سوور"], ["کۆتی ڕەشی ئافرەتان", "خورمی تێکەڵ", "ڕەش"], ["بلووزی ڕەشی ساتینی ژنان", "ساتین", "ڕەش"], ["سوییتەری بێجی ئافرەتان", "چنراو", "بێجی"]]),
+    kids: g([["هودیی سووری منداڵان", "لۆکە و پۆلیستەر", "سوور"], ["چاکەتی جینسی منداڵان", "جینس", "شینی تۆخ"], ["تیشێرتی خۆڵەمێشی منداڵان", "لۆکە", "خۆڵەمێشی"], ["عەزیی سووری منداڵان", "لۆکە", "سوور"]]),
+    kidSizes: ["2–3", "4–5", "6–7", "8–9", "10–11"],
+  },
+  ku: {
+    women: g([["Fistanê sor ê jinan", "Vîskoz", "Sor"], ["Kotê reş ê jinan", "Têkelê hirî", "Reş"], ["Blûzê saten ê reş", "Saten", "Reş"], ["Swîterê bej ê jinan", "Honandî", "Bej"]]),
+    kids: g([["Hoodie ya sor a zarokan", "Pembû û polîester", "Sor"], ["Çakêtê cîns ê zarokan", "Cîns", "Şîna tarî"], ["Tîşêrta gewr a zarokan", "Pembû", "Gewr"], ["Fistanê sor ê zarokan", "Pembû", "Sor"]]),
+    kidSizes: ["2–3", "4–5", "6–7", "8–9", "10–11"],
+  },
+  de: {
+    women: g([["Rotes Damenkleid", "Viskose", "Rot"], ["Schwarzer Damenmantel", "Wollmischung", "Schwarz"], ["Schwarze Satinbluse", "Satin", "Schwarz"], ["Beiger Damenpullover", "Strick", "Beige"]]),
+    kids: g([["Roter Kinder-Hoodie", "Baumwolle und Polyester", "Rot"], ["Kinder-Jeansjacke", "Denim", "Dunkelblau"], ["Graues Kinder-T-Shirt", "Baumwolle", "Grau"], ["Rotes Kinderkleid", "Baumwolle", "Rot"]]),
+    kidSizes: ["2–3", "4–5", "6–7", "8–9", "10–11"],
+  },
+  en: {
+    women: g([["Women's red dress", "Viscose", "Red"], ["Women's black coat", "Wool blend", "Black"], ["Black satin blouse", "Satin", "Black"], ["Women's beige sweater", "Knit", "Beige"]]),
+    kids: g([["Kids' red hoodie", "Cotton and polyester", "Red"], ["Kids' denim jacket", "Denim", "Dark blue"], ["Kids' grey T-shirt", "Cotton", "Grey"], ["Kids' red dress", "Cotton", "Red"]]),
+    kidSizes: ["2–3", "4–5", "6–7", "8–9", "10–11"],
+  },
+  ar: {
+    women: g([["فستان نسائي أحمر", "فسكوز", "أحمر"], ["معطف نسائي أسود", "مزيج صوف", "أسود"], ["بلوزة ساتان سوداء", "ساتان", "أسود"], ["كنزة نسائية بيج", "محبوك", "بيج"]]),
+    kids: g([["هودي أطفال أحمر", "قطن وبوليستر", "أحمر"], ["سترة جينز للأطفال", "جينز", "أزرق داكن"], ["تيشيرت أطفال رمادي", "قطن", "رمادي"], ["فستان أطفال أحمر", "قطن", "أحمر"]]),
+    kidSizes: ["2–3", "4–5", "6–7", "8–9", "10–11"],
+  },
+  fa: {
+    women: g([["پیراهن قرمز زنانه", "ویسکوز", "قرمز"], ["پالتوی مشکی زنانه", "ترکیب پشم", "مشکی"], ["بلوز ساتن مشکی", "ساتن", "مشکی"], ["پلیور بژ زنانه", "بافتنی", "بژ"]]),
+    kids: g([["هودی قرمز کودکانه", "نخ و پلی‌استر", "قرمز"], ["کاپشن جین کودکانه", "جین", "آبی تیره"], ["تی‌شرت خاکستری کودکانه", "نخ", "خاکستری"], ["پیراهن قرمز کودکانه", "نخ", "قرمز"]]),
+    kidSizes: ["2–3", "4–5", "6–7", "8–9", "10–11"],
+  },
+  tr: {
+    women: g([["Kırmızı kadın elbisesi", "Viskon", "Kırmızı"], ["Siyah kadın kabanı", "Yün karışımı", "Siyah"], ["Siyah saten bluz", "Saten", "Siyah"], ["Bej kadın kazağı", "Örgü", "Bej"]]),
+    kids: g([["Kırmızı çocuk kapüşonlusu", "Pamuk ve polyester", "Kırmızı"], ["Çocuk kot ceketi", "Kot", "Koyu mavi"], ["Gri çocuk tişörtü", "Pamuk", "Gri"], ["Kırmızı çocuk elbisesi", "Pamuk", "Kırmızı"]]),
+    kidSizes: ["2–3", "4–5", "6–7", "8–9", "10–11"],
+  },
+};

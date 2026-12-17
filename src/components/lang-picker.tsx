@@ -62,7 +62,28 @@ export function LangOptions({
  * Opens a bottom sheet on phones and a dropdown popover from md up. Escape closes and returns
  * focus to the button; the current language gets focus on open; arrow keys move through the list.
  */
-export function HeaderLangPicker({ lang, setLang, title }: { lang: Lang; setLang: (lang: Lang) => void; title: string }) {
+/** Kurdistan flag from the R&L Test App header (shown for the Kurdish languages). */
+function KurdistanFlag() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6 shrink-0" aria-hidden="true">
+      <defs>
+        <clipPath id="rl-flag-clip"><circle cx="12" cy="12" r="10" /></clipPath>
+      </defs>
+      <g clipPath="url(#rl-flag-clip)">
+        <rect x="2" y="2" width="20" height="6.7" fill="#c40308" />
+        <rect x="2" y="8.7" width="20" height="6.6" fill="#ffffff" />
+        <rect x="2" y="15.3" width="20" height="6.7" fill="#278e43" />
+        <circle cx="12" cy="12" r="3.1" fill="#f9c015" />
+        <g stroke="#f9c015" strokeWidth="1.1" strokeLinecap="round">
+          <path d="M12 6.2v1.6M12 16.2v1.6M6.2 12h1.6M16.2 12h1.6M7.9 7.9l1.1 1.1M15 15l1.1 1.1M16.1 7.9 15 9M9 15l-1.1 1.1" />
+        </g>
+      </g>
+      <circle cx="12" cy="12" r="10" fill="none" stroke="#e8e8e8" />
+    </svg>
+  );
+}
+
+export function HeaderLangPicker({ lang, setLang, title, flag = false }: { lang: Lang; setLang: (lang: Lang) => void; title: string; flag?: boolean }) {
   const [open, setOpen] = useState<null | "sheet" | "popover">(null);
   const button = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -136,7 +157,7 @@ export function HeaderLangPicker({ lang, setLang, title }: { lang: Lang; setLang
           open ? "md:border-pine md:text-pine" : "md:border-line"
         }`}
       >
-        <Globe className="size-5 shrink-0" aria-hidden="true" />
+        {flag && (lang === "ckb" || lang === "ku") ? <KurdistanFlag /> : <Globe className="size-5 shrink-0" aria-hidden="true" />}
         <span className="hidden font-sans text-xs font-semibold tracking-wide md:inline" aria-hidden="true">
           {current.code}
         </span>

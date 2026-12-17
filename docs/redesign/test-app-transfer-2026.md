@@ -19,3 +19,21 @@ Not transferred (no real backend; nothing faked): auction, customer
 wallet/points/coupons balance, barcode scanner, marketplace checkout cart.
 Notifications remain the existing account/marketplace inbox data; no fake badge.
 Rollback: revert this PR merge commit; service worker rl-sw-v16 then refreshes phones.
+
+## Home migration, step 2 (2026-12-17, branch `claude/test-app-home-migration-20261217`)
+
+Owner asked for an exact Test App migration. Homepage now uses the Test App's own markup and
+stylesheet (rules copied verbatim, scoped under `.ta-home` in `src/styles/test-app-home.css`):
+moving carousel (clones, peeking cards, 4.2 s autoplay, swipe/keys/dots) replacing the text hero,
+three steps, "جلوبەرگ" heading, category tiles, six store cards (Amazon, Idealo, eBay, DHL,
+Zalando, R&L with the Test App's logo files), per-brand offer sections on real marketplace items.
+Header follows the Test App's physical order (cart, Kurdistan flag, support · logo · notifications,
+menu). Fashion rails follow its order men → women → kids, with the Test App's own women's and kids'
+photos instead of reused men's pieces. Images: `public/ta/*.webp` (recompressed from the export).
+
+Honest adaptations (not faked): no auction slide or auction/compare pages, no test-sample prices,
+discounts, ratings, deal countdown or notification badge count; R&L AI pill label unchanged (AI
+baseline is owner-protected). Not yet migrated: New Arrivals + fitting room, fashion info panel
+(serif title layout), desktop top navigation pills, scan button, and the other Test App views
+(market, compare, auction, wallet, orders, notifications, profile, ship) — they need real backends
+or a separate owner decision. Rollback: revert the merge commit (SW `rl-sw-v24`).
