@@ -263,3 +263,11 @@ Homepage moved onto the Test App's own markup and stylesheet (carousel, steps, c
 ## 2026-12-17 — Test App desktop top navigation + box scanner
 
 Desktop top navigation pills (≥64rem, same five real routes as the bottom bar) and the box scanner (camera/typed code → existing `/track?id=`), plus a 3 px overflow fix on `/contact` at 320 px. Details: [test-app-transfer-2026.md](../redesign/test-app-transfer-2026.md). Local gate: typecheck clean, lint 0 errors on changed files, `npm test` 557/557, production build OK, local Chromium check 20/20 (no horizontal overflow on /, /market, /track, /stores/request, /account, /contact at 320–1440 px in ckb/en/ar; topnav visible only ≥1024 px with 5 links; scanner typed-code path opens /track). Not run locally: WebKit (no browser in sandbox). Layout lock in CI remains red from earlier design PRs (stale baselines/old header constants) — see I-7 notes; not caused by this change.
+
+## 2026-12-17 — Layout lock aligned with the Test App design; regressions fixed
+
+Layout lock had been red since #194 (16 Dec) because its geometry and baselines still described the old reference home. Branch `claude/layout-lock-test-app`:
+- **Real regressions fixed:** Bring For Me inputs/submit disabled until hydration again (guard dropped by #194; a first submission could be lost); empty states centred again, as in the Test App, in every script; footer links back to 44 px touch targets; footer clears the opaque bottom wrapper (8 px of the last line was hidden); header column = Test App `.wrap` (1180 px, 16 px), so header, search pill and content share one edge.
+- **Tests updated to the approved design, same intent:** header row 54/62 px, bottom bar 8 px above the edge (#206), desktop journey via the Test App top navigation, header search selector, homepage/header/AI/edge checks on the Test App structure (order, honesty, reachability, edges, touch targets), quote expectations with the Cologne default origin (#194), shared footer on store discovery. Hero-silk specs skipped with reason (silk hero not on the Test App home since #209; they hung the WebGL step).
+- **Baselines:** all 366 re-rendered in the official image (dispatch run 50168784517: 705 passed, 1 flaky, 0 failed, WebGL step green) and reviewed.
+- Local gate: typecheck, eslint 0 errors, `npm test` 557/557, Chromium layout 457/457.
