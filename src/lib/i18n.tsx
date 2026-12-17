@@ -62,7 +62,8 @@ export function I18nProvider({
     (next: Lang) => {
       // Apply immediately (no reload needed), then mirror the choice in the URL for reloads/crawlers.
       setLangState(next);
-      if (catalog[next]) setCopy(catalog[next]);
+      const cached = catalog[next];
+      if (cached) setCopy(cached);
       void loadCopy(next).then((loaded) => {
         setCopy(loaded);
         setLangState(next);
