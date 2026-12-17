@@ -110,7 +110,7 @@ export function SiteHeader({
   ];
   return (
     <>
-      {announce && !reference ? (
+      {false && announce && !reference ? (
         <section className="rl-announcement" aria-labelledby="rl-announcement-text">
           <div className="page rl-announcement-inner">
             <p id="rl-announcement-text">{c.announcement}</p>
@@ -128,7 +128,7 @@ export function SiteHeader({
           </div>
         </section>
       ) : null}
-      {reference ? (
+      {true ? (
         // Reference homepage header: five controls in the reference's physical order (logo,
         // language, search, R&L AI, menu). The row is isolated as LTR so the order never mirrors.
         <header
@@ -154,7 +154,7 @@ export function SiteHeader({
               <Icon as={Headphones} />
             </Link>
             <Link to="/" className="rl-ref-brand" aria-label={t.nav.home}>
-              <img src="/rl-mark-168.webp" alt="R&L" width={72} height={48} decoding="async" fetchPriority="high" />
+              <img src="/rl-mark-168.webp" alt="R&L" width={96} height={64} decoding="async" fetchPriority="high" />
             </Link>
             <div className="rl-ref-lang">
               <HeaderLangPicker lang={lang} setLang={setLang} title={rc.language} />
