@@ -258,3 +258,5 @@ Checks: focused CRM/i18n tests 27/27; full `npm test` 547 passed, 0 failed; `npm
 ## 2026-12-17 — Test App home migration, step 2
 
 Homepage moved onto the Test App's own markup and stylesheet (carousel, steps, categories, store cards, brand offers), header in Test App order, fashion rails men → women → kids with the Test App's women's/kids' photos. Real data only. Details, exclusions and what remains: [test-app-transfer-2026.md](../redesign/test-app-transfer-2026.md). Release status: see PR and deployments.md.
+
+- 2026-12-17: home fashion rails (men/women/children) rebuilt as video-matched hanging rails; see decisions.md.

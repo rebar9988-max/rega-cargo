@@ -5,6 +5,7 @@
 @import "./styles/ref-home.css";
 @import "./styles/coverflow.css";
 @import "./styles/glass-2026.css";
+@import "./styles/hanging-rail.css";
 /* Match the Latin fallback to the existing Inter metrics while its file loads.
    Primary font files, final typography and line-height tokens are unchanged. */
 @font-face {
