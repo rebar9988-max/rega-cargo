@@ -1,7 +1,8 @@
 /* R&L service worker: offline-capable app shell for slow mobile networks.
  *
- * - Pages (public routes only): network first; if the network is slower than
- *   NAV_TIMEOUT_MS, or offline, serve the last good copy; else /offline.html.
+ * - Pages (public routes only): network first, always. The cached copy is
+ *   served only when the network fails (offline), never raced against a slow
+ *   network, so a new release reaches phones on the next visit.
  * - /assets/* (content-hashed, immutable): cache first.
  * - Images, fonts, logos: stale-while-revalidate.
  * - NEVER cached: non-GET, cross-origin, /api/* (auth, AI), /_serverFn/*,
@@ -10,11 +11,10 @@
  * takes over immediately; pages stay network first, so nobody gets stuck.
  * Kill switch: replace this file with one that calls self.registration.unregister().
  */
-const VERSION = "rl-sw-v17"; // Calm Luxury 3D Liquid Glass 2026 redesign
+const VERSION = "rl-sw-v18"; // Calm Luxury 3D Liquid Glass 2026 redesign
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const STATIC = `${VERSION}-static`;
-const NAV_TIMEOUT_MS = 3500;
 const OFFLINE = "/offline"; // assets serve /offline.html at /offline (307 otherwise)
 const PRECACHE = ["/", OFFLINE, "/rl-mark-168.webp", "/favicon.png?v=7"];
 const PUBLIC_PAGES = /^\/(?:|quote|track|stores|contact|customs|ai)\/?$/;
@@ -98,16 +98,12 @@ async function page(event, url) {
       () => undefined,
     ),
   );
-  const cached = key ? await clean(await cache.match(key)) : undefined;
-  if (!cached) {
-    try {
-      return await network;
-    } catch {
-      return (await clean(await cache.match(OFFLINE))) || Response.error();
-    }
+  try {
+    return await network;
+  } catch {
+    const cached = key ? await clean(await cache.match(key)) : undefined;
+    return cached || (await clean(await cache.match(OFFLINE))) || Response.error();
   }
-  const timeout = new Promise((resolve) => setTimeout(() => resolve(cached), NAV_TIMEOUT_MS));
-  return Promise.race([network.catch(() => cached), timeout]);
 }
 
 async function cacheFirst(request, cacheName) {
