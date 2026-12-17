@@ -13,13 +13,13 @@
 .rl-ref-header {
   --ref-header-h: 4rem;
   --ref-pad: 1rem;
-  --ref-red-deep: #970204;
-  --ref-red-hi: #e0141f;
+  --ref-red-deep: #8a0205;
+  --ref-red-hi: #f01820;
   --ref-red-text: var(--rl-accent);
   --ref-card: var(--rl-surface);
   --ref-card-shadow: 0 4px 22px rgb(0 0 0 / 0.055);
   --ref-radius: var(--rl-radius-card);
-  --ref-pill: #fde6e8;
+  --ref-pill: #f5f5f5;
   --ref-font: "Vazirmatn", "Inter RL", var(--rl-font-body);
   font-family: var(--ref-font);
 }
@@ -43,7 +43,7 @@
   z-index: 40;
   background:
     radial-gradient(ellipse 40% 140% at 85% -20%, rgb(255 255 255 / 0.14), transparent 70%),
-    linear-gradient(100deg, #9a0305 0%, #8f0204 55%, #a30308 82%, #960204 100%);
+    linear-gradient(100deg, #c40308 0%, #8a0205 55%, #c40308 82%, #8a0205 100%);
   border-end-start-radius: 1.5rem;
   border-end-end-radius: 1.5rem;
   box-shadow: 0 6px 18px rgb(120 0 6 / 0.28);
@@ -163,7 +163,7 @@
   padding-inline: 0.5rem 0.625rem;
   border-radius: 999rem;
   border: 1px solid rgb(255 255 255 / 0.45);
-  background: linear-gradient(180deg, #e4121b 0%, #b30208 100%);
+  background: linear-gradient(180deg, #f01820 0%, #8a0205 100%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.35),
     0 2px 8px rgb(0 0 0 / 0.25);
@@ -382,7 +382,7 @@
 }
 .rl-ref-btn[data-variant="primary"] {
   color: #fff;
-  background: linear-gradient(180deg, #f10208 0%, #d70208 100%);
+  background: linear-gradient(180deg, #f01820 0%, #c40308 100%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.25),
     0 6px 14px rgb(200 0 10 / 0.3);
@@ -709,7 +709,7 @@
   transition: background-color 150ms ease;
 }
 .rl-ref-cart:hover {
-  background: #fbd2d6;
+  background: #e5e5e5;
 }
 .rl-ref-cart svg {
   inline-size: 1.375rem;
@@ -804,7 +804,7 @@
 }
 .rl-ref-banner-bring {
   color: #fff;
-  background: linear-gradient(95deg, #960203 0%, #b70308 40%, #d6101a 100%);
+  background: linear-gradient(95deg, #8a0205 0%, #c40308 40%, #f01820 100%);
 }
 .rl-ref-banner-bring > img {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%);

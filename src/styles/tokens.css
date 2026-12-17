@@ -9,7 +9,7 @@
      fixed, not themed, because it always sits on white inside the red card (7:1). */
   --rl-hero-card: var(--rl-brand);
   --rl-on-hero: #ffffff;
-  --rl-hero-ink: #b80000;
+  --rl-hero-ink: #c40308;
   --rl-track-icon: 3.5rem;
   --rl-logo-width: 7rem;
   --rl-logo-height: 2.5rem;
@@ -36,24 +36,24 @@
   --rl-hero-title-size: var(--text-4xl);
   color-scheme: light;
   /* Brand red sampled from the official logo background (#DD0303). White on it is 5.1:1. */
-  --rl-brand: #dd0303;
-  --rl-paper: #fbfaf7;
+  --rl-brand: #c40308;
+  --rl-paper: #ffffff;
   --rl-surface: #ffffff;
-  --rl-raised: #f4f4f5;
-  --rl-ink: #171717;
-  --rl-muted: #52525b;
-  --rl-line: #e4e4e7;
-  --rl-control-line: #8a8a93;
+  --rl-raised: #f5f5f5;
+  --rl-ink: #111111;
+  --rl-muted: #525252;
+  --rl-line: #e5e5e5;
+  --rl-control-line: #8a8a8a;
   /* Red text, links and focus rings: one step darker than the logo for small text contrast. */
-  --rl-accent: #b80000;
+  --rl-accent: #c40308;
   --rl-action: var(--rl-brand);
-  --rl-action-hover: #c40202;
-  --rl-action-active: #a80000;
+  --rl-action-hover: #f01820;
+  --rl-action-active: #8a0205;
   --rl-on-action: #ffffff;
-  --rl-soft-accent: #fdecec;
-  --rl-danger: #b42318;
-  --rl-success: #2f6046;
-  --rl-overlay: rgb(17 17 19 / 0.55);
+  --rl-soft-accent: #f5f5f5;
+  --rl-danger: #8a0205;
+  --rl-success: #404040;
+  --rl-overlay: rgb(17 17 17 / 0.55);
   --rl-logo-paper: #ffffff;
   --rl-space-0: 0;
   --rl-space-1: 0.5rem;
@@ -118,13 +118,13 @@
   --rl-muted: #b4b4bb;
   --rl-line: #3a3a3f;
   --rl-control-line: #7a7a83;
-  --rl-accent: #ff9b94;
+  --rl-accent: #f01820;
   --rl-action: var(--rl-brand);
-  --rl-action-hover: #c40202;
-  --rl-action-active: #a80000;
-  --rl-soft-accent: #3a1d1d;
-  --rl-danger: #ff9b94;
-  --rl-success: #a2d7b5;
+  --rl-action-hover: #f01820;
+  --rl-action-active: #8a0205;
+  --rl-soft-accent: #2c2c2c;
+  --rl-danger: #f01820;
+  --rl-success: #d4d4d4;
   --rl-shadow-sm: 0 2px 8px rgb(0 0 0 / 0.24);
   --rl-shadow-lg: 0 16px 48px rgb(0 0 0 / 0.4);
   --rl-button-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.28);
