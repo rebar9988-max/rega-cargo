@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { modelInfoExampleVisible } from "@/lib/model-info-api";
 import {
   MODEL_SIZES,
   formatMeasure,
@@ -162,6 +163,7 @@ export function ModelInfoPreview() {
           {t.previewTitle}
         </h2>
         <p className="mt-1 text-sm text-muted">{t.previewNote}</p>
+        <p className="mt-1 text-sm text-muted">{t.exampleToggleNote}</p>
       </div>
       <p className="m-0 text-xs font-semibold tracking-wide text-muted uppercase">{t.previewExample}</p>
       <div className="max-w-xl">
@@ -174,6 +176,63 @@ export function ModelInfoPreview() {
             hipCm: 94,
             weightKg: 58,
             wearsSize: "S",
+            photo: null,
+          }}
+        />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Public, clearly labelled EXAMPLE of the model-information card on the
+ * homepage under the fashion rails (owner request 2026-12-17), so customers
+ * see the feature before real products carry model data. Example values
+ * only, never attached to a real product. Owner hides it in /dr price
+ * control via the `model_info.example_card` setting (default on).
+ */
+export function ModelInfoExample() {
+  const { lang } = useI18n();
+  const t = modelInfoCopy(lang);
+  const [show, setShow] = useState(true);
+  useEffect(() => {
+    let live = true;
+    modelInfoExampleVisible()
+      .then((result) => {
+        if (live && result && result.show === false) setShow(false);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!show) return null;
+  return (
+    <section aria-labelledby="model-info-example-title" className="flex flex-col gap-3 py-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 id="model-info-example-title" dir="auto" className="m-0 text-lg leading-tight font-bold">
+          {t.title}
+        </h2>
+        <span
+          className="rounded-full px-3 py-1 text-xs font-bold text-white"
+          style={{ background: "#c40308" }}
+        >
+          {t.exampleBadge}
+        </span>
+      </div>
+      <p dir="auto" className="m-0 text-sm text-muted">
+        {t.exampleNote}
+      </p>
+      <div className="max-w-xl">
+        <ModelInfoCard
+          model={{
+            name: t.exampleBadge,
+            heightCm: 172,
+            bustCm: 88,
+            waistCm: 68,
+            hipCm: 96,
+            weightKg: 60,
+            wearsSize: "M",
             photo: null,
           }}
         />

@@ -154,6 +154,16 @@ for (const c of CATEGORIES) {
   }
 }
 
+add({
+  key: "model_info.example_card",
+  group: "display",
+  label: "Example model-information card on the homepage (on = show the labelled example, off = hide it)",
+  unit: "enum",
+  kind: "enum",
+  values: ["on", "off"],
+  default: "on",
+});
+
 export const SETTING_DEFS: readonly SettingDef[] = defs;
 const BY_KEY = new Map(defs.map((d) => [d.key, d]));
 export const SETTING_KEYS: ReadonlySet<string> = new Set(BY_KEY.keys());

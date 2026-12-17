@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { cloneElement, useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { GarmentRail } from "./garment-rail";
+import { ModelInfoExample } from "./model-info-card";
 import { responsiveImage } from "@/lib/images";
 import { useI18n } from "@/lib/i18n";
 import { refHomeCopy } from "@/lib/ref-home-copy";
@@ -316,6 +317,7 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
       <GarmentRail />
 
       <div className="wrap">
+        <ModelInfoExample />
         <div className="sec">
           <div className="sec-head cat-head">
             <div>
