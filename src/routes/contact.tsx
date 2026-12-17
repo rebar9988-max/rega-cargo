@@ -27,7 +27,7 @@ function ContactPage() {
       <div className="page flex flex-col items-start gap-6 py-10 md:py-16">
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="group flex max-w-xl items-center gap-4 rounded-3xl border border-line bg-surface p-5 transition-colors hover:border-pine md:p-6"
+          className="group flex min-w-0 max-w-[min(36rem,100%)] items-center gap-4 rounded-3xl border border-line bg-surface p-5 transition-colors hover:border-pine md:p-6"
         >
           <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-pine text-pine-ink">
             <Mail className="size-6" aria-hidden="true" />
