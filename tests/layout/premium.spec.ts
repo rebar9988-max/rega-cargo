@@ -299,10 +299,7 @@ test("reference homepage: five header controls in the reference's physical order
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow, lang).toBe(0);
     // The logo is the owner's artwork, only keyed onto the red header.
-    await expect(row.locator(".rl-ref-brand img")).toHaveAttribute(
-      "src",
-      "/rl-mark-168.webp",
-    );
+    await expect(row.locator(".rl-ref-brand img")).toHaveAttribute("src", "/rl-mark-168.webp");
     // The five-tab bottom navigation is present on the homepage too: fixed to the viewport
     // bottom on phones and tablets, hidden from 1024px up (desktop is unchanged).
     const bar = page.locator('[data-layout="bottom-bar"]');
@@ -311,7 +308,10 @@ test("reference homepage: five header controls in the reference's physical order
     if (page.viewportSize()!.width < 1024) {
       await expect(bar, lang).toBeVisible();
       const box = (await bar.boundingBox())!;
-      expect(Math.abs(page.viewportSize()!.height - (box.y + box.height) - 8), lang).toBeLessThanOrEqual(2);
+      expect(
+        Math.abs(page.viewportSize()!.height - (box.y + box.height) - 8),
+        lang,
+      ).toBeLessThanOrEqual(2);
     } else {
       await expect(bar, lang).toBeHidden();
     }
@@ -333,8 +333,19 @@ test("reference homepage: sections, honest content and every service reachable",
   await expect(home.locator('a[href^="/market"]').first()).toBeAttached();
   await expect(home.locator('a[href^="/stores/request"]').first()).toBeAttached();
   await expect(home.locator('a[href^="/track"]').first()).toBeAttached();
-  // No invented commerce: no currency amounts, discounts or ratings in the page body.
-  const body = (await home.innerText()).replace(/\s+/g, " ");
+  // No invented commerce: no currency amounts, discounts or ratings in the page body. The one
+  // exception is the AI model showcase (#217/#218), which must carry its "example" label.
+  const example = home.locator('section[aria-labelledby="model-info-example-title"]');
+  if (await example.count()) await expect(example).toContainText("نموونە");
+  const body = (
+    await home.evaluate((el) => {
+      const copy = el.cloneNode(true) as HTMLElement;
+      copy
+        .querySelectorAll('section[aria-labelledby="model-info-example-title"]')
+        .forEach((n) => n.remove());
+      return copy.textContent ?? "";
+    })
+  ).replace(/\s+/g, " ");
   expect(body).not.toMatch(/[€$]\s?\d|\d\s?(€|%)|★/);
   // Category tiles open real catalogue views.
   await home.locator('a[href*="cat=electronics"][href*="sub=smartphones"]').first().click();
@@ -470,9 +481,9 @@ test("accessibility: every homepage landmark is named and all page text sits in 
     await expect(bar).toHaveAttribute("aria-labelledby", "rl-announcement-text");
     await expect(bar.locator("#rl-announcement-text")).toBeVisible();
   }
-  // Every section of the Test App home is named (the three fashion rails).
+  // Every section of the Test App home is named (fashion rails, showcase, …).
   const sections = page.locator("main .ta-home section");
-  await expect(sections).toHaveCount(3);
+  expect(await sections.count()).toBeGreaterThanOrEqual(3);
   for (const section of await sections.all())
     expect(
       (await section.getAttribute("aria-label")) ?? (await section.getAttribute("aria-labelledby")),
