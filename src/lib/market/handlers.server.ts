@@ -211,7 +211,13 @@ export async function listProducts(input: ListInput) {
       select o.product_id,
              min(o.price_iqd + o.shipping_iqd) filter (where o.stock <> 'out') as lowest,
              count(*)::int as offer_count,
-             bool_or(o.stock <> 'out') as available
+             bool_or(o.stock <> 'out') as available,
+             (array_agg(coalesce(o.merchant_name, '') order by (o.stock = 'out'), o.price_iqd + o.shipping_iqd))[1] as merchant,
+             (array_agg(coalesce(o.currency, 'IQD') order by (o.stock = 'out'), o.price_iqd + o.shipping_iqd))[1] as currency,
+             (array_agg(o.price_value order by (o.stock = 'out'), o.price_iqd + o.shipping_iqd))[1] as price_value,
+             (array_agg(o.shipping_value order by (o.stock = 'out'), o.price_iqd + o.shipping_iqd))[1] as shipping_value,
+             (array_agg(coalesce(o.variant, '') order by (o.stock = 'out'), o.price_iqd + o.shipping_iqd))[1] as variant,
+             (array_agg(o.price_checked_at order by (o.stock = 'out'), o.price_iqd + o.shipping_iqd))[1] as price_checked_at
       from offers o
       join lateral (select display_name, city from user_roles where user_id = o.seller_id and role in ('seller', 'super_admin') and status = 'approved' order by (role = 'seller') desc limit 1) r on true
       where o.status = 'approved'
@@ -219,7 +225,7 @@ export async function listProducts(input: ListInput) {
     )
     select p.slug, p.name_ku, p.name_en, p.brand, p.image, p.category_id, p.created_at,
            c.name_ku as category_ku, c.name_en as category_en,
-           l.lowest, l.offer_count, l.available,
+           l.lowest, l.offer_count, l.available, l.merchant, l.currency, l.price_value, l.shipping_value, l.variant, l.price_checked_at,
            count(*) over()::int as total_count
     from products p
     join categories c on c.id = p.category_id and c.archived_at is null
@@ -269,6 +275,12 @@ export async function listProducts(input: ListInput) {
       categoryId: String(row.category_id),
       lowest: row.lowest == null ? null : Number(row.lowest),
       offerCount: Number(row.offer_count ?? 0),
+      merchant: row.merchant ? String(row.merchant) : "",
+      currency: row.currency ? String(row.currency) : "IQD",
+      priceValue: row.price_value == null ? null : Number(row.price_value),
+      shippingValue: row.shipping_value == null ? null : Number(row.shipping_value),
+      variant: row.variant ? String(row.variant) : "",
+      priceCheckedAt: row.price_checked_at ? String(row.price_checked_at) : null,
     })),
     page,
     pages: Math.max(1, Math.ceil(total / PAGE)),
@@ -297,6 +309,8 @@ export async function getProduct(slug: string, userId: string | null) {
   if (verdict.decision === "block") throw new MarketError("notfound");
   const raw = await sql<Record<string, unknown>>`
     select o.id, o.price_iqd, o.shipping_iqd, o.stock, o.contact, o.seller_id, o.updated_at,
+           o.currency, o.price_value, o.shipping_value, o.merchant_name, o.product_url,
+           o.variant, o.source_provider, o.price_checked_at,
            coalesce(r.display_name, o.seller_id) as seller_name, r.city
     from offers o
     join lateral (select display_name, city from user_roles where user_id = o.seller_id and role in ('seller', 'super_admin') and status = 'approved' order by (role = 'seller') desc limit 1) r on true
@@ -311,6 +325,14 @@ export async function getProduct(slug: string, userId: string | null) {
       sellerId: String(row.seller_id),
       sellerName: String(row.seller_name),
       city: row.city ? String(row.city) : "",
+      currency: row.currency ? String(row.currency) : "IQD",
+      priceValue: row.price_value == null ? null : Number(row.price_value),
+      shippingValue: row.shipping_value == null ? null : Number(row.shipping_value),
+      merchant: row.merchant_name ? String(row.merchant_name) : "",
+      productUrl: row.product_url ? String(row.product_url) : "",
+      variant: row.variant ? String(row.variant) : "",
+      sourceProvider: row.source_provider ? String(row.source_provider) : "",
+      priceCheckedAt: row.price_checked_at ? String(row.price_checked_at) : null,
       total: 0,
     })),
   );
