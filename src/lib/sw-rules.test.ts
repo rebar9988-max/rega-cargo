@@ -11,3 +11,20 @@ test("service worker does not cache market or saved views and clears pages on si
   assert.match(sw, /rl-sign-out/);
   assert.match(sw, /params\.has\("saved"\)/);
 });
+
+test("web app manifest is installable with shortcuts and maskable icon", () => {
+  const manifest = JSON.parse(
+    readFileSync(new URL("../../public/manifest.webmanifest", import.meta.url), "utf8"),
+  );
+  assert.equal(manifest.short_name, "R&L");
+  assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.scope, "/");
+  assert.ok(manifest.start_url.startsWith("/"));
+  assert.ok(manifest.icons.some((i) => i.sizes === "192x192" && i.purpose === "any"));
+  assert.ok(manifest.icons.some((i) => i.sizes === "512x512" && i.purpose === "any"));
+  assert.ok(manifest.icons.some((i) => i.purpose === "maskable"));
+  assert.deepEqual(
+    manifest.shortcuts.map((s) => s.url.split("?")[0]),
+    ["/market", "/request", "/track", "/account"],
+  );
+});

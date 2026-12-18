@@ -46,3 +46,8 @@
   cache-control: no-cache
 /offline.html
   cache-control: public, max-age=3600
+
+/manifest.webmanifest
+  cache-control: public, max-age=3600
+/icon-maskable.svg
+  cache-control: public, max-age=86400, stale-while-revalidate=604800

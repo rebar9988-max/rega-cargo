@@ -14,6 +14,7 @@ import { LAYOUT_DIR, langMeta } from "@/lib/langs";
 import { rlAiEnabled } from "@/lib/ai/flag";
 import { productLinkEnabled } from "@/lib/product-link/flag";
 import { ServiceWorkerSetup } from "@/components/sw-setup";
+import { PwaInstallCard } from "@/components/pwa-install";
 import { NotFound } from "@/components/not-found";
 import "../styles.css";
 
@@ -40,6 +41,10 @@ export const Route = createRootRoute({
       { property: "og:image", content: "/og.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "apple-mobile-web-app-title", content: "R&L" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "application-name", content: "R&L" },
     ],
     scripts: [
       {
@@ -98,6 +103,7 @@ function RootDocument() {
               localeExplicit={localeExplicit}
             >
               <Outlet />
+              <PwaInstallCard />
             </I18nProvider>
           </ThemeProvider>
         </AuthProvider>

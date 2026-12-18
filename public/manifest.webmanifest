@@ -1,15 +1,52 @@
 {
-  "name": "R&L Cargo",
+  "name": "R&L — بازاڕ و گەیاندن",
   "short_name": "R&L",
+  "description": "R&L — Marketplace and delivery between Europe, Kurdistan and Iraq. بازاڕ و گەیاندن لە نێوان ئەوروپا و کوردستان و عێراق.",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f5f3",
-  "theme_color": "#f4f4f4",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "lang": "ckb",
+  "dir": "rtl",
+  "background_color": "#ffffff",
+  "theme_color": "#c40308",
+  "categories": ["shopping", "business"],
   "icons": [
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "بازاڕ",
+      "short_name": "بازاڕ",
+      "description": "Marketplace",
+      "url": "/market?source=pwa-shortcut",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "کاڵام بۆ بهێنەوە",
+      "short_name": "کاڵام بۆ بهێنەوە",
+      "description": "Bring For Me",
+      "url": "/request?source=pwa-shortcut",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "شوێنپێکردن",
+      "short_name": "شوێنپێکردن",
+      "description": "Tracking",
+      "url": "/track?source=pwa-shortcut",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "هەژمار",
+      "short_name": "هەژمار",
+      "description": "Account",
+      "url": "/account?source=pwa-shortcut",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }
