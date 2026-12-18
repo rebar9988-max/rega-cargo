@@ -206,7 +206,9 @@ export async function listProducts(input: ListInput) {
   const rules = await complianceRules(sql);
   // Compliance: a query with a prohibited word returns nothing (no suggestion, no correction).
   const blockedQuery = q !== "" && isProhibitedQuery(q, rules);
-  const rows = await sql<Record<string, unknown>>`
+  let rows: Record<string, unknown>[];
+  try {
+  rows = await sql<Record<string, unknown>>`
     with live as (
       select o.product_id,
              min(o.price_iqd + o.shipping_iqd) filter (where o.stock <> 'out') as lowest,
@@ -241,6 +243,38 @@ export async function listProducts(input: ListInput) {
     order by case when ${sort} = 'new' then extract(epoch from p.created_at) end desc nulls last,
              l.lowest asc nulls last, p.name_en asc
     limit ${PAGE} offset ${offset}`;
+  } catch {
+    // Migration 0024 not applied yet in this environment: serve the catalogue without merchant fields.
+  rows = await sql<Record<string, unknown>>`
+    with live as (
+      select o.product_id,
+             min(o.price_iqd + o.shipping_iqd) filter (where o.stock <> 'out') as lowest,
+             count(*)::int as offer_count,
+             bool_or(o.stock <> 'out') as available
+      from offers o
+      join lateral (select display_name, city from user_roles where user_id = o.seller_id and role in ('seller', 'super_admin') and status = 'approved' order by (role = 'seller') desc limit 1) r on true
+      where o.status = 'approved'
+      group by o.product_id
+    )
+    select p.slug, p.name_ku, p.name_en, p.brand, p.image, p.category_id, p.created_at,
+           c.name_ku as category_ku, c.name_en as category_en,
+           l.lowest, l.offer_count, l.available, '' as merchant, 'IQD' as currency, null as price_value, null as shipping_value, '' as variant, null as price_checked_at,
+           count(*) over()::int as total_count
+    from products p
+    join categories c on c.id = p.category_id and c.archived_at is null
+    left join live l on l.product_id = p.id
+    where p.status = 'approved' and p.compliance_status = 'ok'
+      and (${pattern}::text is null or p.name_ku ilike ${pattern} escape '\\' or p.name_en ilike ${pattern} escape '\\' or p.brand ilike ${pattern} escape '\\')
+      and (${category} = '' or p.category_id = ${category})
+      and (${brand} = '' or p.brand = ${brand})
+      and (${min}::int is null or l.lowest >= ${min})
+      and (${max}::int is null or l.lowest <= ${max})
+      and (${stock} = '' or l.available)
+      and (${saved} = false or exists (select 1 from favorites f where f.product_id = p.id and f.user_id = ${input.userId ?? ""}))
+    order by case when ${sort} = 'new' then extract(epoch from p.created_at) end desc nulls last,
+             l.lowest asc nulls last, p.name_en asc
+    limit ${PAGE} offset ${offset}`;
+  }
   // Defence in depth: rows that now clearly match a rule (e.g. written before a keyword was added) never show.
   const visible = blockedQuery
     ? []
@@ -307,7 +341,9 @@ export async function getProduct(slug: string, userId: string | null) {
   });
   // An admin may have cleared a review-level match; a clear match never shows.
   if (verdict.decision === "block") throw new MarketError("notfound");
-  const raw = await sql<Record<string, unknown>>`
+  let raw: Record<string, unknown>[];
+  try {
+  raw = await sql<Record<string, unknown>>`
     select o.id, o.price_iqd, o.shipping_iqd, o.stock, o.contact, o.seller_id, o.updated_at,
            o.currency, o.price_value, o.shipping_value, o.merchant_name, o.product_url,
            o.variant, o.source_provider, o.price_checked_at,
@@ -315,6 +351,16 @@ export async function getProduct(slug: string, userId: string | null) {
     from offers o
     join lateral (select display_name, city from user_roles where user_id = o.seller_id and role in ('seller', 'super_admin') and status = 'approved' order by (role = 'seller') desc limit 1) r on true
     where o.product_id = ${product.id} and o.status = 'approved'`;
+  } catch {
+  raw = await sql<Record<string, unknown>>`
+    select o.id, o.price_iqd, o.shipping_iqd, o.stock, o.contact, o.seller_id, o.updated_at,
+           'IQD' as currency, null as price_value, null as shipping_value, null as merchant_name,
+           null as product_url, null as variant, null as source_provider, null as price_checked_at,
+           coalesce(r.display_name, o.seller_id) as seller_name, r.city
+    from offers o
+    join lateral (select display_name, city from user_roles where user_id = o.seller_id and role in ('seller', 'super_admin') and status = 'approved' order by (role = 'seller') desc limit 1) r on true
+    where o.product_id = ${product.id} and o.status = 'approved'`;
+  }
   const offers = rankOffers(
     raw.map((row) => ({
       id: String(row.id),
