@@ -12,6 +12,8 @@
 # Cloudflare Workers static-assets headers (merged with the /assets/* rule
 # Nitro generates). Image URLs are not content-hashed, so changed artwork must
 # ship under a new file name (e.g. *-640.webp, rl-mark-168.webp).
+/ta/ai-model-*
+  cache-control: public, max-age=2592000, stale-while-revalidate=604800
 /bazaar/*
   cache-control: public, max-age=2592000, stale-while-revalidate=604800
 /rl-mark-168.webp
