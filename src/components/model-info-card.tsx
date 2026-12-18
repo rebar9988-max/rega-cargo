@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { AI_MODEL_1, AI_MODEL_2, AI_MODEL_3 } from "@/lib/model-showcase-data";
+import { useEffect, useId, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { modelInfoExampleVisible } from "@/lib/model-info-api";
 import {
@@ -21,6 +20,10 @@ import {
 } from "@/lib/model-info";
 
 const STORAGE_KEY = "rl-customer-measurements";
+/** AI example photos: static WebP files (480x502), not inlined in the JS bundle. */
+const AI_MODEL_1 = "/ta/ai-model-1.webp";
+const AI_MODEL_2 = "/ta/ai-model-2.webp";
+const AI_MODEL_3 = "/ta/ai-model-3.webp";
 const RED = "#c40308";
 /**
  * Inline grids: the homepage stylesheet (`.ta-home .grid`) turns every `.grid`
@@ -82,21 +85,23 @@ function UnitToggle({
   value,
   onChange,
   label,
+  compact = false,
 }: {
   options: Array<{ label: string; value: boolean }>;
   value: boolean;
   onChange: (next: boolean) => void;
   label: string;
+  compact?: boolean;
 }) {
   return (
-    <div className="flex shrink-0 overflow-hidden rounded-full border border-line text-sm font-bold" role="group" aria-label={label}>
+    <div className={`flex shrink-0 overflow-hidden rounded-full border border-line font-bold ${compact ? "text-xs" : "text-sm"}`} role="group" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.label}
           type="button"
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
-          className="min-h-10 px-3"
+          className={compact ? "min-h-8 px-2.5" : "min-h-10 px-3"}
           style={value === option.value ? { background: RED, color: "#ffffff" } : { background: "transparent" }}
         >
           <bdi dir="ltr">{option.label}</bdi>
@@ -147,15 +152,15 @@ function ModelStrip({
   const t = modelInfoCopy(lang);
   const facts = bodyFacts(body, imperial, t);
   return (
-    <div className="rounded-2xl bg-paper p-3">
-      <div className="flex items-center gap-3">
-        <ModelAvatar photo={photo} name={name} />
+    <div className="rounded-2xl bg-paper p-2.5">
+      <div className="flex items-center gap-2.5">
+        <ModelAvatar photo={photo} name={name} size="h-9 w-9" />
         <p dir="auto" className="m-0 min-w-0 flex-1 truncate text-sm font-bold">
           {name ?? t.title}
         </p>
         {wearsSize ? (
           <span
-            className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold whitespace-nowrap text-white"
+            className="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap text-white"
             style={{ background: RED }}
           >
             {t.wears}
@@ -166,7 +171,7 @@ function ModelStrip({
         ) : null}
       </div>
       {facts.length > 0 ? (
-        <dl className="m-0 mt-2.5 flex flex-wrap gap-x-5 gap-y-2">
+        <dl className="m-0 mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
           {facts.map((fact) => (
             <div key={fact.label} className="min-w-0">
               <dt dir="auto" className="text-xs font-medium text-muted">
@@ -197,10 +202,22 @@ function SizeRow({
   const t = modelInfoCopy(lang);
   return (
     <div>
-      <p dir="auto" className="m-0 mb-2 text-sm font-bold">
-        {t.size}
-      </p>
-      <div className="gap-2" style={gridCols(5)} role="group" aria-label={t.size}>
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <p dir="auto" className="m-0 text-sm font-bold">
+          {t.size}
+        </p>
+        {modelSize ? (
+          <p dir="auto" className="m-0 text-xs text-muted">
+            <span
+              aria-hidden="true"
+              className="me-1 inline-block h-2 w-2 rounded-full align-middle"
+              style={{ background: RED }}
+            />
+            {t.modelSize}: <bdi dir="ltr">{modelSize}</bdi>
+          </p>
+        ) : null}
+      </div>
+      <div className="gap-1.5" style={gridCols(5)} role="group" aria-label={t.size}>
         {MODEL_SIZES.map((option) => {
           const active = size === option;
           const isModel = modelSize === option;
@@ -211,7 +228,7 @@ function SizeRow({
               aria-pressed={active}
               aria-label={isModel ? `${option} · ${t.modelSize}` : option}
               onClick={() => onSelect(option)}
-              className="relative min-h-11 rounded-full border text-base font-bold"
+              className="relative min-h-10 rounded-full border text-sm font-bold"
               style={
                 active
                   ? { background: RED, borderColor: RED, color: "#ffffff" }
@@ -230,16 +247,6 @@ function SizeRow({
           );
         })}
       </div>
-      {modelSize ? (
-        <p dir="auto" className="m-0 mt-2 text-xs text-muted">
-          <span
-            aria-hidden="true"
-            className="me-1 inline-block h-2 w-2 rounded-full align-middle"
-            style={{ background: RED }}
-          />
-          {t.modelSize}: <bdi dir="ltr">{modelSize}</bdi>
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -278,7 +285,7 @@ function MeasureInput({
             setDraft(null);
             onValue(shown - step);
           }}
-          className="min-h-11 w-10 shrink-0 text-lg font-bold"
+          className="min-h-10 w-9 shrink-0 text-lg font-bold"
         >
           −
         </button>
@@ -310,7 +317,7 @@ function MeasureInput({
             setDraft(null);
             onValue(shown + step);
           }}
-          className="min-h-11 w-10 shrink-0 text-lg font-bold"
+          className="min-h-10 w-9 shrink-0 text-lg font-bold"
         >
           +
         </button>
@@ -344,6 +351,7 @@ function SizeFinder({
     hipCm: 96,
   };
   const [open, setOpen] = useState(false);
+  const panelId = useId();
   const [mine, setMine] = useState<CustomerMeasurements>(fallback);
   useEffect(() => {
     setMine((current) => loadMeasurements(current));
@@ -410,17 +418,29 @@ function SizeFinder({
       <button
         type="button"
         aria-expanded={open}
+        aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="flex min-h-11 w-full items-center justify-between rounded-full border px-4 text-sm font-bold"
+        className="flex min-h-10 w-full items-center justify-between rounded-full border px-4 text-sm font-bold"
         style={{ borderColor: RED, color: RED }}
       >
         <span dir="auto">{t.yourSize}</span>
-        <span aria-hidden="true" className="text-lg">
-          {open ? "−" : "+"}
-        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ transform: open ? "rotate(180deg)" : undefined }}
+        >
+          <path d="M3 6l5 5 5-5" />
+        </svg>
       </button>
       {open ? (
-        <div className="mt-3 flex flex-col gap-3">
+        <div id={panelId} className="mt-3 flex flex-col gap-3">
           <div className="gap-x-3 gap-y-2.5" style={gridCols(2)}>
             {fields.map((field) => {
               const [min, max] = MEASUREMENT_RANGES[field.key];
@@ -446,7 +466,7 @@ function SizeFinder({
               <button
                 type="button"
                 onClick={() => onApplySize(recommended)}
-                className="mt-0.5 min-h-11 rounded-full px-2 text-base font-bold text-white"
+                className="mt-0.5 min-h-10 rounded-full px-2 text-sm font-bold text-white"
                 style={{ background: RED }}
               >
                 <bdi dir="ltr">{recommended}</bdi> · {t.applyRecommended}
@@ -504,7 +524,7 @@ export function ModelInfoCard({ model }: { model: ModelInfo | null | undefined }
   if (!hasModelInfo(model)) return null;
 
   return (
-    <section aria-label={t.title} className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-4 shadow-sm">
+    <section aria-label={t.title} className="flex flex-col gap-3 rounded-3xl border border-line bg-surface p-3 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <h2 dir="auto" className="m-0 min-w-0 text-base leading-tight font-bold">
           {t.title}
@@ -521,7 +541,7 @@ export function ModelInfoCard({ model }: { model: ModelInfo | null | undefined }
       </div>
       <ModelStrip photo={model.photo} name={model.name} body={model} wearsSize={model.wearsSize} imperial={imperial} />
       <SizeRow size={size} modelSize={model.wearsSize} onSelect={setSize} />
-      <div className="border-t border-line pt-4">
+      <div className="border-t border-line pt-3">
         <SizeFinder
           model={{ heightCm: model.heightCm, weightKg: model.weightKg, wearsSize: model.wearsSize }}
           imperial={imperial}
@@ -628,7 +648,7 @@ export function ModelInfoExample() {
       <article className="overflow-hidden rounded-3xl border border-line bg-white text-black shadow-sm">
         <div
           className="relative"
-          style={{ background: "#f4f4f4" }}
+          style={{ background: "#f4f4f4", height: "clamp(17.5rem, 78vw, 21.875rem)" }}
           onTouchStart={(event) => {
             touchX.current = event.touches[0]?.clientX ?? null;
           }}
@@ -648,15 +668,15 @@ export function ModelInfoExample() {
             height={502}
             loading="lazy"
             decoding="async"
-            className="block h-auto w-full"
+            className="absolute inset-0 block h-full w-full object-contain"
           />
           <span
-            className="absolute start-2.5 top-2.5 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap text-white"
+            className="absolute start-2 top-2 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap text-white"
             style={{ background: RED }}
           >
             {t.aiBadge}
           </span>
-          <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5">
+          <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-1.5">
             {EXAMPLE_MODELS.map((entry, dot) => (
               <button
                 key={entry.heightCm}
@@ -664,9 +684,9 @@ export function ModelInfoExample() {
                 aria-label={`${t.aiBadge} ${dot + 1}`}
                 aria-pressed={dot === index}
                 onClick={() => go(dot)}
-                className="h-2 rounded-full border border-white/80"
+                className="h-1.5 rounded-full border border-white/80"
                 style={{
-                  width: dot === index ? 18 : 8,
+                  width: dot === index ? 16 : 6,
                   background: dot === index ? RED : "rgba(255,255,255,0.9)",
                 }}
               />
@@ -681,16 +701,16 @@ export function ModelInfoExample() {
               type="button"
               aria-label={arrow.label}
               onClick={() => go(arrow.next)}
-              className={`absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-lg font-bold shadow ${arrow.cls}`}
+              className={`absolute top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-base font-bold shadow ${arrow.cls}`}
             >
               <span aria-hidden="true">{arrow.label}</span>
             </button>
           ))}
         </div>
 
-        <div className="flex flex-col gap-4 p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
+        <div className="flex flex-col gap-3 p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5">
               <h3 dir="auto" className="m-0 text-base leading-snug font-bold">
                 {t.productTitle}
               </h3>
@@ -699,6 +719,7 @@ export function ModelInfoExample() {
               </p>
             </div>
             <UnitToggle
+              compact
               label="EU · US"
               value={us}
               onChange={setUs}
@@ -726,11 +747,11 @@ export function ModelInfoExample() {
             }}
           />
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <button
               type="button"
               onClick={() => setDemo(true)}
-              className="min-h-12 rounded-full text-base font-bold text-white"
+              className="min-h-11 rounded-full text-base font-bold text-white"
               style={{ background: RED }}
             >
               {t.addToCart} · <bdi dir="ltr">{size}</bdi>
@@ -740,14 +761,13 @@ export function ModelInfoExample() {
                 {t.demoNote}
               </p>
             ) : (
-              <ul dir="auto" className="m-0 flex list-none flex-col gap-0.5 p-0 text-xs font-medium">
-                <li>{t.deliveryLine}</li>
-                <li>{t.fabricLine}</li>
-              </ul>
+              <p dir="auto" className="m-0 text-xs font-medium text-muted">
+                {t.deliveryLine} · {t.fabricLine}
+              </p>
             )}
           </div>
 
-          <div className="border-t border-line pt-4">
+          <div className="border-t border-line pt-3">
             <SizeFinder
               model={{ heightCm: model.heightCm, weightKg: model.weightKg, wearsSize: model.wearsSize }}
               imperial={us}
