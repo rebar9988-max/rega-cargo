@@ -2,8 +2,8 @@
 export const LAYOUT = {
   headerHeight: 64,
   headerRow: { phone: 64, tablet: 64, laptop: 88 },
-  /** Reference homepage header (one row): 64px on phones, 98px from 768px. */
-  refHeaderRow: { phone: 64, tablet: 98, laptop: 98 },
+  /** Test App pill header row (owner-approved R&L Test App design, 2026-12-17): 54px on phones, 62px from 768px. */
+  refHeaderRow: { phone: 54, tablet: 62, laptop: 62 },
   catalogueColumns: { phone: 2, tablet: 3, laptop: 3 },
   /** European stores directory cards are compact: one more column beside the filter sidebar. */
   storeColumns: { phone: 2, tablet: 3, laptop: 4 },
@@ -83,9 +83,10 @@ export function measureLayout(args: { bp: Bp; layout: typeof LAYOUT; sheet: bool
     const r = bar.getBoundingClientRect();
     if (Math.abs(r.height - layout.bottomBarHeight) > 0.5)
       out.push(`bottom bar height ${px(r.height)} != ${layout.bottomBarHeight}`);
-    // Floating glass bottom navigation (Glass 2026): inset 12px from the viewport edges.
-    if (Math.abs(r.bottom - (vh - 12)) > 1)
-      out.push(`bottom bar not floating 12px above viewport bottom (${px(r.bottom)} vs ${vh - 12})`);
+    // Test App bottom navigation (polish 7, #206): an opaque full-width wrapper with 8px
+    // (.5rem) padding under the bar, so the bar sits 8px above the viewport bottom.
+    if (Math.abs(r.bottom - (vh - 8)) > 1)
+      out.push(`bottom bar not 8px above viewport bottom (${px(r.bottom)} vs ${vh - 8})`);
     if (Math.abs(r.width - (vw - 24)) > 1)
       out.push(`bottom bar width ${px(r.width)} != ${vw - 24}`);
   }

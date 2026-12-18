@@ -14,13 +14,13 @@ test("unified navigation preserves deep links and marks the current customer jou
     const nav = page.locator(
       isMobile && page.viewportSize()!.width < 1024
         ? '[data-layout="bottom-bar"]'
-        : ".rl-primary-nav",
+        : ".rl-ta-topnav",
     );
-    if (current !== "/account" || (isMobile && page.viewportSize()!.width < 1024))
-      await expect(nav.locator('[aria-current="page"]')).toHaveAttribute(
-        "href",
-        new RegExp(`^${current}`),
-      );
+    // The Test App top navigation (≥1024px) carries the same five routes as the bottom bar.
+    await expect(nav.locator('[aria-current="page"]')).toHaveAttribute(
+      "href",
+      new RegExp(`^${current}`),
+    );
     await expect(page.locator('[data-layout="category-strip"]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
       true,
@@ -52,7 +52,7 @@ test("a page module that fails to load recovers with its navigation in every bro
     const nav = page.locator(
       isMobile && page.viewportSize()!.width < 1024
         ? '[data-layout="bottom-bar"]'
-        : ".rl-primary-nav",
+        : ".rl-ta-topnav",
     );
     await expect(nav.locator('[aria-current="page"]')).toHaveAttribute(
       "href",
@@ -103,8 +103,8 @@ test("homepage search uses internal marketplace and displays honest data states"
   // projects lost "kettle" this way in CI): the footer theme button stays disabled until
   // its click handler is hydrated.
   await expect(page.locator("footer button.rl-button").first()).toBeEnabled();
-  // The reference homepage keeps search in its header; it opens the existing store search.
-  const search = page.locator('[data-layout="ref-header"] input[type="search"]');
+  // The Test App header keeps search in its own pill row; it opens the existing store search.
+  const search = page.locator('header input[type="search"]').first();
   await search.fill("kettle");
   await search.press("Enter");
   await expect(page).toHaveURL(/\/stores\?.*q=kettle/);
