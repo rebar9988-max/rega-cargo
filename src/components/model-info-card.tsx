@@ -3,6 +3,7 @@ import { AI_MODEL_1, AI_MODEL_2, AI_MODEL_3 } from "@/lib/model-showcase-data";
 import { useI18n } from "@/lib/i18n";
 import { modelInfoExampleVisible } from "@/lib/model-info-api";
 import {
+  MEASUREMENT_RANGES,
   MODEL_SIZES,
   clampMeasurement,
   cmToIn,
@@ -20,6 +21,7 @@ import {
 } from "@/lib/model-info";
 
 const STORAGE_KEY = "rl-customer-measurements";
+const RED = "#c40308";
 
 function loadMeasurements(fallback: CustomerMeasurements): CustomerMeasurements {
   try {
@@ -35,6 +37,280 @@ function loadMeasurements(fallback: CustomerMeasurements): CustomerMeasurements 
   } catch {
     return fallback;
   }
+}
+
+const round1 = (value: number) => Math.round(value * 10) / 10;
+
+type Body = {
+  heightCm: number | null;
+  bustCm: number | null;
+  waistCm: number | null;
+  hipCm: number | null;
+  weightKg: number | null;
+};
+
+/** Height, bust/waist/hip and weight as short labelled values, in metric or imperial. */
+function bodyFacts(
+  model: Body,
+  imperial: boolean,
+  t: ReturnType<typeof modelInfoCopy>,
+): Array<{ label: string; value: string }> {
+  const facts: Array<{ label: string; value: string }> = [];
+  if (model.heightCm)
+    facts.push({ label: t.height, value: imperial ? heightImperial(model.heightCm) : formatMeasure(model.heightCm, false) });
+  const circ = [model.bustCm, model.waistCm, model.hipCm];
+  if (circ.some(Boolean)) {
+    const labels = [t.bust, t.waist, t.hip].filter((_, i) => circ[i]).join(" / ");
+    const values = circ
+      .filter((v): v is number => Boolean(v))
+      .map((v) => round1(imperial ? cmToIn(v) : v))
+      .join("/");
+    facts.push({ label: labels, value: `${values} ${imperial ? "in" : "cm"}` });
+  }
+  if (model.weightKg) facts.push({ label: t.weight, value: formatWeight(model.weightKg, imperial) });
+  return facts;
+}
+
+function UnitToggle({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: Array<{ label: string; value: boolean }>;
+  value: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+}) {
+  return (
+    <div className="flex shrink-0 overflow-hidden rounded-full border border-line text-sm font-bold" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option.label}
+          type="button"
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          className="min-h-10 px-3"
+          style={value === option.value ? { background: RED, color: "#ffffff" } : { background: "transparent" }}
+        >
+          <bdi dir="ltr">{option.label}</bdi>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ModelAvatar({ photo, name, size = "h-11 w-11" }: { photo: string | null; name: string | null; size?: string }) {
+  return photo ? (
+    <img
+      src={photo}
+      alt=""
+      width={44}
+      height={44}
+      loading="lazy"
+      decoding="async"
+      className={`${size} shrink-0 rounded-full object-cover`}
+      style={{ objectPosition: "50% 18%" }}
+    />
+  ) : (
+    <span
+      aria-hidden="true"
+      className={`${size} flex shrink-0 items-center justify-center rounded-full text-base font-bold text-white`}
+      style={{ background: RED }}
+    >
+      {(name ?? "R").trim().charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+/** One compact strip: who the model is, what size she wears and her measurements. */
+function ModelStrip({
+  photo,
+  name,
+  body,
+  wearsSize,
+  imperial,
+}: {
+  photo: string | null;
+  name: string | null;
+  body: Body;
+  wearsSize: string | null;
+  imperial: boolean;
+}) {
+  const { lang } = useI18n();
+  const t = modelInfoCopy(lang);
+  const facts = bodyFacts(body, imperial, t);
+  return (
+    <div className="rounded-2xl bg-paper p-3">
+      <div className="flex items-center gap-3">
+        <ModelAvatar photo={photo} name={name} />
+        <p dir="auto" className="m-0 min-w-0 flex-1 truncate text-sm font-bold">
+          {name ?? t.title}
+        </p>
+        {wearsSize ? (
+          <span
+            className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold whitespace-nowrap text-white"
+            style={{ background: RED }}
+          >
+            {t.wears}
+            <bdi dir="ltr" className="text-base">
+              {wearsSize}
+            </bdi>
+          </span>
+        ) : null}
+      </div>
+      {facts.length > 0 ? (
+        <dl className="m-0 mt-2.5 flex flex-wrap gap-x-5 gap-y-2">
+          {facts.map((fact) => (
+            <div key={fact.label} className="min-w-0">
+              <dt dir="auto" className="text-xs font-medium text-muted">
+                {fact.label}
+              </dt>
+              <dd className="m-0 text-sm font-bold whitespace-nowrap tabular-nums">
+                <bdi dir="ltr">{fact.value}</bdi>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </div>
+  );
+}
+
+/** XS–XL in a single row of five equal buttons; the model's size carries a dot. */
+function SizeRow({
+  size,
+  modelSize,
+  onSelect,
+}: {
+  size: string | null;
+  modelSize: string | null;
+  onSelect: (next: string) => void;
+}) {
+  const { lang } = useI18n();
+  const t = modelInfoCopy(lang);
+  return (
+    <div>
+      <p dir="auto" className="m-0 mb-2 text-sm font-bold">
+        {t.size}
+      </p>
+      <div className="grid grid-cols-5 gap-2" role="group" aria-label={t.size}>
+        {MODEL_SIZES.map((option) => {
+          const active = size === option;
+          const isModel = modelSize === option;
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={active}
+              aria-label={isModel ? `${option} · ${t.modelSize}` : option}
+              onClick={() => onSelect(option)}
+              className="relative min-h-11 rounded-full border text-base font-bold"
+              style={
+                active
+                  ? { background: RED, borderColor: RED, color: "#ffffff" }
+                  : { borderColor: isModel ? RED : undefined, color: isModel ? RED : undefined }
+              }
+            >
+              <bdi dir="ltr">{option}</bdi>
+              {isModel ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 -end-0.5 h-2.5 w-2.5 rounded-full border-2 border-white"
+                  style={{ background: RED }}
+                />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+      {modelSize ? (
+        <p dir="auto" className="m-0 mt-2 text-xs text-muted">
+          <span
+            aria-hidden="true"
+            className="me-1 inline-block h-2 w-2 rounded-full align-middle"
+            style={{ background: RED }}
+          />
+          {t.modelSize}: <bdi dir="ltr">{modelSize}</bdi>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * One measurement field. Keeps what the shopper is typing as text until the
+ * value is valid or the field loses focus, so typing "165" is never clamped
+ * to the minimum after the first digit.
+ */
+function MeasureInput({
+  label,
+  unit,
+  shown,
+  step,
+  inRange,
+  onValue,
+}: {
+  label: string;
+  unit: string;
+  shown: number;
+  step: number;
+  inRange: (value: number) => boolean;
+  onValue: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <label className="min-w-0">
+      <span dir="auto" className="block truncate text-xs font-semibold">
+        {label} (<bdi dir="ltr">{unit}</bdi>)
+      </span>
+      <span className="mt-0.5 flex items-stretch overflow-hidden rounded-full border border-line bg-white text-black">
+        <button
+          type="button"
+          aria-label={`${label} −`}
+          onClick={() => {
+            setDraft(null);
+            onValue(shown - step);
+          }}
+          className="min-h-11 w-10 shrink-0 text-lg font-bold"
+        >
+          −
+        </button>
+        <input
+          type="number"
+          inputMode="decimal"
+          dir="ltr"
+          aria-label={label}
+          value={draft ?? String(shown)}
+          onChange={(event) => {
+            const raw = event.target.value;
+            setDraft(raw);
+            const value = Number(raw);
+            if (raw !== "" && Number.isFinite(value) && inRange(value)) onValue(value);
+          }}
+          onBlur={() => {
+            if (draft !== null) {
+              const value = Number(draft);
+              if (draft !== "" && Number.isFinite(value)) onValue(value);
+              setDraft(null);
+            }
+          }}
+          className="min-w-0 flex-1 bg-transparent text-center text-base font-bold tabular-nums outline-none"
+        />
+        <button
+          type="button"
+          aria-label={`${label} +`}
+          onClick={() => {
+            setDraft(null);
+            onValue(shown + step);
+          }}
+          className="min-h-11 w-10 shrink-0 text-lg font-bold"
+        >
+          +
+        </button>
+      </span>
+    </label>
+  );
 }
 
 /**
@@ -91,8 +367,8 @@ function SizeFinder({
   ];
   const display = (key: keyof CustomerMeasurements, kind: "length" | "weight") => {
     const metric = mine[key];
-    if (!imperial) return Math.round(metric * 10) / 10;
-    return Math.round((kind === "weight" ? kgToLb(metric) : cmToIn(metric)) * 10) / 10;
+    if (!imperial) return round1(metric);
+    return round1(kind === "weight" ? kgToLb(metric) : cmToIn(metric));
   };
   const fromDisplay = (kind: "length" | "weight", shown: number) =>
     imperial ? (kind === "weight" ? lbToKg(shown) : inToCm(shown)) : shown;
@@ -106,7 +382,7 @@ function SizeFinder({
     same: string,
   ) => {
     if (!modelValue) return null;
-    const diff = Math.round((mineValue - modelValue) * 10) / 10;
+    const diff = round1(mineValue - modelValue);
     if (diff === 0) return same;
     const amount =
       kind === "weight" ? formatWeight(Math.abs(diff), imperial) : formatMeasure(Math.abs(diff), imperial);
@@ -124,59 +400,37 @@ function SizeFinder({
           : t.sizeDownFromModel;
 
   return (
-    <div className="mt-2">
+    <div>
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex min-h-10 w-full items-center justify-between rounded-full border px-3 text-sm font-bold"
-        style={{ borderColor: "#c40308", color: "#c40308" }}
+        className="flex min-h-11 w-full items-center justify-between rounded-full border px-4 text-sm font-bold"
+        style={{ borderColor: RED, color: RED }}
       >
         <span dir="auto">{t.yourSize}</span>
-        <span aria-hidden="true">{open ? "−" : "+"}</span>
+        <span aria-hidden="true" className="text-lg">
+          {open ? "−" : "+"}
+        </span>
       </button>
       {open ? (
-        <div className="mt-2 rounded-2xl bg-paper p-2.5">
-          <div className="grid grid-cols-2 gap-2">
+        <div className="mt-3 flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
             {fields.map((field) => {
-              const shown = display(field.key, field.kind);
-              const unit = imperial ? (field.kind === "weight" ? "lb" : "in") : field.kind === "weight" ? "kg" : "cm";
+              const [min, max] = MEASUREMENT_RANGES[field.key];
               return (
-                <label key={field.key} className="min-w-0">
-                  <span dir="auto" className="block truncate text-xs font-semibold">
-                    {field.label} (<bdi dir="ltr">{unit}</bdi>)
-                  </span>
-                  <span className="mt-0.5 flex items-stretch overflow-hidden rounded-full border border-line bg-white text-black">
-                    <button
-                      type="button"
-                      aria-label={`${field.label} −`}
-                      onClick={() => update(field.key, fromDisplay(field.kind, shown - stepShown(field.kind)))}
-                      className="min-h-10 w-9 shrink-0 text-lg font-bold"
-                    >
-                      −
-                    </button>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      dir="ltr"
-                      aria-label={field.label}
-                      value={shown}
-                      onChange={(event) => {
-                        const value = Number(event.target.value);
-                        if (Number.isFinite(value)) update(field.key, fromDisplay(field.kind, value));
-                      }}
-                      className="min-w-0 flex-1 bg-transparent text-center text-base font-bold tabular-nums outline-none"
-                    />
-                    <button
-                      type="button"
-                      aria-label={`${field.label} +`}
-                      onClick={() => update(field.key, fromDisplay(field.kind, shown + stepShown(field.kind)))}
-                      className="min-h-10 w-9 shrink-0 text-lg font-bold"
-                    >
-                      +
-                    </button>
-                  </span>
-                </label>
+                <MeasureInput
+                  key={`${field.key}-${imperial ? "i" : "m"}`}
+                  label={field.label}
+                  unit={imperial ? (field.kind === "weight" ? "lb" : "in") : field.kind === "weight" ? "kg" : "cm"}
+                  shown={display(field.key, field.kind)}
+                  step={stepShown(field.kind)}
+                  inRange={(value) => {
+                    const metric = fromDisplay(field.kind, value);
+                    return metric >= min && metric <= max;
+                  }}
+                  onValue={(value) => update(field.key, fromDisplay(field.kind, value))}
+                />
               );
             })}
             <div className="flex min-w-0 flex-col justify-end">
@@ -186,14 +440,14 @@ function SizeFinder({
               <button
                 type="button"
                 onClick={() => onApplySize(recommended)}
-                className="mt-0.5 min-h-10 rounded-full text-base font-bold text-white"
-                style={{ background: "#c40308" }}
+                className="mt-0.5 min-h-11 rounded-full px-2 text-base font-bold text-white"
+                style={{ background: RED }}
               >
                 <bdi dir="ltr">{recommended}</bdi> · {t.applyRecommended}
               </button>
             </div>
           </div>
-          <ul dir="auto" className="m-0 mt-2 flex list-none flex-col gap-0.5 p-0 text-sm font-medium">
+          <ul dir="auto" className="m-0 flex list-none flex-col gap-0.5 rounded-2xl bg-paper p-3 text-sm font-medium">
             {[
               diffText(mine.heightCm, model.heightCm, "length", t.taller, t.shorter, t.sameHeight),
               diffText(mine.weightKg, model.weightKg, "weight", t.heavier, t.lighter, t.sameWeight),
@@ -206,8 +460,8 @@ function SizeFinder({
                 </li>
               ))}
           </ul>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <p dir="auto" className="m-0 text-xs font-medium">
+          <div className="flex items-center justify-between gap-3">
+            <p dir="auto" className="m-0 text-xs font-medium text-muted">
               {t.staysOnDevice}
             </p>
             <button
@@ -220,7 +474,7 @@ function SizeFinder({
                   /* ignore */
                 }
               }}
-              className="min-h-9 shrink-0 rounded-full border border-line px-3 text-sm font-bold"
+              className="min-h-10 shrink-0 rounded-full border border-line px-3 text-sm font-bold"
             >
               {t.reset}
             </button>
@@ -231,10 +485,10 @@ function SizeFinder({
   );
 }
 
-
 /**
  * Model information shown right where the shopper picks a size, so they can
- * judge how the garment will look on them. Renders nothing without real data.
+ * judge how the garment will look on them. One card: model strip, sizes and
+ * the size finder. Renders nothing without real data.
  */
 export function ModelInfoCard({ model }: { model: ModelInfo | null | undefined }) {
   const { lang } = useI18n();
@@ -243,137 +497,31 @@ export function ModelInfoCard({ model }: { model: ModelInfo | null | undefined }
   const [size, setSize] = useState<string | null>(model?.wearsSize ?? null);
   if (!hasModelInfo(model)) return null;
 
-  const rows: Array<[string, string]> = [];
-  if (model.heightCm)
-    rows.push([t.height, imperial ? heightImperial(model.heightCm) : formatMeasure(model.heightCm, false)]);
-  if (model.bustCm) rows.push([t.bust, formatMeasure(model.bustCm, imperial)]);
-  if (model.waistCm) rows.push([t.waist, formatMeasure(model.waistCm, imperial)]);
-  if (model.hipCm) rows.push([t.hip, formatMeasure(model.hipCm, imperial)]);
-  if (model.weightKg) rows.push([t.weight, formatWeight(model.weightKg, imperial)]);
-
   return (
-    <section
-      aria-label={t.title}
-      className="rounded-3xl border border-line bg-surface/95 p-4 shadow-sm backdrop-blur"
-    >
-      <div className="flex items-center gap-3">
-        {model.photo ? (
-          <img
-            src={model.photo}
-            alt=""
-            width={48}
-            height={48}
-            loading="lazy"
-            decoding="async"
-            className="h-12 w-12 shrink-0 rounded-full object-cover"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-bold text-white"
-            style={{ background: "#c40308" }}
-          >
-            {(model.name ?? "R").trim().charAt(0).toUpperCase()}
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <h2 className="m-0 text-base leading-tight font-bold">{t.title}</h2>
-          {model.name ? <p className="m-0 truncate text-sm text-muted">{model.name}</p> : null}
-        </div>
-        <div
-          className="flex shrink-0 overflow-hidden rounded-full border border-line text-sm font-bold"
-          role="group"
-          aria-label="cm/kg · in/lb"
-        >
-          {[
+    <section aria-label={t.title} className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-4 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <h2 dir="auto" className="m-0 min-w-0 text-base leading-tight font-bold">
+          {t.title}
+        </h2>
+        <UnitToggle
+          label="cm/kg · in/lb"
+          value={imperial}
+          onChange={setImperial}
+          options={[
             { label: "cm/kg", value: false },
             { label: "in/lb", value: true },
-          ].map((unit) => (
-            <button
-              key={unit.label}
-              type="button"
-              aria-pressed={imperial === unit.value}
-              onClick={() => setImperial(unit.value)}
-              className="min-h-10 px-3"
-              style={
-                imperial === unit.value
-                  ? { background: "#c40308", color: "#ffffff" }
-                  : { background: "transparent" }
-              }
-            >
-              <bdi dir="ltr">{unit.label}</bdi>
-            </button>
-          ))}
-        </div>
+          ]}
+        />
       </div>
-
-      {rows.length > 0 ? (
-        <dl className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-3">
-          {rows.map(([label, value]) => (
-            <div key={label} className="rounded-2xl bg-paper px-3 py-2">
-              <dt className="text-sm font-medium">{label}</dt>
-              <dd className="m-0 text-base font-bold tabular-nums">
-                <bdi dir="ltr">{value}</bdi>
-              </dd>
-            </div>
-          ))}
-          {model.wearsSize ? (
-            <div className="rounded-2xl px-3 py-2" style={{ background: "#c40308" }}>
-              <dt className="text-sm font-medium text-white">{t.wears}</dt>
-              <dd className="m-0 text-base font-bold text-white">
-                <bdi dir="ltr">{model.wearsSize}</bdi>
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-      ) : null}
-
-      <p className="mt-4 mb-2 text-sm font-semibold">{t.size}</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t.size}>
-        {MODEL_SIZES.map((option) => {
-          const active = size === option;
-          const isModel = model.wearsSize === option;
-          return (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={active}
-              aria-label={isModel ? `${option} · ${t.modelSize}` : option}
-              onClick={() => setSize(option)}
-              className="relative min-h-11 min-w-11 rounded-full border px-3 text-base font-bold"
-              style={
-                active
-                  ? { background: "#c40308", borderColor: "#c40308", color: "#ffffff" }
-                  : { borderColor: isModel ? "#c40308" : undefined, color: isModel ? "#c40308" : undefined }
-              }
-            >
-              <bdi dir="ltr">{option}</bdi>
-              {isModel ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-1.5 -end-1 h-2.5 w-2.5 rounded-full border-2 border-white"
-                  style={{ background: "#c40308" }}
-                />
-              ) : null}
-            </button>
-          );
-        })}
+      <ModelStrip photo={model.photo} name={model.name} body={model} wearsSize={model.wearsSize} imperial={imperial} />
+      <SizeRow size={size} modelSize={model.wearsSize} onSelect={setSize} />
+      <div className="border-t border-line pt-4">
+        <SizeFinder
+          model={{ heightCm: model.heightCm, weightKg: model.weightKg, wearsSize: model.wearsSize }}
+          imperial={imperial}
+          onApplySize={setSize}
+        />
       </div>
-      {model.wearsSize ? (
-        <p className="mt-2 text-xs text-muted">
-          <span
-            aria-hidden="true"
-            className="me-1 inline-block h-2 w-2 rounded-full align-middle"
-            style={{ background: "#c40308" }}
-          />
-          {t.modelSize}: <bdi dir="ltr">{model.wearsSize}</bdi>
-        </p>
-      ) : null}
-      <SizeFinder
-        model={{ heightCm: model.heightCm, weightKg: model.weightKg, wearsSize: model.wearsSize }}
-        imperial={imperial}
-        onApplySize={setSize}
-      />
     </section>
   );
 }
@@ -397,9 +545,9 @@ export function ModelInfoPreview() {
           model={{
             name: "—",
             heightCm: 170,
-            bustCm: 86,
+            bustCm: 84,
             waistCm: 66,
-            hipCm: 94,
+            hipCm: 92,
             weightKg: 58,
             wearsSize: "S",
             photo: null,
@@ -415,6 +563,10 @@ export function ModelInfoPreview() {
  * models (owner request 2026-12-17): not real people, example data only,
  * never attached to a real product, no fake order. Owner hides the whole
  * section in /dr price control via `model_info.example_card` (default on).
+ *
+ * One unified card (owner request 2026-12-18): photo gallery on top, then
+ * product, model strip, sizes, add to cart and the size finder in the same
+ * card, with no fixed height and no gaps between the parts.
  */
 const EXAMPLE_MODELS = [
   { photo: AI_MODEL_1, heightCm: 175, bustCm: 84, waistCm: 66, hipCm: 92, weightKg: 55, wearsSize: "S" },
@@ -454,35 +606,22 @@ export function ModelInfoExample() {
     setSize(EXAMPLE_MODELS[wrapped].wearsSize);
     setDemo(false);
   };
-  const price = us
-    ? `$${Math.round(EXAMPLE_PRICE_EUR * EUR_TO_USD)}`
-    : `${EXAMPLE_PRICE_EUR} €`;
-  const stats: Array<[string, string]> = [
-    [t.height, us ? heightImperial(model.heightCm) : formatMeasure(model.heightCm, false)],
-    [t.bust, formatMeasure(model.bustCm, us)],
-    [t.waist, formatMeasure(model.waistCm, us)],
-    [t.hip, formatMeasure(model.hipCm, us)],
-    [t.weight, formatWeight(model.weightKg, us)],
-  ];
+  const price = us ? `$${Math.round(EXAMPLE_PRICE_EUR * EUR_TO_USD)}` : `${EXAMPLE_PRICE_EUR} €`;
 
   return (
-    <section aria-labelledby="model-info-example-title" className="mx-auto flex w-full max-w-3xl flex-col gap-1.5 py-3">
+    <section aria-labelledby="model-info-example-title" className="mx-auto flex w-full max-w-md flex-col gap-2 py-3">
       <div className="flex flex-wrap items-center gap-1.5">
         <h2 id="model-info-example-title" dir="auto" className="m-0 text-base leading-tight font-bold">
           {t.showcaseTitle}
         </h2>
-        <span className="rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white" style={{ background: "#c40308" }}>
+        <span className="rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white" style={{ background: RED }}>
           {t.adBadge}
         </span>
-        <span className="rounded-full border border-line bg-white px-2 py-0.5 text-xs font-bold whitespace-nowrap text-black">{t.aiBadge}</span>
       </div>
 
-      <div
-        className="grid overflow-hidden rounded-3xl border border-line bg-white text-black shadow-sm"
-        style={{ gridTemplateColumns: "38% 62%", height: "23.5rem" }}
-      >
+      <article className="overflow-hidden rounded-3xl border border-line bg-white text-black shadow-sm">
         <div
-          className="relative min-w-0"
+          className="relative"
           style={{ background: "#f4f4f4" }}
           onTouchStart={(event) => {
             touchX.current = event.touches[0]?.clientX ?? null;
@@ -503,15 +642,15 @@ export function ModelInfoExample() {
             height={502}
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 block h-full w-full object-contain"
+            className="block h-auto w-full"
           />
           <span
-            className="absolute start-1.5 top-1.5 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white"
-            style={{ background: "#c40308" }}
+            className="absolute start-2.5 top-2.5 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap text-white"
+            style={{ background: RED }}
           >
             {t.aiBadge}
           </span>
-          <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-1.5">
+          <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5">
             {EXAMPLE_MODELS.map((entry, dot) => (
               <button
                 key={entry.heightCm}
@@ -522,161 +661,98 @@ export function ModelInfoExample() {
                 className="h-2 rounded-full border border-white/80"
                 style={{
                   width: dot === index ? 18 : 8,
-                  background: dot === index ? "#c40308" : "rgba(255,255,255,0.9)",
+                  background: dot === index ? RED : "rgba(255,255,255,0.9)",
                 }}
               />
             ))}
           </div>
           {[
-            { label: "‹", next: index - 1, cls: "start-1.5" },
-            { label: "›", next: index + 1, cls: "end-1.5" },
+            { label: "‹", next: index - 1, cls: "start-2" },
+            { label: "›", next: index + 1, cls: "end-2" },
           ].map((arrow) => (
             <button
               key={arrow.cls}
               type="button"
               aria-label={arrow.label}
               onClick={() => go(arrow.next)}
-              className={`absolute top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-base font-bold shadow ${arrow.cls}`}
+              className={`absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-lg font-bold shadow ${arrow.cls}`}
             >
               <span aria-hidden="true">{arrow.label}</span>
             </button>
           ))}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5 overflow-hidden p-2.5 md:p-4">
-          <div className="flex items-start justify-between gap-2">
-            <h3 dir="auto" className="m-0 min-w-0 text-base leading-snug font-bold">
-              {t.productTitle}{" "}
-              <span className="whitespace-nowrap tabular-nums" style={{ color: "#c40308" }}>
+        <div className="flex flex-col gap-4 p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 dir="auto" className="m-0 text-base leading-snug font-bold">
+                {t.productTitle}
+              </h3>
+              <p className="m-0 text-base font-bold tabular-nums" style={{ color: RED }}>
                 <bdi dir="ltr">{price}</bdi>
-              </span>
-            </h3>
-            <div
-              className="flex shrink-0 overflow-hidden rounded-full border border-line text-xs font-bold"
-              role="group"
-              aria-label="EU · US"
-            >
-              {[
+              </p>
+            </div>
+            <UnitToggle
+              label="EU · US"
+              value={us}
+              onChange={setUs}
+              options={[
                 { label: "EU", value: false },
                 { label: "US", value: true },
-              ].map((unit) => (
-                <button
-                  key={unit.label}
-                  type="button"
-                  aria-pressed={us === unit.value}
-                  onClick={() => setUs(unit.value)}
-                  className="min-h-8 px-2.5"
-                  style={us === unit.value ? { background: "#c40308", color: "#ffffff" } : { background: "transparent" }}
-                >
-                  <bdi dir="ltr">{unit.label}</bdi>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <img
-              src={model.photo}
-              alt=""
-              width={36}
-              height={36}
-              loading="lazy"
-              decoding="async"
-              className="h-9 w-9 shrink-0 rounded-full object-cover"
-              style={{ objectPosition: "50% 18%" }}
+              ]}
             />
-            <p dir="auto" className="m-0 min-w-0 flex-1 truncate text-sm font-bold">
-              {t.modelNames[index]}
-            </p>
-            <span
-              className="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-white"
-              style={{ background: "#c40308" }}
+          </div>
+
+          <ModelStrip
+            photo={model.photo}
+            name={t.modelNames[index] ?? null}
+            body={model}
+            wearsSize={model.wearsSize}
+            imperial={us}
+          />
+
+          <SizeRow
+            size={size}
+            modelSize={model.wearsSize}
+            onSelect={(next) => {
+              setSize(next);
+              setDemo(false);
+            }}
+          />
+
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => setDemo(true)}
+              className="min-h-12 rounded-full text-base font-bold text-white"
+              style={{ background: RED }}
             >
-              {t.wears}: <bdi dir="ltr">{model.wearsSize}</bdi>
-            </span>
+              {t.addToCart} · <bdi dir="ltr">{size}</bdi>
+            </button>
+            {demo ? (
+              <p dir="auto" role="status" className="m-0 rounded-xl bg-paper px-3 py-2 text-xs font-semibold">
+                {t.demoNote}
+              </p>
+            ) : (
+              <ul dir="auto" className="m-0 flex list-none flex-col gap-0.5 p-0 text-xs font-medium">
+                <li>{t.deliveryLine}</li>
+                <li>{t.fabricLine}</li>
+              </ul>
+            )}
           </div>
 
-          <dl className="m-0 grid grid-cols-3 gap-1">
-            {stats.map(([label, value]) => (
-              <div key={label} className="min-w-0 rounded-xl bg-paper px-2 py-1">
-                <dt className="truncate text-xs font-medium whitespace-nowrap">{label}</dt>
-                <dd className="m-0 text-sm font-bold whitespace-nowrap tabular-nums">
-                  <bdi dir="ltr">{value}</bdi>
-                </dd>
-              </div>
-            ))}
-            <div className="min-w-0 rounded-xl px-2 py-1" style={{ background: "#c40308" }}>
-              <dt className="truncate text-xs font-medium whitespace-nowrap text-white">{t.wears}</dt>
-              <dd className="m-0 text-sm font-bold whitespace-nowrap text-white">
-                <bdi dir="ltr">{model.wearsSize}</bdi>
-              </dd>
-            </div>
-          </dl>
-
-          <div className="flex items-center gap-1.5" role="group" aria-label={t.size}>
-            <span dir="auto" className="shrink-0 text-sm font-bold whitespace-nowrap">
-              {t.size}
-            </span>
-            {MODEL_SIZES.map((option) => {
-              const active = size === option;
-              const isModel = model.wearsSize === option;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={isModel ? `${option} · ${t.modelSize}` : option}
-                  onClick={() => setSize(option)}
-                  className="relative min-h-9 min-w-9 shrink-0 rounded-full border px-2 text-sm font-bold whitespace-nowrap"
-                  style={
-                    active
-                      ? { background: "#c40308", borderColor: "#c40308", color: "#ffffff" }
-                      : { borderColor: isModel ? "#c40308" : undefined, color: isModel ? "#c40308" : undefined }
-                  }
-                >
-                  <bdi dir="ltr">{option}</bdi>
-                  {isModel ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-1 -end-0.5 h-2 w-2 rounded-full border border-white"
-                      style={{ background: "#c40308" }}
-                    />
-                  ) : null}
-                </button>
-              );
-            })}
+          <div className="border-t border-line pt-4">
+            <SizeFinder
+              model={{ heightCm: model.heightCm, weightKg: model.weightKg, wearsSize: model.wearsSize }}
+              imperial={us}
+              onApplySize={(next) => {
+                setSize(next);
+                setDemo(false);
+              }}
+            />
           </div>
-
-          <button
-            type="button"
-            onClick={() => setDemo(true)}
-            className="min-h-10 rounded-full text-sm font-bold whitespace-nowrap text-white"
-            style={{ background: "#c40308" }}
-          >
-            {t.addToCart} · <bdi dir="ltr">{size}</bdi>
-          </button>
-          {demo ? (
-            <p dir="auto" role="status" className="m-0 truncate rounded-xl bg-paper px-2 py-1 text-xs font-semibold">
-              {t.demoNote}
-            </p>
-          ) : (
-            <ul dir="auto" className="m-0 flex list-none flex-col gap-0.5 p-0 text-xs font-medium">
-              <li className="truncate">{t.deliveryLine}</li>
-              <li className="truncate">{t.fabricLine}</li>
-            </ul>
-          )}
         </div>
-      </div>
-      <div className="rounded-3xl border border-line bg-white p-2.5 text-black shadow-sm">
-        <SizeFinder
-          model={{ heightCm: model.heightCm, weightKg: model.weightKg, wearsSize: model.wearsSize }}
-          imperial={us}
-          onApplySize={(next) => {
-            setSize(next);
-            setDemo(false);
-          }}
-        />
-      </div>
+      </article>
     </section>
   );
 }
