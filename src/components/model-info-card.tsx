@@ -647,7 +647,7 @@ export function ModelInfoExample() {
 
       <article className="overflow-hidden rounded-3xl border border-line bg-white text-black shadow-sm">
         <div
-          className="relative"
+          className="relative overflow-hidden"
           style={{ background: "#f4f4f4", height: "clamp(17.5rem, 78vw, 21.875rem)" }}
           onTouchStart={(event) => {
             touchX.current = event.touches[0]?.clientX ?? null;
@@ -660,6 +660,16 @@ export function ModelInfoExample() {
             go(index + (end < start ? 1 : -1));
           }}
         >
+          <img
+            key={`${model.photo.slice(-24)}-fill`}
+            src={model.photo}
+            alt=""
+            aria-hidden="true"
+            width={480}
+            height={502}
+            decoding="async"
+            className="pointer-events-none absolute inset-0 block h-full w-full scale-125 object-cover opacity-70 blur-2xl"
+          />
           <img
             key={model.photo.slice(-24)}
             src={model.photo}
