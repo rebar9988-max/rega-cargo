@@ -22,6 +22,12 @@ import {
 
 const STORAGE_KEY = "rl-customer-measurements";
 const RED = "#c40308";
+/**
+ * Inline grids: the homepage stylesheet (`.ta-home .grid`) turns every `.grid`
+ * into a two-per-row flex wrap, so the card sets its own grid columns inline.
+ */
+const gridCols = (columns: number) =>
+  ({ display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }) as const;
 
 function loadMeasurements(fallback: CustomerMeasurements): CustomerMeasurements {
   try {
@@ -194,7 +200,7 @@ function SizeRow({
       <p dir="auto" className="m-0 mb-2 text-sm font-bold">
         {t.size}
       </p>
-      <div className="grid grid-cols-5 gap-2" role="group" aria-label={t.size}>
+      <div className="gap-2" style={gridCols(5)} role="group" aria-label={t.size}>
         {MODEL_SIZES.map((option) => {
           const active = size === option;
           const isModel = modelSize === option;
@@ -415,7 +421,7 @@ function SizeFinder({
       </button>
       {open ? (
         <div className="mt-3 flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+          <div className="gap-x-3 gap-y-2.5" style={gridCols(2)}>
             {fields.map((field) => {
               const [min, max] = MEASUREMENT_RANGES[field.key];
               return (
