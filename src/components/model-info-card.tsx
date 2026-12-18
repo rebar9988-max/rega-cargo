@@ -150,7 +150,7 @@ function ModelStrip({
     <div className="rounded-2xl bg-paper p-3">
       <div className="flex items-center gap-3">
         <ModelAvatar photo={photo} name={name} />
-        <p dir="auto" className="m-0 min-w-0 flex-1 truncate text-sm font-bold">
+        <p dir="auto" className="m-0 min-w-0 flex-1 text-sm leading-snug font-bold break-words">
           {name ?? t.title}
         </p>
         {wearsSize ? (
@@ -230,16 +230,6 @@ function SizeRow({
           );
         })}
       </div>
-      {modelSize ? (
-        <p dir="auto" className="m-0 mt-2 text-xs text-muted">
-          <span
-            aria-hidden="true"
-            className="me-1 inline-block h-2 w-2 rounded-full align-middle"
-            style={{ background: RED }}
-          />
-          {t.modelSize}: <bdi dir="ltr">{modelSize}</bdi>
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -267,7 +257,7 @@ function MeasureInput({
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <label className="min-w-0">
-      <span dir="auto" className="block truncate text-xs font-semibold">
+      <span dir="auto" className="block text-xs leading-tight font-semibold break-words">
         {label} (<bdi dir="ltr">{unit}</bdi>)
       </span>
       <span className="mt-0.5 flex items-stretch overflow-hidden rounded-full border border-line bg-white text-black">
