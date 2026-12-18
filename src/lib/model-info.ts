@@ -70,16 +70,18 @@ export const clampMeasurement = (key: keyof CustomerMeasurements, value: number)
 };
 
 /**
- * Transparent size chart (cm): the recommended size is the largest size
- * indicated by bust, waist or hip, so the garment fits every measurement.
- * XS bust<=82 waist<=64 hip<=90 · S <=88/70/96 · M <=94/76/102 ·
- * L <=100/84/108 · XL above.
+ * Transparent size chart (cm), each row is the garment's nominal measurement:
+ * the recommended size is the smallest size whose bust, waist AND hip all
+ * cover the customer's measurements, so the garment fits every measurement.
+ * XS 80/62/88 · S 84/66/92 · M 88/70/96 · L 94/76/102 · XL above. A customer
+ * with exactly a size's measurements gets that size, which matches the example
+ * models (84/66/92 -> S, 78/60/86 -> XS).
  */
 const SIZE_CHART: Array<{ size: string; bust: number; waist: number; hip: number }> = [
-  { size: "XS", bust: 82, waist: 64, hip: 90 },
-  { size: "S", bust: 88, waist: 70, hip: 96 },
-  { size: "M", bust: 94, waist: 76, hip: 102 },
-  { size: "L", bust: 100, waist: 84, hip: 108 },
+  { size: "XS", bust: 80, waist: 62, hip: 88 },
+  { size: "S", bust: 84, waist: 66, hip: 92 },
+  { size: "M", bust: 88, waist: 70, hip: 96 },
+  { size: "L", bust: 94, waist: 76, hip: 102 },
   { size: "XL", bust: Infinity, waist: Infinity, hip: Infinity },
 ];
 

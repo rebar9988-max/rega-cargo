@@ -20,6 +20,10 @@ Memory is a guide, not proof: **re-verify against code, GitHub and production be
 - Never mix between the projects: code, database connections/migrations, Cloudflare Workers/bindings, environments, variables/secrets, branches/commits/PRs, CI/CD and run IDs, authentication, domains/routing, project memory/checkpoints, design/branding/assets.
 - Status 2026-10-22: persisted on branch `claude/p0-project-isolation-guard-20261022` (PR, not yet merged; no application, UI, dependency, secret, database or Cloudflare change). Local gate run: see [progress.md](docs/project-memory/progress.md). **Next safe step:** confirm the hosted gate on the PR, merge normally, then run `npm run guard:identity` once from a clean `main` checkout and record it.
 
+## Current state — unified model/size card, 2026-12-18
+
+Branch `feat/unified-model-size-card`: homepage example and product-page model card are one unified card (owner video reference); size chart nominal; measurement inputs fixed. Local: typecheck, eslint, model-info + layout-lock tests pass. Layout baselines need a CI re-render (workflow_dispatch `update_baselines`). **Next safe step:** green gate on the PR, merge, verify live `www.rlgo.net` home card on a phone. Details: [progress.md](docs/project-memory/progress.md).
+
 ## Current state — Test App home migration step 2, 2026-12-17
 
 Branch `claude/test-app-home-migration-20261217`: homepage rebuilt on the Test App's own markup/CSS (scoped `.ta-home`), header in Test App order, fashion rails men→women→kids with real women/kids photos, SW `rl-sw-v24`. Local gate: typecheck, lint (0 errors), `npm test` 808 pass/4 skip, production build; no overflow at 320–1280 px in ckb/en/ar. Remaining Test App parts and honest exclusions: [test-app-transfer-2026.md](docs/redesign/test-app-transfer-2026.md).
