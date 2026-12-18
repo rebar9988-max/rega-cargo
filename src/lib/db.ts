@@ -1,4 +1,7 @@
-import { pendingMigrations } from "../../scripts/migration-plan.mjs";
+import {
+  pendingMigrations,
+  pendingRuntimeMigrations,
+} from "../../scripts/migration-plan.mjs";
 import { isWorkersRuntime, resolveDatabaseUrl } from "./db-config.server";
 
 /** Which database backend is active. */
@@ -52,6 +55,8 @@ const globalRef = globalThis as typeof globalThis & {
   __pgSqlPromise__?: Promise<Sql>;
   __pgliteInstance__?: Promise<import("@electric-sql/pglite").PGlite>;
   __pgliteMigrateChain__?: Promise<void>;
+  __workersMigratePromise__?: Promise<void>;
+  __workersMigrateRetryAt__?: number;
 };
 
 /**
@@ -89,6 +94,70 @@ function toSql(run: Run): Sql {
   return sql;
 }
 
+/** Bundled migration SQL by path (no runtime fs on Workers or PGLite). */
+function migrationFiles(): Record<string, string> {
+  return import.meta.glob("/migrations/*.sql", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }) as Record<string, string>;
+}
+
+/**
+ * Production self-migration: apply allowlisted additive/idempotent migrations
+ * (RUNTIME_MIGRATIONS in scripts/migration-plan.mjs) through the Worker's own
+ * Hyperdrive connection, once per isolate, before the first query that needs
+ * them. Workers Builds carries no DATABASE_URL build variable, so the build's
+ * `db:migrate` step skips and deploys alone never migrated production; branch
+ * builds never deploy, so only merged main code can run this.
+ *
+ * One transaction under an advisory xact lock: concurrent isolates serialize,
+ * the applied set is re-read inside the lock, and a failure rolls everything
+ * back. Fail-open with a cooldown — a migration error is logged and queries
+ * proceed (handlers keep their pre-migration fallbacks), then a later query
+ * retries; it never takes the catalogue down with it.
+ */
+function ensureWorkersMigrations(Client: typeof import("pg").Client): Promise<void> {
+  if (globalRef.__workersMigratePromise__) return globalRef.__workersMigratePromise__;
+  if (Date.now() < (globalRef.__workersMigrateRetryAt__ ?? 0)) return Promise.resolve();
+  const pass = (async () => {
+    const files = migrationFiles();
+    const client = new Client({ connectionString: resolveDatabaseUrl() });
+    await client.connect();
+    try {
+      await client.query("BEGIN");
+      try {
+        await client.query("SELECT pg_advisory_xact_lock($1)", [727_024]);
+        await client.query("SET LOCAL lock_timeout = '5s'");
+        await client.query("SET LOCAL statement_timeout = '30s'");
+        await client.query(
+          "CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+        );
+        const applied = (await client.query("SELECT name FROM _migrations")).rows.map(
+          (r: { name: string }) => r.name,
+        );
+        for (const { name, path } of pendingRuntimeMigrations(Object.keys(files), applied)) {
+          await client.query(files[path]);
+          await client.query("INSERT INTO _migrations (name) VALUES ($1)", [name]);
+          console.log(`[migrate:runtime] applied ${name}`);
+        }
+        await client.query("COMMIT");
+      } catch (err) {
+        await client.query("ROLLBACK").catch(() => undefined);
+        throw err;
+      }
+    } finally {
+      await client.end().catch(() => undefined);
+    }
+  })().catch((err) => {
+    console.error("[migrate:runtime] failed, will retry:", err?.message || err);
+    globalRef.__workersMigratePromise__ = undefined;
+    globalRef.__workersMigrateRetryAt__ = Date.now() + 60_000;
+  });
+  globalRef.__workersMigratePromise__ = pass;
+  return pass;
+}
+
 /**
  * Workers: one short-lived pg client per query. A socket opened while serving
  * one request cannot be used by another request in workerd ("Cannot perform
@@ -107,6 +176,7 @@ function createWorkersSql(): Promise<Sql> {
       }) as typeof types.getTypeParser,
     };
     return toSql(async <T>(text: string, params: unknown[]) => {
+      await ensureWorkersMigrations(Client);
       const client = new Client({ connectionString: resolveDatabaseUrl(), types: typeParsers });
       await client.connect();
       try {
@@ -176,11 +246,7 @@ async function createPgliteSql(): Promise<Sql> {
   // passes serialized on a global chain so concurrent callers never
   // double-apply.
   const migrate = async (): Promise<void> => {
-    const migrations = import.meta.glob("/migrations/*.sql", {
-      query: "?raw",
-      import: "default",
-      eager: true,
-    }) as Record<string, string>;
+    const migrations = migrationFiles();
     const doneRows = await pg.query<{ name: string }>(
       "select name from _migrations",
     );
