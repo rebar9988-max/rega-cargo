@@ -16,6 +16,8 @@ import {
   migrationGate,
   migrationName,
   pendingMigrations,
+  pendingRuntimeMigrations,
+  RUNTIME_MIGRATIONS,
 } from "./migration-plan.mjs";
 import { projectRoot } from "./with-app-env.mjs";
 
@@ -145,4 +147,38 @@ test("migrate.mjs in a branch build exits 0 without connecting", () => {
     encoding: "utf8",
   });
   assert.match(out, /non-production branch "claude\/pr" — skipping/);
+});
+
+test("runtime migrations: only allowlisted pending files, in order", () => {
+  const paths = [
+    "/migrations/0024_price_finder_offers.sql",
+    "/migrations/0022_rl_finance_ledger.sql",
+    "/migrations/0023_product_model_info.sql",
+  ];
+  assert.deepEqual(
+    pendingRuntimeMigrations(paths, []).map((m) => m.name),
+    ["0023_product_model_info.sql", "0024_price_finder_offers.sql"],
+  );
+  assert.deepEqual(
+    pendingRuntimeMigrations(paths, ["0023_product_model_info.sql"]).map((m) => m.name),
+    ["0024_price_finder_offers.sql"],
+  );
+  assert.deepEqual(pendingRuntimeMigrations(paths, RUNTIME_MIGRATIONS), []);
+});
+
+test("runtime migrations: every allowlisted file exists and is idempotent-additive", () => {
+  const dir = join(projectRoot(), "migrations");
+  for (const name of RUNTIME_MIGRATIONS) {
+    const sql = readFileSync(join(dir, name), "utf8").toLowerCase().replace(/^--.*$/gm, "");
+    assert.ok(!/\b(drop|delete|truncate|update)\b/.test(sql), `${name}: destructive statement`);
+    for (const stmt of sql.split(";").map((s) => s.trim()).filter(Boolean)) {
+      const code = stmt.replace(/^--.*$/gm, "").trim();
+      if (!code) continue;
+      assert.match(
+        code,
+        /^(alter table \w+ add column if not exists|create (unique )?index if not exists|create table if not exists)/,
+        `${name}: not an idempotent additive statement: ${code.slice(0, 80)}`,
+      );
+    }
+  }
 });

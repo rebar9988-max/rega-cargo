@@ -20,7 +20,7 @@ Cloudflare Builds is connected to **this** repository/`rega-cargo`, production b
 | Static assets | `.output/public`, served via the `ASSETS` binding |
 | Server middleware | security headers, HTML cache, and `server/middleware/rl-og.ts` (absolute `og:image`). Manifest is `public/manifest.webmanifest`. The Grok `/?install=1` page is not served. |
 | Database | Postgres via `pg`. On Workers: Hyperdrive binding `HYPERDRIVE` (preferred) or `DATABASE_URL` secret |
-| Migrations | `migrations/*.sql` (plain Postgres SQL), applied by `scripts/migrate.mjs` |
+| Migrations | `migrations/*.sql` (plain Postgres SQL). Manual/full: `scripts/migrate.mjs`. On deploy: the production Worker self-applies allowlisted additive+idempotent files (`RUNTIME_MIGRATIONS` in `scripts/migration-plan.mjs`, currently 0023+0024) via Hyperdrive on first DB use — Workers Builds has no `DATABASE_URL` build variable, so the build's `db:migrate` step skips in production. Non-idempotent/destructive migrations stay manual-only |
 
 `npm run build` also writes `.wrangler/deploy/config.json`, so a plain
 `npx wrangler deploy` from the repo root deploys the built output.

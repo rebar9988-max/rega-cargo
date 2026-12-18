@@ -12,6 +12,43 @@
  * out of scope for both until it is copied up.
  */
 
+/**
+ * Migrations the production Worker may apply itself at runtime (src/lib/db.ts,
+ * via the Hyperdrive binding) on first database use after a deploy.
+ *
+ * Why this exists: Workers Builds has no build variables by design (a
+ * DATABASE_URL build variable is shared by every branch build), so the
+ * `db:migrate` step at the end of `npm run build` always skips in production
+ * builds and new migrations never reached the production database on deploy
+ * (0024 shipped in #223, /market errored, #226 added a fallback). The Worker
+ * is the only production-only surface that already holds a database
+ * connection: branch builds never deploy, so unreviewed code can never run
+ * this. Only merged `main` code self-applies, after review.
+ *
+ * Admission rule: a migration may be listed here only when it is additive AND
+ * idempotent (`add column if not exists`, `create index if not exists`, …),
+ * so applying it to a database that already has the objects — or re-running
+ * after a partial failure — is a no-op. Anything destructive, data-rewriting
+ * or non-idempotent stays manual-only via `scripts/migrate.mjs` (DEPLOY.md).
+ * Add each new qualifying migration here in the same PR that adds the file.
+ */
+export const RUNTIME_MIGRATIONS = [
+  "0023_product_model_info.sql",
+  "0024_price_finder_offers.sql",
+];
+
+/**
+ * Allowlisted runtime migrations in `paths` not yet in `applied`, in apply
+ * order. Same shape as pendingMigrations.
+ * @param {Iterable<string>} paths
+ * @param {Iterable<string>} applied
+ * @returns {Array<{ name: string, path: string }>}
+ */
+export function pendingRuntimeMigrations(paths, applied) {
+  const allowed = new Set(RUNTIME_MIGRATIONS);
+  return pendingMigrations(paths, applied).filter(({ name }) => allowed.has(name));
+}
+
 /** The only branch whose builds may migrate the production database. */
 export const PRODUCTION_BRANCH = "main";
 
