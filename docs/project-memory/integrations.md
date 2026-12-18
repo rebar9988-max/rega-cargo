@@ -32,3 +32,24 @@ Release preflight update: existing authenticated Cloudflare connector resolves t
 
 
 2026-10-14 verified production checkpoint: PR #92 merged normally as `481bfeb`; existing Cloudflare Builds `7387019a` succeeded, Worker `c87c162d-11e9-4ca7-86e4-f6eca4a600a6`, 100%, 06:57 UTC. Genuine live planner and image inference, strict refusals, five shortcuts, authorized workflow links and eight read-only existing routes passed. Privacy-safe telemetry showed no exceptions/5xx; bindings and secrets preserved. No rollout blocker remains. Hosted Actions billing, native camera/OTP/private-order verification and field performance remain limitations; no billing or unrelated business change. Documentation-only follow-up may deploy an identical app; query current Worker state. [Evidence](../ai/rl-ai-verification-20261013.md).
+
+## Price Finder providers — 2026-12-18
+
+Owner directive: integrated Price Finder on the existing Marketplace catalogue
+(no parallel catalogue/checkout). Research result: no European price provider
+is usable commercially without an account/approval. Kelkoo Shopping API is the
+best first application (true multi-merchant comparison), then Awin and ADCELL
+publisher feeds (advertiser-by-advertiser approval), idealo Partner MCP
+(mcp@idealo.de; Trial is prototyping only), eBay Browse via Partner Network.
+Amazon Creators API needs Associates sales history. Affiliate licences cover
+display + tracked click-through; whether R&L may also buy on the customer's
+behalf and deliver to Kurdistan/Iraq must be confirmed in writing per provider.
+
+Implemented without credentials: provider contract + validation
+(`src/lib/price-finder.ts`, prohibited products rejected server-side),
+additive merchant-offer columns on `offers` (migration 0024), merchant /
+currency / variant / checked-at display, official product link and Bring For
+Me handoff, idealo search link (prices stay on idealo), honest provider-status
+note in ckb/ar/en (+ other locales). Next: owner applies to Kelkoo + Awin +
+ADCELL with business/VAT/bank details and the purchase-and-deliver question;
+credentials then go in Worker secrets, never in repo or Docs.

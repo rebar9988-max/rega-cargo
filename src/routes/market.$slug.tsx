@@ -11,6 +11,8 @@ import { JOURNEY_COPY } from "@/lib/journey-copy";
 import { DEFAULT_MARKET_SEARCH } from "@/lib/market/search";
 import { marketAlert, marketFavorite, marketProduct, marketReport, marketReview } from "@/lib/market/api";
 import { ModelInfoCard } from "@/components/model-info-card";
+import { formatPrice } from "@/lib/price-finder";
+import { priceFinderCopy } from "@/lib/price-finder-copy";
 
 export const Route = createFileRoute("/market/$slug")({
   loader: ({ params }) => marketProduct({ data: { slug: params.slug } }),
@@ -31,6 +33,7 @@ function ProductPage() {
   const { slug } = Route.useParams();
   const { lang } = useI18n();
   const t = marketCopy(lang);
+  const pf = priceFinderCopy(lang);
   const [data, setData] = useState(initial);
   // Each result is shown under the action that produced it, not at the end of the page.
   const [note, setNote] = useState<{ at: "favorite" | "alert" | "review"; text: string } | null>(null);
@@ -84,8 +87,8 @@ function ProductPage() {
               return (
                 <li key={offer.id} className={`rounded-2xl border p-4 ${best ? "border-pine bg-paper" : "border-line bg-surface"}`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-semibold">{offer.sellerName}</p>
-                    <p className="text-lg font-semibold text-pine"><bdi dir="ltr">{iqd(offer.total)}</bdi></p>
+                    <p className="font-semibold">{offer.merchant || offer.sellerName}{best ? ` · ${pf.cheapest}` : ""}</p>
+                    <p className="text-lg font-semibold text-pine"><bdi dir="ltr">{offer.currency !== "IQD" && offer.priceValue != null ? formatPrice(offer.priceValue + (offer.shippingValue ?? 0), offer.currency) : iqd(offer.total)}</bdi></p>
                   </div>
                   {/* One run per fact: a city in Arabic script must not reorder the labels around it. */}
                   <p className="rl-offer-meta mt-1 text-sm text-muted">
@@ -95,6 +98,12 @@ function ProductPage() {
                     <span>{t.shipping} <bdi dir="ltr">{iqd(offer.shipping)}</bdi></span>
                   </p>
                   <p className="mt-1 text-sm">{offer.stock === "in" ? t.inStock : offer.stock === "low" ? t.lowStock : t.outOfStock}</p>
+                  {offer.variant ? <p className="mt-1 text-sm text-muted">{pf.variant}: <bdi dir="ltr">{offer.variant}</bdi></p> : null}
+                  {offer.priceCheckedAt ? <p className="mt-1 text-xs text-muted">{pf.checked}: <bdi dir="ltr">{offer.priceCheckedAt.slice(0, 10)}</bdi>{offer.sourceProvider ? <> · <bdi dir="ltr">{offer.sourceProvider}</bdi></> : null}</p> : null}
+                  <p className="mt-2 flex flex-wrap gap-2">
+                    {offer.productUrl ? <a href={offer.productUrl} target="_blank" rel="noreferrer" className={btnGhost}>{pf.official}</a> : null}
+                    <Link to="/stores/request" search={{ intent: "buy", store: undefined, item: undefined, url: offer.productUrl || undefined }} className={btnPrimary}>{pf.bring}</Link>
+                  </p>
                   {href ? (
                     <a href={href} target="_blank" rel="noreferrer" className={`${btnPrimary} mt-3`}>{t.visit}</a>
                   ) : (

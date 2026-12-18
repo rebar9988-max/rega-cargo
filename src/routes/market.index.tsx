@@ -7,6 +7,8 @@ import { btnPrimary, controlClass } from "@/components/field";
 import { useI18n } from "@/lib/i18n";
 import { marketHome, marketViewerCanAdmin } from "@/lib/market/api";
 import { marketCopy } from "@/lib/market-copy";
+import { priceFinderCopy } from "@/lib/price-finder-copy";
+import { idealoSearchUrl } from "@/lib/catalog";
 
 import { MarketProductCard } from "@/components/market-product-card";
 import { JOURNEY_COPY } from "@/lib/journey-copy";
@@ -48,6 +50,7 @@ function MarketHome() {
   const navigate = useNavigate({ from: "/market/" });
   const { lang } = useI18n();
   const t = marketCopy(lang);
+  const pf = priceFinderCopy(lang);
   const router = useRouter();
   const j = JOURNEY_COPY[lang];
   if ("error" in data) {
@@ -199,6 +202,22 @@ function MarketHome() {
               </button>
             </form>
             <p className="text-sm text-muted">{t.freeSort}</p>
+            <div className="rl-card p-4">
+              <h2 className="font-bold">{pf.title}</h2>
+              <p className="mt-1 text-sm text-muted">{pf.lede}</p>
+              <p className="mt-1 text-sm text-muted">{pf.providerNote}</p>
+              {search.q && idealoSearchUrl(search.q) ? (
+                <p className="mt-2 flex flex-wrap gap-2">
+                  <a href={idealoSearchUrl(search.q) ?? undefined} target="_blank" rel="noreferrer" className={btnPrimary}>
+                    {pf.searchStores} · idealo.de
+                  </a>
+                  <Link to="/stores/request" search={{ intent: "buy", store: undefined, item: undefined }} className="rl-button" data-variant="secondary">
+                    {pf.bring}
+                  </Link>
+                </p>
+              ) : null}
+              <p className="mt-2 text-xs text-muted">{pf.disclosure}</p>
+            </div>
           </>
         ) : null}
         {view.empty ? (
