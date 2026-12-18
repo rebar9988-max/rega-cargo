@@ -11,12 +11,12 @@
  * takes over immediately; pages stay network first, so nobody gets stuck.
  * Kill switch: replace this file with one that calls self.registration.unregister().
  */
-const VERSION = "rl-sw-v36"; // Bring For Me hydration guard + Test App column/empty states/footer targets (2026-12-18)
+const VERSION = "rl-sw-v37"; // Complete installable web app (PWA): manifest shortcuts, install card, offline shell (2026-12-18)
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const STATIC = `${VERSION}-static`;
 const OFFLINE = "/offline"; // assets serve /offline.html at /offline (307 otherwise)
-const PRECACHE = ["/", OFFLINE, "/rl-mark-168.webp", "/favicon.png?v=7"];
+const PRECACHE = ["/", OFFLINE, "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/rl-mark-168.webp", "/favicon.png?v=7"];
 const PUBLIC_PAGES = /^\/(?:|quote|track|stores|contact|customs|ai)\/?$/;
 const NEVER = /^\/(?:api|_serverFn|admin|move|__grok\/(?!icon|manifest))(?:\/|$)/;
 const STATIC_RE = /\.(?:png|jpe?g|webp|avif|svg|ico|woff2?)$/i;
