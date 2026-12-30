@@ -458,8 +458,10 @@ export function BazaarPage({ home = false }: { home?: boolean } = {}) {
                               {/* Plain store name in the card's tile, never a third-party logo;
                                 the favourite is a small badge in the card corner. */}
                               <div className="rl-store-logo">
-                                <h3 className="max-w-full truncate text-sm">
-                                  <bdi dir="ltr">{store.name}</bdi>
+                                <h3 className="max-w-full truncate">
+                                  <bdi dir="ltr" className="max-[359px]:text-sm">
+                                    {store.name}
+                                  </bdi>
                                 </h3>
                               </div>
                               <Button
