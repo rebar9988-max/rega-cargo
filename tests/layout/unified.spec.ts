@@ -81,6 +81,10 @@ test("Bring For Me preserves input, progressively discloses details and focuses 
   await expect(form.locator('[name="qty"]')).toBeFocused();
   await expect(form.locator('[name="url"]')).toHaveValue("https://www.zalando.de/shoes");
   await form.locator('[name="qty"]').fill("2");
+  // A guest gives a name first, then a phone number or an email address.
+  await form.locator('button[type="submit"]').click();
+  await expect(form.locator('[name="name"]')).toBeFocused();
+  await form.locator('[name="name"]').fill("Test");
   await form.locator('[name="phone"]').fill("invalid");
   await form.locator('button[type="submit"]').click();
   await expect(form.locator('[name="phone"]')).toBeFocused();
@@ -156,6 +160,7 @@ test("Bring For Me retries a failed submission and confirms only a backend-issue
   await page.goto("/stores/request?lang=en&intent=ship", { waitUntil: "networkidle" });
   const form = page.locator("form.rl-request-form");
   await form.locator('[name="url"]').fill("https://www.zalando.de/shoes");
+  await form.locator('[name="name"]').fill("Test");
   await form.locator('[name="phone"]').fill("+9647501234567");
   await form.locator('[name="declared"]').check();
   await form.locator('button[type="submit"]').click();
@@ -171,6 +176,7 @@ test("Bring For Me retries a failed submission and confirms only a backend-issue
   expect(attempts).toBe(2);
   expect(sent).toContain("https://www.zalando.de/shoes");
   expect(sent).toContain("ship");
+  expect(sent).toContain("+9647501234567");
 });
 
 test("catalogue opens filters on the first click after a delayed client module", async ({

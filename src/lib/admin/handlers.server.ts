@@ -1,6 +1,6 @@
 import type { Sql } from "../db";
 import { MarketError } from "../market";
-import { adminResource } from "./resource.server";
+import { adminResource, type ResourceSpec } from "./resource.server";
 import { requireSuperAdmin } from "../auth/authority.server";
 import { identityAdminResources } from "../auth/admin-resources.server";
 import { marketAdminResources } from "../market/admin-resources.server";
@@ -16,6 +16,19 @@ const resources = {
   ...identityAdminResources,
   ...settingsAdminResources,
 };
+const isModelColumn = (name: string) => name.startsWith("model_");
+
+function withoutModelColumns(spec: ResourceSpec): ResourceSpec {
+  return {
+    ...spec,
+    columns: spec.columns.filter((name) => !isModelColumn(name)),
+    async prepare(sql, actor, data, current, operation) {
+      const next = spec.prepare ? await spec.prepare(sql, actor, data, current, operation) : data;
+      return Object.fromEntries(Object.entries(next).filter(([name]) => !isModelColumn(name)));
+    },
+  };
+}
+
 export async function managePlatform(sql: Sql, actor: string, input: Record<string, unknown>) {
   await requireSuperAdmin(sql, actor);
   if (input.resource === "audit" && input.operation === "list") {
@@ -37,5 +50,12 @@ export async function managePlatform(sql: Sql, actor: string, input: Record<stri
     ? resources[resource as keyof typeof resources]
     : null;
   if (!spec) throw new MarketError("invalid");
-  return adminResource(sql, actor, resource, spec, input);
+  try {
+    return await adminResource(sql, actor, resource, spec, input);
+  } catch (error) {
+    // A database without the optional model columns (migration 0023) can still manage products.
+    if (resource !== "products" || (error as { code?: unknown } | null)?.code !== "42703")
+      throw error;
+    return adminResource(sql, actor, resource, withoutModelColumns(spec), input);
+  }
 }

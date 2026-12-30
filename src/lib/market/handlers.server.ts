@@ -1,3 +1,4 @@
+import { isStoredPhoto, PHOTO_PATH } from "@/lib/market/photo";
 import { getSql, type Sql } from "@/lib/db";
 import { checkProduct, isProhibitedQuery } from "@/lib/compliance/check";
 import {
@@ -225,7 +226,7 @@ export async function listProducts(input: ListInput) {
       where o.status = 'approved'
       group by o.product_id
     )
-    select p.slug, p.name_ku, p.name_en, p.brand, p.image, p.category_id, p.created_at,
+    select p.slug, p.name_ku, p.name_en, p.brand, case when p.image like 'data:%' then '/api/market/image/' || p.slug || '?v=' || left(md5(p.image), 8) else p.image end as image, p.category_id, p.created_at,
            c.name_ku as category_ku, c.name_en as category_en,
            l.lowest, l.offer_count, l.available, l.merchant, l.currency, l.price_value, l.shipping_value, l.variant, l.price_checked_at,
            count(*) over()::int as total_count
@@ -256,7 +257,7 @@ export async function listProducts(input: ListInput) {
       where o.status = 'approved'
       group by o.product_id
     )
-    select p.slug, p.name_ku, p.name_en, p.brand, p.image, p.category_id, p.created_at,
+    select p.slug, p.name_ku, p.name_en, p.brand, case when p.image like 'data:%' then '/api/market/image/' || p.slug || '?v=' || left(md5(p.image), 8) else p.image end as image, p.category_id, p.created_at,
            c.name_ku as category_ku, c.name_en as category_en,
            l.lowest, l.offer_count, l.available, '' as merchant, 'IQD' as currency, null as price_value, null as shipping_value, '' as variant, null as price_checked_at,
            count(*) over()::int as total_count
@@ -411,7 +412,11 @@ export async function getProduct(slug: string, userId: string | null) {
     descriptionKu: String(product.description_ku),
     brand: String(product.brand),
     specs: String(product.specs),
-    image: product.image ? String(product.image) : null,
+    image: isStoredPhoto(product.image)
+      ? `${PHOTO_PATH}${String(product.slug)}`
+      : product.image
+        ? String(product.image)
+        : null,
     categoryKu: String(product.category_ku),
     categoryEn: String(product.category_en),
     model: {

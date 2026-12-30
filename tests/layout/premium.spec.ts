@@ -330,13 +330,24 @@ test("reference homepage: sections, honest content and every service reachable",
   // Three fashion rails in the Test App order, each a named landmark.
   await expect(home.locator("section.rl-hr[aria-label]")).toHaveCount(3);
   // All three R&L services are one tap away: marketplace, Bring For Me, delivery/tracking.
-  await expect(home.locator('a[href^="/market"]').first()).toBeAttached();
+  // The home makes marketplace claims only with real products; the navigation always links there.
+  await expect(page.locator('a[href^="/market"]').first()).toBeAttached();
+  if ((await home.locator("#dealsSec").count()) === 0) {
+    await expect(home.locator(".slide:not(.clone)")).toHaveCount(4);
+    await expect(home.locator('a[href^="/market"]')).toHaveCount(0);
+  }
+  // Third-party stores by plain name: the only store image is R&L's own logo.
+  await expect(home.locator(".slogo img")).toHaveCount(1);
+  await expect(home.locator(".slogo")).toHaveCount(6);
   await expect(home.locator('a[href^="/stores/request"]').first()).toBeAttached();
   await expect(home.locator('a[href^="/track"]').first()).toBeAttached();
   // No invented commerce: no currency amounts, discounts or ratings in the page body. The one
   // exception is the AI model showcase (#217/#218), which must carry its "example" label.
   const example = home.locator('section[aria-labelledby="model-info-example-title"]');
-  if (await example.count()) await expect(example).toContainText("نموونە");
+  if (await example.count()) {
+    await expect(example).toContainText("نموونە");
+    await expect(example).not.toContainText(/189|€|سەبەتە/);
+  }
   const body = (
     await home.evaluate((el) => {
       const copy = el.cloneNode(true) as HTMLElement;
@@ -714,7 +725,7 @@ test("european stores: five countries, official handoff, preserved filters and n
   await expect(page.locator(".rl-handoff-back")).toHaveCount(0);
 });
 
-test("european stores: compact logos, no overflow at 320–430px in every direction", async ({
+test("european stores: plain names, no overflow at 320–430px in every direction", async ({
   page,
 }) => {
   for (const width of [320, 360, 390, 430]) {
@@ -723,18 +734,8 @@ test("european stores: compact logos, no overflow at 320–430px in every direct
       await page.goto(`/stores?lang=${lang}&country=GB`, { waitUntil: "networkidle" });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(overflow, `${width} ${lang}`).toBe(0);
-      const logos = page.locator(".rl-store-logo img");
-      expect(await logos.count()).toBeGreaterThan(0);
-      for (const box of await logos.evaluateAll((els) =>
-        els.map((el) => {
-          const img = el as HTMLImageElement;
-          const r = img.getBoundingClientRect();
-          return { h: r.height, fit: getComputedStyle(img).objectFit };
-        }),
-      )) {
-        expect(box.h, `${width} ${lang} logo height`).toBeLessThanOrEqual(28);
-        expect(box.fit).toBe("contain");
-      }
+      await expect(page.locator(".rl-store-logo h3").first()).toBeVisible();
+      await expect(page.locator(".rl-store-logo img")).toHaveCount(0);
       // Two columns on phones; every control keeps a 44px target.
       const cols = await page
         .locator(".rl-store-grid")
@@ -768,7 +769,7 @@ for (const [id, host] of [
   });
 }
 
-test("marketplace refinement: one tile size and equal visual weight for every retailer logo", async ({
+test("marketplace refinement: one tile size for every plain retailer name", async ({
   page,
 }) => {
   for (const width of [360, 390, 820, 1280]) {
@@ -780,15 +781,12 @@ test("marketplace refinement: one tile size and equal visual weight for every re
       const tiles = await page.locator(".rl-retailer").evaluateAll((els) =>
         els.map((el) => {
           const tile = el.getBoundingClientRect();
-          const img = el.querySelector("img")!;
-          const logo = img.getBoundingClientRect();
+          const logo = el.querySelector("bdi")!.getBoundingClientRect();
           return {
             id: el.getAttribute("data-retailer"),
             w: tile.width,
             h: tile.height,
-            lw: logo.width,
-            lh: logo.height,
-            fit: getComputedStyle(img).objectFit,
+            images: el.querySelectorAll("img").length,
             inside:
               logo.left >= tile.left && logo.right <= tile.right && logo.top >= tile.top - 0.5,
           };
@@ -802,12 +800,8 @@ test("marketplace refinement: one tile size and equal visual weight for every re
       ).toBeLessThan(1);
       for (const tile of tiles) {
         expect(tile.h, `${tile.id} target`).toBeGreaterThanOrEqual(44);
-        expect(tile.lh, `${tile.id} logo height`).toBeLessThanOrEqual(24.5);
-        expect(tile.fit).toBe("contain");
-        expect(tile.inside, `${tile.id} logo inside its tile`).toBe(true);
-        // Unclamped logos share one area (900 px², rounding and clamping aside).
-        if (tile.lh < 24 && tile.lw < 76)
-          expect(Math.abs(tile.lw * tile.lh - 900), `${tile.id} area`).toBeLessThan(90);
+        expect(tile.images, `${tile.id} no third-party logo`).toBe(0);
+        expect(tile.inside, `${tile.id} name inside its tile`).toBe(true);
       }
     }
   }
@@ -872,26 +866,22 @@ test("marketplace refinement: store cards in a row line up (meta, categories, ac
   }
 });
 
-test("marketplace refinement: request page shows the store logo and an even buy/ship switch", async ({
+test("marketplace refinement: request page shows the plain store name and an even buy/ship switch", async ({
   page,
 }) => {
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     for (const lang of ["ckb", "ar", "en"]) {
-      for (const [store, host, logo] of [
-        ["zalando", "zalando.de", "zalando"],
-        ["sephora-fr", "sephora.fr", "sephora"],
+      for (const [store, host] of [
+        ["zalando", "zalando.de"],
+        ["sephora-fr", "sephora.fr"],
       ]) {
         await page.goto(`/stores/request?store=${store}&intent=buy&lang=${lang}`, {
           waitUntil: "networkidle",
         });
         const row = page.locator(".rl-request-store");
         await expect(row).toContainText(host);
-        const img = row.locator("img");
-        await expect(img).toHaveAttribute("src", `/store-logos/${logo}.svg`);
-        const box = (await img.boundingBox())!;
-        expect(box.height, `${width} ${lang} ${store}`).toBeLessThanOrEqual(28.5);
-        expect(box.width).toBeGreaterThan(0);
+        await expect(row.locator("img")).toHaveCount(0);
         const edges = await row.locator("p > bdi").evaluateAll((els) =>
           els.map((el) => {
             const r = el.getBoundingClientRect();
@@ -919,7 +909,7 @@ test("marketplace refinement: request page shows the store logo and an even buy/
   }
 });
 
-test("marketplace refinement: store-card logos keep their full size on narrow phones", async ({
+test("marketplace refinement: store-card names fit on narrow phones", async ({
   page,
 }) => {
   for (const width of [320, 375, 390, 430, 1280]) {
@@ -928,8 +918,7 @@ test("marketplace refinement: store-card logos keep their full size on narrow ph
       await page.goto(`/stores?lang=${lang}`, { waitUntil: "networkidle" });
       const cards = await page.locator(".rl-store-card").evaluateAll((els) =>
         els.map((el) => {
-          const img = el.querySelector(".rl-store-logo img") as HTMLImageElement;
-          const r = img.getBoundingClientRect();
+          const r = el.querySelector(".rl-store-logo h3 bdi")!.getBoundingClientRect();
           const tile = el.querySelector(".rl-store-logo")!.getBoundingClientRect();
           const heart = el.querySelector(".rl-store-fav")!;
           const h = heart.getBoundingClientRect();
@@ -939,9 +928,6 @@ test("marketplace refinement: store-card logos keep their full size on narrow ph
             Math.max(0, Math.min(icon.bottom, r.bottom) - Math.max(icon.top, r.top));
           return {
             id: el.getAttribute("data-store"),
-            w: r.width,
-            h: r.height,
-            attr: Number(img.getAttribute("width")),
             inside: r.left >= tile.left && r.right <= tile.right,
             heart: Math.min(h.width, h.height),
             overlap,
@@ -950,14 +936,10 @@ test("marketplace refinement: store-card logos keep their full size on narrow ph
       );
       expect(cards.length).toBe(10);
       for (const card of cards) {
-        // Rendered at the normalised size (never squeezed by the card), inside its tile.
-        expect(Math.abs(card.w - card.attr), `${width} ${lang} ${card.id} width`).toBeLessThan(1);
-        expect(card.h, `${width} ${lang} ${card.id} height`).toBeGreaterThanOrEqual(10);
-        expect(card.h).toBeLessThanOrEqual(28);
         expect(card.inside, `${card.id} inside`).toBe(true);
         expect(card.heart, `${card.id} favourite target`).toBeGreaterThanOrEqual(44);
-        // The favourite badge never covers the logo.
-        expect(card.overlap, `${width} ${lang} ${card.id} badge over logo`).toBe(0);
+        // The favourite badge never covers the name.
+        expect(card.overlap, `${width} ${lang} ${card.id} badge over name`).toBe(0);
       }
     }
   }

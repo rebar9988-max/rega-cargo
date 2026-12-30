@@ -47,3 +47,10 @@ test("reference home: copy is complete in every language and makes no commercial
   assert.equal(refHomeCopy("ckb").searchPlaceholder, "گەڕان بەدوای کاڵا یان فرۆشگا…");
   assert.deepEqual(refHomeCopy("ckb").titleLines, ["لە ئەوروپا بکڕە.", "R&L دەیهێنێت."]);
 });
+
+test("homepage claims need real data: no product, no claim; a comparison needs two offers", async () => {
+  const { marketClaims } = await import("./ref-home-data.ts");
+  assert.deepEqual(marketClaims([]), { hasProducts: false, canCompare: false });
+  assert.deepEqual(marketClaims([{ offerCount: 1 }]), { hasProducts: true, canCompare: false });
+  assert.deepEqual(marketClaims([{ offerCount: 0 }, { offerCount: 2 }]), { hasProducts: true, canCompare: true });
+});

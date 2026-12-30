@@ -1,7 +1,10 @@
 import { NUM_LOCALE } from "./numbers.ts";
 import type { Lang } from "@/lib/langs";
 
-/** The one EUR → IQD rate used everywhere (UI, PDF rate sheet). Applied last, to the final euro-cent total. */
+/**
+ * Built-in EUR → IQD rate: the last fallback when neither an owner rate nor an automatic rate is
+ * available (src/lib/fx/rate.ts), and the rate printed on the PDF rate sheet with its date.
+ */
 export const IQD_PER_EUR = 1520;
 /** When IQD_PER_EUR was last set (shown next to dinar amounts). */
 export const IQD_RATE_UPDATED = "2026-10-08";
@@ -194,8 +197,8 @@ export function dutyEstimate(contents: Contents, declaredEur: number) {
 }
 
 /** IQD from integer euro cents, rounded to whole dinars: the last step of every calculation. */
-export function iqdFromCents(totalCents: number) {
-  return Math.round((totalCents * IQD_PER_EUR) / 100);
+export function iqdFromCents(totalCents: number, rate: number = IQD_PER_EUR) {
+  return Math.round((totalCents * rate) / 100);
 }
 
 export function formatEur(value: number) {
@@ -207,8 +210,8 @@ export function formatEur(value: number) {
   }).format(value);
 }
 
-export function formatIqdFromEur(eur: number) {
-  const iqd = iqdFromCents(toCents(eur));
+export function formatIqdFromEur(eur: number, rate: number = IQD_PER_EUR) {
+  const iqd = iqdFromCents(toCents(eur), rate);
   return `${new Intl.NumberFormat(NUM_LOCALE, { maximumFractionDigits: 0 }).format(iqd)} IQD`;
 }
 

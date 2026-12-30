@@ -122,8 +122,52 @@ describe("records", () => {
   });
 });
 
+/** The rate source as the scheduler sees it; no test touches the network. */
+const realFetch = globalThis.fetch;
+let fxAnswer: () => Response = () => Response.json([{ base: "EUR", quote: "IQD", rate: 1614.88, date: "2026-12-30" }]);
+globalThis.fetch = (async () => fxAnswer()) as typeof fetch;
+after(() => {
+  globalThis.fetch = realFetch;
+});
+
 describe("automation", () => {
   before(wipe);
+
+  it("exchange rate: stores rate, source and date, keeps the last valid rate on failure and on a jump, and the owner rate wins", async () => {
+    const { loadRate } = await import("../fx/rate.server.ts");
+    const auto = async () => {
+      const { rate, source, date } = await loadRate(sql);
+      return [rate, source, date];
+    };
+    assert.deepEqual(await auto(), [1520, "builtin", "2026-10-08"]);
+    const day = (n: number) => new Date(Date.UTC(2027, 0, n, 7));
+    assert.equal((await runJob(sql, "fx.update", day(1))).status, "ok");
+    const stored = await sql.query<{ result: string }>(`select result from crm_job_runs where job = 'fx.update'`);
+    assert.match(String(stored[0].result), /"source":"Frankfurter".*"fetchedAt":"2027-01-01/);
+    assert.deepEqual(await auto(), [1614.88, "frankfurter", "2026-12-30"]);
+    for (const [n, answer] of [
+      [2, () => new Response("down", { status: 503 })],
+      [3, () => Response.json([{ base: "EUR", quote: "IQD", rate: 0, date: "2027-01-03" }])],
+      [4, () => Response.json([{ base: "EUR", quote: "IQD", rate: 5, date: "2027-01-04" }])],
+    ] as const) {
+      fxAnswer = answer;
+      assert.equal((await runJob(sql, "fx.update", day(n))).status, "failed", String(n));
+      assert.deepEqual(await auto(), [1614.88, "frankfurter", "2026-12-30"]);
+    }
+    fxAnswer = () => Response.json([{ base: "EUR", quote: "IQD", rate: 2400, date: "2027-01-05" }]);
+    assert.equal((await runJob(sql, "fx.update", day(5))).status, "ok");
+    assert.equal(await count("crm_notifications", "kind = 'fx.rejected'"), 1);
+    assert.deepEqual(await auto(), [1614.88, "frankfurter", "2026-12-30"]);
+    fxAnswer = () => Response.json([{ base: "EUR", quote: "IQD", rate: 1650.5, date: "2027-01-06" }]);
+    assert.equal((await runJob(sql, "fx.update", day(6))).status, "ok");
+    assert.deepEqual(await auto(), [1650.5, "frankfurter", "2027-01-06"]);
+    await sql.query(`insert into bfm_settings (key, value, updated_by, updated_at) values ('fx.EUR', '1700000000'::jsonb, 'crm-owner', '2027-01-07T10:00:00Z')`);
+    assert.deepEqual(await auto(), [1700, "owner", "2027-01-07"]);
+    await sql.query(`update bfm_settings set value = null, revision = 2 where key = 'fx.EUR'`);
+    assert.deepEqual(await auto(), [1650.5, "frankfurter", "2027-01-06"]);
+    await wipe();
+  });
+
 
   it("runs every job once per period, and a repeated tick changes nothing", async () => {
     const first = await runAll(sql, NOW);

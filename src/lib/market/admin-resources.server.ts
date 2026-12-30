@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ResourceSpec } from "../admin/resource.server";
 import { MarketError, cleanContact, cleanImage } from "../market";
+import { imageColumn, PHOTO_MAX_CHARS, PHOTO_PATH } from "./photo";
 import { checkProductServer, checkTextServer } from "../compliance/service.server";
 
 const text = z.string().trim().min(1).max(1000);
@@ -14,7 +15,7 @@ const product = z
     brand: text.max(40),
     description_ku: z.string().max(1000).default(""),
     specs: z.string().max(300).default(""),
-    image: z.string().max(300).nullable().default(null),
+    image: z.string().max(PHOTO_MAX_CHARS).nullable().default(null),
     model_name: z.string().trim().max(60).nullable().default(null),
     model_height_cm: z.number().min(80).max(250).nullable().default(null),
     model_bust_cm: z.number().min(30).max(250).nullable().default(null),
@@ -67,6 +68,8 @@ export const marketAdminResources: Record<string, ResourceSpec> = {
       "created_at",
       "archived_at",
     ],
+    // Lists carry the photo's address, not its data.
+    listSql: { image: imageColumn() },
     create: product,
     update: product.partial(),
     defaults: (actor) => ({ id: crypto.randomUUID(), owner_id: actor }),
@@ -74,6 +77,9 @@ export const marketAdminResources: Record<string, ResourceSpec> = {
     async prepare(sql, _actor, data, current, op) {
       if (op === "delete") return data;
       const merged = { ...current, ...data };
+      // The editor sends the photo's own address back when the photo was not changed.
+      if (current && typeof data.image === "string" && data.image.startsWith(PHOTO_PATH))
+        delete data.image;
       if ("image" in data) data.image = cleanImage(data.image);
       if ("model_photo" in data) data.model_photo = cleanImage(data.model_photo);
       const result = await checkProductServer(sql, {

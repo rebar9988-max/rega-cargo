@@ -97,7 +97,7 @@ export const de = {
   faq: [
     {
       q: "Kaufen Sie die Ware für mich?",
-      a: "Nein. Shopping-Apps tun das und vermischen es mit der Fracht. R&L bewegt, was Sie gekauft haben, oder die Fracht Ihrer Firma.",
+      a: "Ja. R&L macht beides: (1) Sie schicken uns den Link zum Produkt. Wir schicken Ihnen den ganzen Preis. Wir kaufen erst, wenn Sie Ja sagen. (2) Haben Sie schon selbst gekauft? Dann bringen wir das Paket nur nach Kurdistan und in den Irak.",
     },
     {
       q: "Warum ist der Preis höher als die Kilos auf der Waage?",
@@ -113,7 +113,7 @@ export const de = {
     },
     {
       q: "Ist das eine bestätigte Buchung?",
-      a: "Die Zahl ist ein Planpreis von heute. Eine Koordination bestätigt ihn vor der Abholung. Stoßwochen können ihn etwas verschieben.",
+      a: "Nein. Das ist ein geplanter Preis. Wir sagen Ihnen den genauen Preis vor der Abholung. In Wochen mit viel Arbeit kann er ein bisschen anders sein.",
     },
   ],
   closeTitle: "Rechnen Sie mit dem echten Karton, nicht mit einer Schätzung.",
@@ -154,7 +154,7 @@ export const de = {
   dutyLow: "Unter 200 € — oft innerhalb der persönlichen Freimenge. Vor dem Versand prüfen.",
   dutyPlan: "Ein Planwert, keine Zollentscheidung.",
   footnote:
-    "Planpreise für heute. Vor der Abholung bestätigt. Treibstoff und Stoßwochen können sie leicht bewegen. 1 Euro ≈ 1.520 Dinar, damit die Zahl zu Hause lesbar ist — kein Bankkurs.",
+    "Das sind geplante Preise. Wir sagen Ihnen den genauen Preis vor der Abholung. Der Preis kann ein bisschen anders sein. Der Preis in Dinar ist nur eine Hilfe. Er ist kein Bankkurs.",
   weightError: "Gewicht zwischen 0,1 und 70 kg eingeben.",
   dimError: "Maße zwischen 1 und 200 cm.",
   perPiece: "Der Preis gilt für das Gesamtgewicht, nicht je Stück.",

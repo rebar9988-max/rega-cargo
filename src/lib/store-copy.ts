@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "./contact.ts";
 import type { Lang } from "@/lib/langs";
 import type { GoodId, StoreCategory, StoreCaution, StoreNote } from "@/lib/stores";
 
@@ -147,12 +148,12 @@ const en: StoreCopy = {
     "If you already paid the store, R&L does not buy anything. We only collect and ship what you name. The store still owns its return rules.",
   cautionTitle: "May not fly",
   submit: "Send order",
-  invalidUrl: "Enter a full https link, or leave it empty for a bazaar order.",
+  invalidUrl: "Paste the full product link. It must start with https://.",
   wrongHost:
     "This link is not on that store's official site. Paste a link from the store's own website.",
   sentTitle: "Order saved on this device",
   sentBody: "No purchase was made and no price was confirmed.",
-  serviceLater: "This service is not available yet. Email 2233rega@gmail.com.",
+  serviceLater: `This service is not available yet. Email ${CONTACT_EMAIL}.`,
   back: "Back to the bazaar",
 };
 
@@ -246,11 +247,11 @@ const ckb: StoreCopy = {
   shipBody: "ئەگەر خۆت پارەت بە فرۆشگا داوە، R&L هیچ ناکڕێت. تەنها ئەوە دەنێرین کە ناوت بردووە.",
   cautionTitle: "ڕەنگە نەفڕێت",
   submit: "ناردنی داواکاری",
-  invalidUrl: "لینکێکی تەواوی https بنووسە، یان بۆ داواکاریی بازاڕ بەتاڵی بهێڵەرەوە.",
+  invalidUrl: "لینکی تەواوی کاڵاکە دابنێ. دەبێت بە https:// دەست پێ بکات.",
   wrongHost: "ئەم لینکە لە ماڵپەڕی فەرمیی ئەو فرۆشگایە نییە.",
   sentTitle: "داواکارییەکە لەم ئامێرەدا پاشەکەوت کرا",
   sentBody: "هیچ کڕینێک نەکرا و هیچ نرخێک پشتڕاست نەکرایەوە.",
-  serviceLater: "ئەم خزمەتگوزارییە هێشتا ئامادە نییە. ئیمەیڵ 2233rega@gmail.com.",
+  serviceLater: `ئەم خزمەتگوزارییە هێشتا ئامادە نییە. ئیمەیڵ ${CONTACT_EMAIL}.`,
   back: "گەڕانەوە بۆ بازاڕ",
 };
 
@@ -342,14 +343,14 @@ const ar: StoreCopy = {
   awaiting: "بانتظار التأكيد",
   whoTitle: "من يفعل ماذا",
   whoBody: "إذا طلبت الشراء، تدفع R&L للمتجر فقط بعد موافقتك على سعر مؤكد. أنت تدفع لـ R&L.",
-  shipBody: "إذا دفعت للمتجر بنفسك، فإن R&L لا تشتري.",
+  shipBody: "إذا دفعت للمتجر بنفسك فإن R&L لا تشتري شيئًا؛ ننقل فقط ما اشتريته.",
   cautionTitle: "قد لا يُشحن جوًا",
   submit: "إرسال الطلب",
-  invalidUrl: "أدخل رابط https أو اتركه فارغًا لطلب البازار.",
+  invalidUrl: "الصق رابط المنتج كاملًا. يجب أن يبدأ بـ https://.",
   wrongHost: "هذا الرابط ليس على الموقع الرسمي لذلك المتجر.",
   sentTitle: "حُفظ الطلب على هذا الجهاز",
   sentBody: "لم يتم شراء ولم يُؤكد أي سعر.",
-  serviceLater: "هذه الخدمة غير متاحة بعد. راسل 2233rega@gmail.com.",
+  serviceLater: `هذه الخدمة غير متاحة بعد. راسل ${CONTACT_EMAIL}.`,
   back: "العودة إلى البازار",
 };
 
@@ -442,14 +443,14 @@ const de: StoreCopy = {
   whoTitle: "Wer was tut",
   whoBody:
     "Wenn wir kaufen sollen, zahlt R&L den Laden erst nach Ihrer Freigabe eines bestätigten Preises. Sie zahlen R&L.",
-  shipBody: "Wenn Sie den Laden schon bezahlt haben, kauft R&L nichts.",
+  shipBody: "Haben Sie schon selbst im Shop bezahlt? Dann kauft R&L nichts. Wir bringen nur Ihr Paket.",
   cautionTitle: "Kann möglicherweise nicht fliegen",
   submit: "Bestellung senden",
-  invalidUrl: "Einen https-Link eingeben oder für eine Basar-Bestellung leer lassen.",
+  invalidUrl: "Bitte den ganzen Link zum Produkt einfügen. Er beginnt mit https://.",
   wrongHost: "Dieser Link liegt nicht auf der offiziellen Seite dieses Ladens.",
   sentTitle: "Bestellung auf diesem Gerät gespeichert",
   sentBody: "Es wurde nichts gekauft und kein Preis bestätigt.",
-  serviceLater: "Dieser Dienst ist noch nicht verfügbar. E-Mail 2233rega@gmail.com.",
+  serviceLater: `Dieser Dienst ist noch nicht verfügbar. E-Mail ${CONTACT_EMAIL}.`,
   back: "Zurück zum Basar",
 };
 
@@ -547,12 +548,12 @@ const ku: StoreCopy = {
     "Ger we berê pere daye firoşgehê, R&L tiştekî nakire. Em tenê ya hûn bi nav dikin kom dikin û dişînin. Rêzikên vegerandinê hê jî di destê firoşgehê de ne.",
   cautionTitle: "May not fly",
   submit: "Siparîşê bişîne",
-  invalidUrl: "Lînkeke https a tevahî binivîsin, an jî ji bo fermana bazarê vala bihêlin.",
+  invalidUrl: "Girêdana tevahî ya berhemê binivîse. Divê bi https:// dest pê bike.",
   wrongHost:
     "Ev girêdan ne li ser malpera fermî ya wê firoşgehê ye. Girêdanekê ji malpera firoşgehê bi xwe binivîse.",
   sentTitle: "Siparîş li ser vî amûrî hate tomarkirin",
   sentBody: "Tu kirîn nehat kirin û tu biha nehat piştrastkirin.",
-  serviceLater: "Ev xizmet hê ne amade ye. E-name 2233rega@gmail.com.",
+  serviceLater: `Ev xizmet hê ne amade ye. E-name ${CONTACT_EMAIL}.`,
   back: "Vegere bazarê",
 };
 
@@ -650,11 +651,11 @@ const fa: StoreCopy = {
     "اگر خودت به فروشگاه پول داده‌ای، R&L چیزی نمی‌خرد. ما فقط آنچه را نام می‌بری جمع‌آوری و ارسال می‌کنیم. قوانین مرجوعی همچنان با فروشگاه است.",
   cautionTitle: "ممکن است با هواپیما نرود",
   submit: "فرستادن سفارش",
-  invalidUrl: "یک لینک کامل https وارد کن، یا برای سفارش از بازار خالی بگذار.",
+  invalidUrl: "لینک کامل کالا را وارد کنید. باید با https:// شروع شود.",
   wrongHost: "این لینک روی سایت رسمی آن فروشگاه نیست. لینکی از سایت خود فروشگاه وارد کنید.",
   sentTitle: "سفارش روی این دستگاه ذخیره شد",
   sentBody: "خریدی انجام نشد و قیمتی تأیید نشد.",
-  serviceLater: "این خدمات هنوز آماده نیست. ایمیل 2233rega@gmail.com.",
+  serviceLater: `این خدمات هنوز آماده نیست. ایمیل ${CONTACT_EMAIL}.`,
   back: "بازگشت به بازار",
 };
 
@@ -751,12 +752,12 @@ const tr: StoreCopy = {
     "Mağazaya zaten ödeme yaptıysan R&L bir şey satın almaz. Yalnızca belirttiğin ürünü toplar ve göndeririz. İade kuralları yine mağazaya aittir.",
   cautionTitle: "May not fly",
   submit: "Siparişi gönder",
-  invalidUrl: "Tam bir https bağlantısı gir veya pazar siparişi için boş bırak.",
+  invalidUrl: "Ürünün tam bağlantısını yapıştırın. https:// ile başlamalıdır.",
   wrongHost:
     "Bu bağlantı o mağazanın resmi sitesinde değil. Mağazanın kendi sitesinden bir bağlantı yapıştırın.",
   sentTitle: "Sipariş bu cihazda saklandı",
   sentBody: "Satın alma yapılmadı ve fiyat onaylanmadı.",
-  serviceLater: "Bu hizmet henüz yok. E-posta 2233rega@gmail.com.",
+  serviceLater: `Bu hizmet henüz yok. E-posta ${CONTACT_EMAIL}.`,
   back: "Pazara dön",
 };
 

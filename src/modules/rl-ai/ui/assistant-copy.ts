@@ -489,7 +489,7 @@ const EXTRA = {
     bringReply:
       "Send the product link through Bring For Me. R&L checks availability and cost before you approve a purchase.",
     howReply:
-      "Choose a product in Marketplace or submit its link through Bring For Me. Review the verified quote before approving the purchase.",
+      "Send the product link with Bring For Me. No account is needed. R&L sends you the full price and buys only after you approve it. Already bought it yourself? Then R&L only ships it.",
     process: "Identify this photo",
     remove: "Remove photo",
   },
@@ -508,7 +508,7 @@ const EXTRA = {
     bringReply:
       "لینکی کاڵاکە لە ڕێی کاڵام بۆ بهێنەوە بنێرە. R&L بەردەستبوون و تێچوو دەپشکنێت پێش ئەوەی کڕین پەسەند بکەیت.",
     howReply:
-      "لە بازاڕ کاڵا هەڵبژێرە یان لینکی کاڵاکە لە ڕێی کاڵام بۆ بهێنەوە بنێرە. پێش پەسەندکردنی کڕین نرخە پشتڕاستکراوەکە بپشکنە.",
+      "لینکی کاڵاکە لە ڕێی «کاڵام بۆ بهێنەوە» بنێرە؛ هەژمار پێویست نییە. R&L نرخی تەواوت بۆ دەنێرێت و تەنها دوای پەسەندکردنی تۆ دەیکڕێت. ئەگەر خۆت کڕیوتە، R&L تەنها دەیگوازێتەوە.",
     noMatches: "ئێستا زانیاریی پشتڕاستکراوەم بۆ ئەم کاڵایە نییە.",
     process: "ئەم وێنەیە بناسەوە",
     remove: "وێنەکە لاببە",
@@ -523,7 +523,8 @@ const EXTRA = {
     askProduct: "ما المنتج الذي تريد البحث عنه أو مقارنته؟",
     bringReply:
       "أرسل رابط المنتج عبر خدمة اشتري لي. تتحقق R&L من توفره وتكلفته قبل موافقتك على الشراء.",
-    howReply: "اختر منتجاً من السوق أو أرسل رابطه. راجع السعر المؤكد قبل الموافقة على الشراء.",
+    howReply:
+      "أرسل رابط المنتج عبر خدمة اشتري لي؛ لا حاجة إلى حساب. ترسل لك R&L السعر الكامل ولا تشتري إلا بعد موافقتك. إذا اشتريته بنفسك فإن R&L تنقله فقط.",
     process: "التعرف على هذه الصورة",
     remove: "حذف الصورة",
   },
@@ -539,7 +540,7 @@ const EXTRA = {
     bringReply:
       "Girêdana berhemê di daxwazê de bişîne. R&L berî pejirandina kirînê berdestbûn û lêçûnê kontrol dike.",
     howReply:
-      "Berhemekê hilbijêre an girêdanê bişîne. Berî kirînê bihayê piştrastkirî kontrol bike.",
+      "Girêdana berhemê di daxwazê de bişîne; hesab ne pêwîst e. R&L bihayê tevahî ji te re dişîne û tenê piştî pejirandina te dikire. Heke te bi xwe kiriye, R&L tenê dibe.",
     process: "Wêneyê nas bike",
     remove: "Wêneyê rake",
   },
@@ -554,7 +555,7 @@ const EXTRA = {
     bringReply:
       "Senden Sie den Produktlink als Anfrage. R&L prüft Verfügbarkeit und Kosten vor Ihrer Kaufbestätigung.",
     howReply:
-      "Wählen Sie ein Produkt oder senden Sie den Link. Prüfen Sie das bestätigte Angebot vor dem Kauf.",
+      "Schicken Sie den Link zum Produkt. Sie brauchen kein Konto. R&L schickt Ihnen den ganzen Preis. R&L kauft erst, wenn Sie Ja sagen. Haben Sie schon selbst gekauft? Dann bringt R&L nur das Paket.",
     process: "Foto erkennen",
     remove: "Foto entfernen",
   },
@@ -569,7 +570,7 @@ const EXTRA = {
     bringReply:
       "لینک محصول را در درخواست ارسال کنید. R&L موجودی و هزینه را پیش از تأیید خرید بررسی می‌کند.",
     howReply:
-      "محصول را انتخاب کنید یا لینک آن را بفرستید. پیش از تأیید خرید قیمت تأییدشده را بررسی کنید.",
+      "لینک محصول را در درخواست بفرستید؛ حساب لازم نیست. R&L قیمت کامل را می‌فرستد و فقط پس از تأیید شما می‌خرد. اگر خودتان خریده‌اید، R&L فقط آن را حمل می‌کند.",
     process: "شناسایی این عکس",
     remove: "حذف عکس",
   },
@@ -585,7 +586,7 @@ const EXTRA = {
     bringReply:
       "Ürün bağlantısını talep formunda gönderin. R&L, satın alma onayınızdan önce stok ve maliyeti kontrol eder.",
     howReply:
-      "Ürün seçin veya bağlantısını gönderin. Satın almadan önce doğrulanmış teklifi inceleyin.",
+      "Ürün bağlantısını talep formunda gönderin; hesap gerekmez. R&L size toplam fiyatı gönderir ve yalnızca siz onayladıktan sonra satın alır. Kendiniz aldıysanız R&L yalnızca taşır.",
     process: "Bu fotoğrafı tanı",
     remove: "Fotoğrafı kaldır",
   },

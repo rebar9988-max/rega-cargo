@@ -6,6 +6,7 @@
 import { getSql, type Sql } from "@/lib/db";
 import { MarketError, cleanOptional, cleanText } from "@/lib/market";
 import { submitRequest } from "@/lib/orders/handlers.server";
+import { isGuestId } from "@/lib/orders/guest";
 import { normalizeTrackingId } from "@/lib/orders/tracking-id";
 import { NEEDS_ACCEPTED, shippingEstimateEur, staffCanSet, validateRequest } from "./validate";
 
@@ -198,9 +199,14 @@ export async function requestDetail(userId: string, value: unknown) {
         ? payload.attachments.filter((item): item is string => typeof item === "string")
         : [],
       notes: str("notes"),
+      size: str("size"),
+      color: str("color"),
+      intent: str("intent"),
     },
     // Contact fields only for staff.
-    contact: staff ? { name: row.name, phone: row.phone } : null,
+    contact: staff ? { name: row.name, phone: row.phone, email: str("email") } : null,
+    // Without an account the customer answers by phone, WhatsApp or email; staff record it.
+    guest: staff && isGuestId(row.user_id),
     staff,
     owner: row.user_id === userId,
     quotes: quotes.map(quoteView),
@@ -253,6 +259,35 @@ export async function acceptQuote(userId: string, value: unknown, quoteId: unkno
     select distinct md5(user_id || ${`accept:${id}`}), user_id, ${`نرخ پەسەند کرا: ${request.tracking_id}`}, ${`Quote accepted: ${request.tracking_id}`}
     from user_roles where role in ('admin', 'super_admin') and status = 'approved'
     on conflict (id) do nothing`;
+  return { ok: true as const };
+}
+
+/**
+ * Staff record that a guest approved the full quote outside the app (phone, WhatsApp, email).
+ * Only for requests without an account: an account holder always accepts in the app.
+ */
+export async function staffRecordApproval(userId: string, input: Record<string, unknown>) {
+  const sql = await getSql();
+  await requireStaff(sql, userId);
+  const code = ref(input.ref);
+  const rows = await sql<{ id: string; user_id: string }>`
+    select id, user_id from shipment_requests where tracking_id = ${code}`;
+  const request = rows[0];
+  if (!request) throw new MarketError("notfound");
+  if (!isGuestId(request.user_id)) throw new MarketError("forbidden");
+  const moved = await sql<{ id: string }>`
+    with q as (
+      update request_quotes set status = 'accepted', decided_at = now()
+      where request_id = ${request.id} and status = 'sent' and valid_until > now()
+        and exists (select 1 from shipment_requests where id = ${request.id} and status = 'quoted')
+      returning request_id
+    )
+    update shipment_requests set status = 'accepted', updated_at = now()
+    where id in (select request_id from q) and status = 'quoted'
+    returning id`;
+  if (!moved[0]) throw new MarketError("invalid");
+  await logStatus(sql, request.id, "accepted", "staff", "approved by the customer outside the app");
+  await addEvent(sql, request.id, ...EVENT_TITLE.accepted, "", new Date().toISOString());
   return { ok: true as const };
 }
 

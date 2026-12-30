@@ -113,7 +113,6 @@ type Copy = {
   adBadge: string;
   showcaseTitle: string;
   productTitle: string;
-  addToCart: string;
   demoNote: string;
   deliveryLine: string;
   returnsLine: string;
@@ -159,7 +158,6 @@ const COPY: Record<Lang, Copy> = {
     adBadge: "نموونە · ڕیکلام",
     showcaseTitle: "جلەکە لەسەر مۆدێلەکە ببینە",
     productTitle: "قاتی سووری ئافرەتان",
-    addToCart: "زیاد بکە بۆ سەبەتە",
     demoNote: "نموونەیە — هیچ داواکارییەکی ڕاستەقینە دروست نابێت.",
     deliveryLine: "گەیاندن لە ئەوروپاوە بۆ کوردستان",
     returnsLine: "گەڕاندنەوە بەپێی مەرجەکانی فرۆشگا",
@@ -203,7 +201,6 @@ const COPY: Record<Lang, Copy> = {
     adBadge: "Mînak · Reklam",
     showcaseTitle: "Cilê li ser modelê bibîne",
     productTitle: "Kostûma sor a jinan",
-    addToCart: "Têxe selikê",
     demoNote: "Mînak e — tu daxwazeke rast çênabe.",
     deliveryLine: "Gihandin ji Ewropayê bo Kurdistanê",
     returnsLine: "Vegerandin li gorî şertên firoşgehê",
@@ -247,7 +244,6 @@ const COPY: Record<Lang, Copy> = {
     adBadge: "مثال · إعلان",
     showcaseTitle: "شاهدي القطعة على العارضة",
     productTitle: "بدلة نسائية حمراء",
-    addToCart: "أضيفي إلى السلة",
     demoNote: "مثال — لا يتم إنشاء أي طلب حقيقي.",
     deliveryLine: "توصيل من أوروبا إلى كردستان",
     returnsLine: "الإرجاع وفق شروط المتجر",
@@ -291,7 +287,6 @@ const COPY: Record<Lang, Copy> = {
     adBadge: "نمونه · تبلیغ",
     showcaseTitle: "لباس را روی مدل ببینید",
     productTitle: "کت‌وشلوار قرمز زنانه",
-    addToCart: "افزودن به سبد",
     demoNote: "نمونه است — هیچ سفارش واقعی ایجاد نمی‌شود.",
     deliveryLine: "ارسال از اروپا به کردستان",
     returnsLine: "بازگشت طبق شرایط فروشگاه",
@@ -335,7 +330,6 @@ const COPY: Record<Lang, Copy> = {
     adBadge: "Example · Advertising",
     showcaseTitle: "See it on the model",
     productTitle: "Women's red suit",
-    addToCart: "Add to cart",
     demoNote: "Example only — no real order is created.",
     deliveryLine: "Delivery from Europe to Kurdistan",
     returnsLine: "Returns under the store's terms",
@@ -379,7 +373,6 @@ const COPY: Record<Lang, Copy> = {
     adBadge: "Beispiel · Werbung",
     showcaseTitle: "Am Model ansehen",
     productTitle: "Roter Damenanzug",
-    addToCart: "In den Warenkorb",
     demoNote: "Nur ein Beispiel — es wird keine echte Bestellung erstellt.",
     deliveryLine: "Lieferung von Europa nach Kurdistan",
     returnsLine: "Rückgabe gemäß den Bedingungen des Shops",
@@ -423,7 +416,6 @@ const COPY: Record<Lang, Copy> = {
     adBadge: "Örnek · Reklam",
     showcaseTitle: "Model üzerinde görün",
     productTitle: "Kadın kırmızı takım",
-    addToCart: "Sepete ekle",
     demoNote: "Örnektir — gerçek sipariş oluşturulmaz.",
     deliveryLine: "Avrupa'dan Kürdistan'a teslimat",
     returnsLine: "İade, mağaza şartlarına göre",

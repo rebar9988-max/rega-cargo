@@ -11,7 +11,7 @@
  * takes over immediately; pages stay network first, so nobody gets stuck.
  * Kill switch: replace this file with one that calls self.registration.unregister().
  */
-const VERSION = "rl-sw-v37"; // Complete installable web app (PWA): manifest shortcuts, install card, offline shell (2026-12-18)
+const VERSION = "rl-sw-v38"; // Direct guest requests, dated exchange rate, plain store names (2026-12-30)
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const STATIC = `${VERSION}-static`;

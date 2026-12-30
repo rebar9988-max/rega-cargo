@@ -10,6 +10,8 @@ export type ResourceSpec = {
   keys: string[];
   columns: string[];
   writeOnly?: string[];
+  /** Fixed SQL expressions used instead of a plain column when listing or reading. */
+  listSql?: Record<string, string>;
   create: z.ZodType<Record<string, unknown>>;
   update: z.ZodType<Record<string, unknown>>;
   defaults?: (actor: string) => Record<string, unknown>;
@@ -52,7 +54,10 @@ export async function adminResource(
     (spec.update as unknown as { shape?: Record<string, unknown> }).shape ?? {},
   );
   const table = identifier(spec.table),
-    columns = spec.columns.map(identifier).join(", ");
+    columns = spec.columns.map(identifier).join(", "),
+    shown = spec.columns
+      .map((c) => (spec.listSql?.[c] ? `${spec.listSql[c]} as ${identifier(c)}` : identifier(c)))
+      .join(", ");
   const keys =
     input.key && typeof input.key === "object" && !Array.isArray(input.key)
       ? (input.key as Record<string, unknown>)
@@ -72,7 +77,7 @@ export async function adminResource(
       throw new MarketError("invalid");
     return {
       rows: await sql.query(
-        `select ${columns} from ${table}${spec.filter ? ` where ${spec.filter}` : ""} order by ${spec.keys.map(identifier).join(", ")} limit 50 offset $1`,
+        `select ${shown} from ${table}${spec.filter ? ` where ${spec.filter}` : ""} order by ${spec.keys.map(identifier).join(", ")} limit 50 offset $1`,
         [offset],
       ),
       keys: spec.keys,
@@ -84,7 +89,7 @@ export async function adminResource(
       ? null
       : (
           await sql.query(
-            `select ${columns}, xmin::text as _version from ${table} where ${where}${spec.filter ? ` and (${spec.filter})` : ""}`,
+            `select ${operation === "read" ? shown : columns}, xmin::text as _version from ${table} where ${where}${spec.filter ? ` and (${spec.filter})` : ""}`,
             keyValues,
           )
         )[0];

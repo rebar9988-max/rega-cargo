@@ -15,7 +15,14 @@ test("service worker does not cache market or saved views and clears pages on si
 test("web app manifest is installable with shortcuts and maskable icon", () => {
   const manifest = JSON.parse(
     readFileSync(new URL("../../public/manifest.webmanifest", import.meta.url), "utf8"),
-  );
+  ) as {
+    short_name: string;
+    display: string;
+    scope: string;
+    start_url: string;
+    icons: { sizes: string; purpose: string }[];
+    shortcuts: { url: string }[];
+  };
   assert.equal(manifest.short_name, "R&L");
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.scope, "/");

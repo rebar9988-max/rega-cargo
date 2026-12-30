@@ -197,14 +197,14 @@ export async function syncSellers(sql: Sql) {
 
 /** Customer requests become customers and deals, support reports become tickets — each once (unique refs). */
 export async function syncRequests(sql: Sql) {
-  const requests = await sql.query<{ id: string; user_id: string; name: string; phone: string; status: string; estimate_eur: number | null; kind: string }>(
-    `select id, user_id, name, phone, status, estimate_eur, kind from shipment_requests order by created_at desc limit ${BATCH}`,
+  const requests = await sql.query<{ id: string; user_id: string; name: string; phone: string; email: string | null; status: string; estimate_eur: number | null; kind: string }>(
+    `select id, user_id, name, phone, substring(payload from '"email":"([^"\\\\]{3,160})"') as email, status, estimate_eur, kind from shipment_requests order by created_at desc limit ${BATCH}`,
   );
   let customers = 0, deals = 0, advanced = 0;
   for (const r of requests) {
     const c = await sql.query<{ id: string }>(
-      `insert into crm_customers (id, name, phone, status, user_ref) values ($1, $2, $3, 'lead', $4) on conflict (user_ref) do nothing returning id`,
-      [newId(), (r.name?.trim() || "R&L customer").slice(0, 160), r.phone?.slice(0, 40) ?? null, `user:${r.user_id}`],
+      `insert into crm_customers (id, name, phone, email, status, user_ref) values ($1, $2, $3, $4, 'lead', $5) on conflict (user_ref) do nothing returning id`,
+      [newId(), (r.name?.trim() || "R&L customer").slice(0, 160), r.phone?.slice(0, 40) ?? null, r.email, `user:${r.user_id}`],
     );
     if (c.length) customers++;
     const customer = (await sql.query<{ id: string }>(`select id from crm_customers where user_ref = $1`, [`user:${r.user_id}`]))[0]?.id ?? null;

@@ -1,3 +1,5 @@
+import { isStoredPhoto } from "./market/photo.ts";
+
 export type MarketRole = "buyer" | "seller" | "courier" | "admin" | "super_admin";
 export type MarketCategory = "beauty" | "fashion" | "electronics" | "home" | "baby" | "sports";
 export type Stock = "in" | "low" | "out";
@@ -67,6 +69,7 @@ export function contactHref(value: string) {
 
 export function cleanImage(value: unknown) {
   if (value == null || value === "") return null;
+  if (isStoredPhoto(value)) return value;
   const text = cleanText(value, 300);
   if (text.includes("..") || /\s/.test(text) || text.includes("\\"))
     throw new MarketError("invalid");

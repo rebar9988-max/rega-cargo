@@ -94,6 +94,53 @@ describe("Authenticated SUPER_ADMIN management through domain adapters", () => {
     assert.ok("rows" in users);
     assert.ok(users.rows!.every((user) => !("pin_hash" in user) && !("pin_salt" in user)));
   });
+  it("the owner adds a real product with a photo, publishes it, edits it, hides it and shows it again", async () => {
+    const photo =
+      "data:image/jpeg;base64," + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 9, 9, 9, 9]).toString("base64");
+    const visible = async () =>
+      (await listProducts({ q: "phonetest" })).items.map((item) => [item.lowest, item.image]);
+    const made = row(
+      await call("products", "create", {
+        slug: "phonetest-1",
+        category_id: "home",
+        name_ku: "کاڵای تاقیکردنەوە",
+        name_en: "Phonetest lamp",
+        brand: "Test",
+        image: photo,
+        status: "pending",
+      }),
+    );
+    const offer = row(
+      await call("offers", "create", {
+        product_id: made.id,
+        price_iqd: 25000,
+        shipping_iqd: 0,
+        stock: "in",
+        contact: "mailto:test@example.com",
+        status: "pending",
+      }),
+    );
+    assert.deepEqual(await visible(), []);
+    await call("products", "update", { status: "approved" }, { id: made.id });
+    await call("offers", "update", { status: "approved" }, { id: offer.id });
+    const [[price, image]] = await visible();
+    assert.equal(price, 25000);
+    assert.match(String(image), /^\/api\/market\/image\/phonetest-1\?v=[0-9a-f]{8}$/);
+    const listed = await call("products", "list");
+    assert.ok("rows" in listed && listed.rows);
+    const shown = listed.rows.find((item) => item.id === made.id)!;
+    assert.equal(shown.image, image, "the list carries the address, not the photo data");
+    // Saving the form with the unchanged photo address keeps the photo.
+    await call("products", "update", { brand: "Test 2", image: shown.image }, { id: made.id });
+    assert.equal((await sql`select image from products where id = ${made.id}`)[0].image, photo);
+    await call("products", "update", { status: "removed" }, { id: made.id });
+    assert.deepEqual(await visible(), []);
+    await call("products", "update", { status: "approved" }, { id: made.id });
+    assert.equal((await visible()).length, 1);
+    await call("products", "delete", undefined, { id: made.id });
+    await call("offers", "delete", undefined, { id: offer.id });
+  });
+
   it("manages compliant marketplace data without a separate seller role or duplicate offers", async () => {
     const product = row(
       await call("products", "create", {

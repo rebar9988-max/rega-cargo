@@ -53,3 +53,7 @@ Me handoff, idealo search link (prices stay on idealo), honest provider-status
 note in ckb/ar/en (+ other locales). Next: owner applies to Kelkoo + Awin +
 ADCELL with business/VAT/bank details and the purchase-and-deliver question;
 credentials then go in Worker secrets, never in repo or Docs.
+
+## Frankfurter (EUR→IQD, 2026-12-30)
+
+`https://api.frankfurter.dev/v2/rates?base=EUR&quotes=IQD`: free, no key, commercial use allowed, attribution optional (shown on `/quote`). Read by the scheduled job `fx.update` about four times a day through the client already used by `/dr/finance`.

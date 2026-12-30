@@ -20,6 +20,7 @@ import {
   placeName,
   type Contents,
 } from "@/lib/corridor";
+import { useRate } from "@/lib/fx/context";
 import { useI18n } from "@/lib/i18n";
 import { COST_COPY } from "@/lib/cost-copy";
 import { storeCopy } from "@/lib/store-copy";
@@ -373,6 +374,7 @@ function estimateNumber(value: string) {
 }
 
 function EstimateCard({ t }: { t: AiCopy }) {
+  const { rate } = useRate();
   const ready = useHydrated();
   const { lang } = useI18n();
   const c = COST_COPY[lang];
@@ -530,7 +532,7 @@ function EstimateCard({ t }: { t: AiCopy }) {
           <Row label={c.subtotal}>
             <span className="font-semibold">
               <bdi dir="ltr">{formatEur(estimate.totalEur)}</bdi> ·{" "}
-              <bdi dir="ltr">{formatIqdFromEur(estimate.totalEur)}</bdi>
+              <bdi dir="ltr">{formatIqdFromEur(estimate.totalEur, rate)}</bdi>
             </span>
           </Row>
         </dl>

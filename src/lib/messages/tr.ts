@@ -97,7 +97,7 @@ export const tr = {
   faq: [
     {
       q: "Malı benim için alıyor musunuz?",
-      a: "Hayır. Alışveriş uygulamaları bunu yapar ve nakliyeyle karıştırır. R&L sizin aldığınızı ya da şirketinizin yükünü taşır.",
+      a: "Evet. R&L ikisini de yapar: (1) Ürün bağlantısını gönderin; size toplam fiyatı göndeririz ve yalnızca siz onayladıktan sonra satın alırız. (2) Ürünü kendiniz aldıysanız, onu yalnızca Kürdistan'a ve Irak'a taşırız.",
     },
     {
       q: "Fiyat neden terazideki kilodan yüksek?",
@@ -113,7 +113,7 @@ export const tr = {
     },
     {
       q: "Bu kesin bir rezervasyon mu?",
-      a: "Sayı bugünün plan fiyatıdır. Toplamadan önce bir koordinatör onaylar. Yoğun haftalar biraz oynatabilir.",
+      a: "Hayır. Bu sayı bir plan fiyatıdır. Toplamadan önce bir koordinatör onaylar. Yoğun haftalar biraz oynatabilir.",
     },
   ],
   closeTitle: "Gerçek kutuyla fiyatlayın, tahminle değil.",
@@ -154,7 +154,7 @@ export const tr = {
   dutyLow: "200 euro altında — çoğu zaman kişisel sınırın içinde. Göndermeden önce doğrulayın.",
   dutyPlan: "Plan oranı, gümrük kararı değil.",
   footnote:
-    "Bugünün plan fiyatları. Toplamadan önce onaylanır. Yakıt ve yoğun haftalar biraz oynatabilir. 1 euro ≈ 1.520 dinar, evde okunsun diye — banka kuru değil.",
+    "Plan fiyatları. Toplamadan önce onaylanır. Yakıt ve yoğun haftalar biraz oynatabilir. Dinar tutarı yalnızca bilgi içindir — banka kuru değildir.",
   weightError: "0,1 ile 70 kg arasında bir ağırlık yazın.",
   dimError: "Ölçüler 1 ile 200 cm arasında olmalı.",
   perPiece: "Fiyat toplam ağırlığı kapsar, her parçayı ayrı değil.",

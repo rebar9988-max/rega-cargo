@@ -1,3 +1,4 @@
+import { storeCopy } from "@/lib/store-copy";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useRef, useState, type ReactNode } from "react";
 import { seo } from "@/lib/seo";
@@ -67,6 +68,7 @@ function Box({ title, children }: { title: string; children: ReactNode }) {
 
 function Detail({ request, t }: { request: Detail; t: RequestCopy }) {
   const { lang } = useI18n();
+  const st = storeCopy(lang);
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -93,6 +95,10 @@ function Detail({ request, t }: { request: Detail; t: RequestCopy }) {
 
   const rows: [string, ReactNode][] = [
     [
+      t.kinds.store,
+      request.item.intent ? (request.item.intent === "ship" ? st.shipTitle : st.buyTitle) : null,
+    ],
+    [
       t.link,
       request.item.link ? (
         <code dir="ltr" className="select-all break-all text-xs">
@@ -104,6 +110,8 @@ function Detail({ request, t }: { request: Detail; t: RequestCopy }) {
       t.description,
       request.item.description ? <span dir="auto">{request.item.description}</span> : null,
     ],
+    [st.size, request.item.size ? <span dir="auto">{request.item.size}</span> : null],
+    [st.color, request.item.color ? <span dir="auto">{request.item.color}</span> : null],
     [t.qty, request.item.qty != null ? <bdi dir="ltr">{request.item.qty}</bdi> : null],
     [t.origin, origin ? placeName(origin, lang) : request.item.originNote || null],
     [t.dest, dest ? placeName(dest, lang) : null],

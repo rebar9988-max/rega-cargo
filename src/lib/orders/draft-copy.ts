@@ -9,7 +9,7 @@ const en = {
   clear: "Clear draft",
   unsafe:
     "This draft could not be saved. Storage may be unavailable or the link may contain private information.",
-  unavailable: "Phone sign-in is unavailable. You can prepare an email for the R&L team to review.",
+  unavailable: "The request could not be sent right now. You can send it by email instead.",
   fallback: "Prepare an email request",
   note: "You send the email yourself. No purchase, booking or request is confirmed until R&L replies.",
   copied: "Summary copied. It has not been sent.",
@@ -27,8 +27,7 @@ export const DRAFT_COPY: Record<Lang, typeof en> = {
       "ڕەشنووس گەڕایەوە. خانەکان بپشکنە و ڕاگەیاندنەکە دووبارە پشتڕاست بکەرەوە. هێشتا نەنێردراوە.",
     clear: "سڕینەوەی ڕەشنووس",
     unsafe: "ڕەشنووس هەڵنەگیرا. ڕەنگە هەڵگرتن بەردەست نەبێت یان لینکەکە زانیاریی تایبەتی تێدا بێت.",
-    unavailable:
-      "چوونەژوورەوە بە تەلەفۆن بەردەست نییە. دەتوانیت ئیمەیڵێک بۆ پشکنینی تیمی R&L ئامادە بکەیت.",
+    unavailable: "داواکارییەکە ئێستا نەنێردرا. دەتوانیت بە ئیمەیڵ بینێریت.",
     fallback: "ئامادەکردنی داواکاری بە ئیمەیڵ",
     note: "خۆت ئیمەیڵەکە دەنێریت. هیچ کڕین، حیجز یان داواکارییەک پشتڕاست ناکرێتەوە تا R&L وەڵام دەداتەوە.",
     copied: "پوختە کۆپی کرا. هێشتا نەنێردراوە.",
@@ -43,7 +42,7 @@ export const DRAFT_COPY: Record<Lang, typeof en> = {
     restored: "استُعيدت المسودة. راجع الحقول وأكد الإقرار مجددًا. لم تُرسل بعد.",
     clear: "مسح المسودة",
     unsafe: "تعذر حفظ المسودة. قد يكون التخزين غير متاح أو يحتوي الرابط على معلومات خاصة.",
-    unavailable: "تسجيل الدخول بالهاتف غير متاح. يمكنك إعداد بريد لفريق R&L للمراجعة.",
+    unavailable: "تعذر إرسال الطلب الآن. يمكنك إرساله بالبريد الإلكتروني.",
     fallback: "إعداد طلب بالبريد",
     note: "ترسل البريد بنفسك. لا يتأكد الشراء أو الحجز أو الطلب حتى يرد R&L.",
     copied: "نُسخ الملخص ولم يُرسل.",
@@ -60,8 +59,7 @@ export const DRAFT_COPY: Record<Lang, typeof en> = {
     clear: "Reşnivîsê jê bibe",
     unsafe:
       "Reşnivîs nehat tomarkirin. Dibe ku hilanîn ne berdest be an girêdan agahiyên taybet hebe.",
-    unavailable:
-      "Têketina bi telefonê ne berdest e. E-nameyekê ji bo lêkolîna tîma R&L amade bike.",
+    unavailable: "Daxwaz niha nehat şandin. Tu dikarî wê bi e-nameyê bişînî.",
     fallback: "Daxwaza e-nameyê amade bike",
     note: "Tu e-nameyê bi xwe dişînî. Heta R&L bersivê nede kirîn, rezervasyon an daxwaz nayê piştrastkirin.",
     copied: "Kurte hat kopîkirin. Hê nehatiye şandin.",
@@ -78,8 +76,7 @@ export const DRAFT_COPY: Record<Lang, typeof en> = {
     clear: "Entwurf löschen",
     unsafe:
       "Entwurf nicht gespeichert. Speicher ist eventuell nicht verfügbar oder der Link enthält private Informationen.",
-    unavailable:
-      "Telefonanmeldung ist nicht verfügbar. Sie können eine E-Mail zur Prüfung durch R&L vorbereiten.",
+    unavailable: "Die Anfrage geht im Moment nicht. Sie können eine E-Mail schicken.",
     fallback: "E-Mail-Anfrage vorbereiten",
     note: "Sie senden die E-Mail selbst. Kauf, Buchung oder Anfrage sind erst nach der Antwort von R&L bestätigt.",
     copied: "Zusammenfassung kopiert. Noch nicht gesendet.",
@@ -95,7 +92,7 @@ export const DRAFT_COPY: Record<Lang, typeof en> = {
       "پیش‌نویس بازیابی شد. موارد را بررسی و اظهارنامه را دوباره تأیید کن. هنوز ارسال نشده است.",
     clear: "پاک کردن پیش‌نویس",
     unsafe: "پیش‌نویس ذخیره نشد. شاید ذخیره‌سازی در دسترس نیست یا پیوند اطلاعات خصوصی دارد.",
-    unavailable: "ورود با تلفن در دسترس نیست. می‌توانی ایمیلی برای بررسی تیم R&L آماده کنی.",
+    unavailable: "درخواست الان فرستاده نشد. می‌توانی آن را با ایمیل بفرستی.",
     fallback: "آماده کردن درخواست ایمیلی",
     note: "ایمیل را خودت ارسال می‌کنی. تا پاسخ R&L خرید، رزرو یا درخواست تأیید نمی‌شود.",
     copied: "خلاصه کپی شد. هنوز ارسال نشده است.",
@@ -112,8 +109,7 @@ export const DRAFT_COPY: Record<Lang, typeof en> = {
     clear: "Taslağı sil",
     unsafe:
       "Taslak kaydedilemedi. Depolama kullanılamıyor veya bağlantı özel bilgi içeriyor olabilir.",
-    unavailable:
-      "Telefonla giriş kullanılamıyor. R&L ekibinin incelemesi için bir e-posta hazırlayabilirsiniz.",
+    unavailable: "Talep şu anda gönderilemedi. Bunun yerine e-posta ile gönderebilirsiniz.",
     fallback: "E-posta talebi hazırla",
     note: "E-postayı kendiniz gönderirsiniz. R&L yanıtlayana kadar satın alma, rezervasyon veya talep onaylanmaz.",
     copied: "Özet kopyalandı. Henüz gönderilmedi.",

@@ -34,7 +34,7 @@ export type LinkEstimate = {
   destId: string;
 };
 
-export function estimateLinkShipping(input: LinkEstimateInput): LinkEstimate | null {
+export function estimateLinkShipping(input: LinkEstimateInput, iqdPerEur?: number): LinkEstimate | null {
   const kg = Number(input.kg);
   if (!kgInRange(kg)) return null;
   const dest = DESTS.find((d) => d.id === input.dest);
@@ -60,7 +60,7 @@ export function estimateLinkShipping(input: LinkEstimateInput): LinkEstimate | n
   return {
     estimate: true,
     shippingEur: price.total,
-    shippingIqd: iqdFromCents(price.totalCents),
+    shippingIqd: iqdFromCents(price.totalCents, iqdPerEur),
     chargeableKg: price.chargeable,
     daysMin: mode.days[0],
     daysMax: mode.days[1],

@@ -32,17 +32,19 @@ export const productLinkCheck = createServerFn({ method: "POST" })
       if (checkText(String(data.url)).decision === "block") return { error: "prohibited" as const };
     }
     const { estimateLinkShipping } = await import("./estimate");
+    const { currentRate } = await import("@/lib/fx/rate.server");
     const estimate =
       data.kg == null || data.kg === ""
         ? null
-        : estimateLinkShipping({
+        : estimateLinkShipping(
+            {
             kg: data.kg,
             l: data.l,
             w: data.w,
             h: data.h,
             dest: data.dest,
             mode: data.mode,
-          });
+          }, (await currentRate()).rate);
     if (data.kg != null && data.kg !== "" && !estimate) {
       setResponseStatus(400);
       return { error: "invalid" as const };

@@ -15,7 +15,7 @@ import type { Lang } from "@/lib/langs";
 import { SUGGEST_COPY } from "@/lib/search/copy";
 import { ITEM_IDEALO, suggest, type Destination, type Hit } from "@/lib/search/index";
 import { storeCopy } from "@/lib/store-copy";
-import { GOODS, STORES, storeLogo, type StoreCategory } from "@/lib/stores";
+import { GOODS, STORES, type StoreCategory } from "@/lib/stores";
 import { PUBLISHED_STORE_CATEGORIES } from "@/lib/catalogue";
 import { CATEGORY_ICON } from "./category-icons";
 
@@ -253,15 +253,9 @@ export default function SearchSuggest({
                   label={store.name}
                   className="grid h-16 w-28 shrink-0 place-items-center rounded-2xl border border-line bg-surface p-3"
                 >
-                  <img
-                    src={storeLogo(store.id)}
-                    alt=""
-                    width={96}
-                    height={32}
-                    loading="lazy"
-                    decoding="async"
-                    className="max-h-8 w-auto max-w-full object-contain"
-                  />
+                  <bdi dir="ltr" className="max-w-full truncate text-sm font-semibold">
+                    {store.name}
+                  </bdi>
                 </Option>
               );
             })}
@@ -303,14 +297,9 @@ export default function SearchSuggest({
           <Heading
             id="rl-g-trend"
             action={
-              <img
-                src={storeLogo("idealo")}
-                alt="idealo"
-                width={72}
-                height={18}
-                loading="lazy"
-                className="h-4 w-auto"
-              />
+              <bdi dir="ltr" className="text-sm font-semibold text-muted">
+                idealo
+              </bdi>
             }
           >
             {c.trending}
@@ -387,18 +376,7 @@ export default function SearchSuggest({
                   label={hit.dest.type === "external" ? `${hit.label} · ${c.external}` : hit.label}
                   className={rowClass}
                 >
-                  {hit.logo ? (
-                    <span className="grid h-10 w-14 shrink-0 place-items-center rounded-xl border border-line bg-surface p-1.5">
-                      <img
-                        src={hit.logo}
-                        alt=""
-                        width={48}
-                        height={20}
-                        loading="lazy"
-                        className="max-h-5 w-auto max-w-full object-contain"
-                      />
-                    </span>
-                  ) : hit.image ? (
+                  {hit.image ? (
                     <img
                       {...responsiveImage(hit.image, "40px")}
                       alt=""

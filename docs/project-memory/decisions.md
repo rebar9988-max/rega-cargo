@@ -161,3 +161,7 @@ Explicit owner instruction (2026-12-17, Sorani, with a reference video): rebuild
 ## 2026-12-18 — Unified model/size card and nominal size chart
 
 Explicit owner approval (2026-12-18): the homepage example and product-page model card are one card, vertical like the reference video (gallery, product, model strip, sizes, add to cart, size finder). This is a visual change scoped to `src/components/model-info-card.tsx` only; the Modern Web Guidance non-visual rule is unchanged for every other task. Size chart changed to nominal measurements (a customer with a size's own measurements gets that size); the largest of bust, waist and hip still decides. Measurement inputs keep a text draft until valid or blurred.
+
+## 2026-12-30 — Both services, no third-party logos, guest requests, automatic rate
+
+Explicit owner instruction (2026-12-30): R&L buys for the customer after the full quote is approved AND ships what the customer already bought. No third-party logo on the site (supersedes the logo rail/tile decisions of October 2026). Requests need no account. The EUR→IQD rate updates automatically and the owner can override it. The owner also requested the matching R&L AI answer change (copy of `howReply` only).
