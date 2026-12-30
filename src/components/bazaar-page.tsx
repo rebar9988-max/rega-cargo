@@ -29,10 +29,6 @@ import {
   isEuropeanCountry,
   readFavs,
   storeById,
-  storeLogo,
-  storeLogoSize,
-  CARD_LOGO,
-  RAIL_LOGO,
   writeFavs,
   type StoreCategory,
 } from "@/lib/stores";
@@ -357,14 +353,7 @@ export function BazaarPage({ home = false }: { home?: boolean } = {}) {
                         setFilter({ store: params.store === store.brand ? undefined : store.brand })
                       }
                     >
-                      {/* Same visual weight for every wordmark, at its own proportions. */}
-                      <img
-                        src={storeLogo(store.brand)}
-                        alt=""
-                        {...storeLogoSize(store.brand, RAIL_LOGO)}
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      <bdi dir="ltr">{store.name}</bdi>
                     </button>
                   </li>
                 ))}
@@ -466,17 +455,15 @@ export function BazaarPage({ home = false }: { home?: boolean } = {}) {
                             data-country={store.country}
                           >
                             <div className="rl-store-top">
-                              <span className="rl-store-logo">
-                                <img
-                                  src={storeLogo(store.brand)}
-                                  alt={store.name}
-                                  {...storeLogoSize(store.brand, CARD_LOGO)}
-                                  loading="lazy"
-                                  decoding="async"
-                                />
-                              </span>
-                              {/* The logo tile spans the card (readable wordmarks on narrow
-                                phones); the favourite is a small badge in the card corner. */}
+                              {/* Plain store name in the card's tile, never a third-party logo;
+                                the favourite is a small badge in the card corner. */}
+                              <div className="rl-store-logo">
+                                <h3 className="max-w-full truncate">
+                                  <bdi dir="ltr" className="text-sm">
+                                    {store.name}
+                                  </bdi>
+                                </h3>
+                              </div>
                               <Button
                                 variant="ghost"
                                 className="rl-store-fav"
@@ -491,9 +478,6 @@ export function BazaarPage({ home = false }: { home?: boolean } = {}) {
                                 />
                               </Button>
                             </div>
-                            <h3>
-                              <bdi dir="ltr">{store.name}</bdi>
-                            </h3>
                             <p
                               className="rl-store-meta"
                               title={`${countryName(store.country)} · ${store.host}`}

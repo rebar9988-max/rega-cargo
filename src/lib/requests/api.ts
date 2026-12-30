@@ -82,6 +82,8 @@ export const staffAction = createServerFn({ method: "POST" })
       const handlers = await import("./handlers.server");
       if (data.action === "quote") return await handlers.staffQuote(context.userId, data);
       if (data.action === "status") return await handlers.staffSetStatus(context.userId, data);
+      if (data.action === "approved")
+        return await handlers.staffRecordApproval(context.userId, data);
       if (data.action === "event") return await handlers.staffAddEvent(context.userId, data);
       return { error: "invalid" as const };
     } catch (err) {

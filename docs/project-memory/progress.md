@@ -279,3 +279,17 @@ Branch `feat/unified-model-size-card`. Owner instruction (2026-12-18, Sorani, wi
 ## 2026-12-18 — Compact product detail card (owner request, screen recording)
 
 Branch `feat/product-card-compact`. Scope: `src/components/model-info-card.tsx` only (+ image files). Gallery height 280–350px (`clamp(17.5rem,78vw,21.875rem)`) with `object-contain`, only the active photo rendered (others load on demand); AI photos moved out of the JS bundle (`src/lib/model-showcase-data.ts`, about 190 KB of base64) into `public/ta/ai-model-{1,2,3}.webp` (same bytes, 30-day cache rule in `public/_headers`); tighter paddings, compact EU/US, title+price on one line, size label and model-size legend on one line, 40px size buttons, measurements accordion with `aria-controls`. Calculations unchanged. Checked locally in Chromium at 320/375/390/430/1280: no horizontal overflow, carousel, size select, accordion and typing work. Layout baselines re-rendered in CI.
+
+## 2026-12-30 — Trust, ordering and rate fixes (seven owner tasks)
+
+Branch `claude/trust-order-fixes-20261230`. Owner instruction (2026-12-30): R&L does both, buying after the customer approved the full quote and shipping items the customer already bought.
+
+1. FAQ, home, `/terms` service text and the R&L AI "how do I order" answer say the same in 7 languages (R&L AI change explicitly requested, copy only; identity, scope, shortcuts and policy untouched).
+2. Home market slide, comparison slide and "Today's offers" appear only with real products (`marketClaims`); an empty `/market` makes no comparison claim. The existing platform editor in `/admin` has phone-friendly product and offer fields, a photo upload (small JPEG stored with the product, served by `/api/market/image/<slug>`) and one-tap publish/hide.
+3. `/stores/request` submits without an account: `guest:<hash>` user id, name plus phone or email, bot gate, honeypot, per-IP and hourly limits, same-day duplicate protection. Staff see the contact in `/admin`, the CRM gets the customer, `/track` shows status only. A guest's yes to the quote is recorded by staff. `/privacy` updated.
+4. Contact details in `src/lib/contact.ts` only; [email steps](../operations/contact-and-email.md); [terms proposal](../operations/terms-complaints-proposal.md), not published.
+5. EUR→IQD: scheduled job `fx.update` (existing cron, Frankfurter v2, free, no key), stored in `crm_job_runs.result`; ±10% jump guard; owner override = `fx.EUR` in `/dr` price control; real date and source always shown.
+6. Sample card without price and cart; the server refuses every sample item (`sample`).
+7. Third-party logo files removed; plain names; "six brands, one app" removed.
+
+No migration, no new service, no cost. Verified locally: typecheck, lint 0 errors, unit/database tests, production build, and the built Worker against a local PostgreSQL 16 in a 390 px browser (guest request → owner view; product add → publish → edit → hide; scheduler fetched the real rate). Release evidence: see deployments.md.

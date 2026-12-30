@@ -6,9 +6,10 @@
  */
 import type { Sql } from "../db.ts";
 import { AD_EXPIRY_NOTICE_DAYS, MAX_JOB_ATTEMPTS, adHasExpired, adNeedsExpiryNotice, cronHealth, dayKey, hourKey, invoiceIsOverdue, isStaleRunning, isoWeekKey, monthKey, nextRetryAt, startOfUtcDay, startOfUtcMonth } from "./rules.ts";
+import { updateRate } from "../fx/rate.server.ts";
 import { notify, reportSnapshot, syncRequests, syncSellers } from "./service.server.ts";
 
-export const JOBS = ["businesses.sync", "requests.sync", "ads.expiry", "tasks.reminders", "invoices.overdue", "reports.daily", "reports.weekly", "reports.monthly", "health.check"] as const;
+export const JOBS = ["businesses.sync", "requests.sync", "ads.expiry", "tasks.reminders", "invoices.overdue", "reports.daily", "reports.weekly", "reports.monthly", "health.check", "fx.update"] as const;
 export type JobName = (typeof JOBS)[number];
 type JobFn = (sql: Sql, now: Date) => Promise<Record<string, number | string>>;
 type Row = Record<string, unknown>;
@@ -23,6 +24,9 @@ export function periodKey(job: JobName, now: Date): string {
       return isoWeekKey(now);
     case "reports.monthly":
       return monthKey(now);
+    // Four checks a day: the source publishes once a day at varying times.
+    case "fx.update":
+      return `${dayKey(now)}Q${Math.floor(now.getUTCHours() / 6) + 1}`;
     default:
       return hourKey(now);
   }
@@ -98,6 +102,14 @@ const JOB_FNS: Record<JobName, JobFn> = {
   "reports.daily": (sql, now) => storeReport(sql, "daily", dayKey(now), new Date(startOfUtcDay(now).getTime() - 86_400_000), startOfUtcDay(now), now),
   "reports.weekly": (sql, now) => storeReport(sql, "weekly", isoWeekKey(now), new Date(now.getTime() - 7 * 86_400_000), now, now),
   "reports.monthly": (sql, now) => storeReport(sql, "monthly", monthKey(now), startOfUtcMonth(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))), startOfUtcMonth(now), now),
+
+  /** Refreshes the EUR -> IQD rate. On failure or an abnormal jump the last valid rate stays in use. */
+  "fx.update": async (sql, now) => {
+    const result = await updateRate(sql, now);
+    if ("rejected" in result)
+      await notify(sql, { kind: "fx.rejected", title: `EUR/IQD ${result.seen}`, body: `kept ${result.kept}`, href: "/dr", dedupeKey: `fx-rejected:${dayKey(now)}` });
+    return result;
+  },
 
   /** Proves the database answers and notices a silent scheduler or failing jobs. */
   "health.check": async (sql, now) => {

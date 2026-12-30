@@ -4,6 +4,7 @@ import { btnGhost, btnPrimary, controlClass, Field } from "@/components/field";
 import { StatusBadge } from "@/components/request-bits";
 import { when } from "@/lib/requests/format";
 import { useI18n } from "@/lib/i18n";
+import { GUEST_COPY } from "@/lib/orders/guest-copy";
 import { REQUEST_COPY, type RequestCopy } from "@/lib/requests/copy";
 import { staffAction, staffList } from "@/lib/requests/api";
 import { TRACKING_COPY } from "@/lib/tracking/copy";
@@ -101,7 +102,8 @@ type DetailLike = {
   ref: string;
   kind: string;
   status: string;
-  contact: { name: string; phone: string } | null;
+  contact: { name: string; phone: string; email: string } | null;
+  guest: boolean;
   quotes: { status: string }[];
 };
 
@@ -167,10 +169,20 @@ export function StaffRequestTools({ request, t }: { request: DetailLike; t: Requ
 
   return (
     <section className="flex flex-col gap-5 rounded-2xl border-2 border-pine/40 bg-surface p-5">
-      {request.contact && (request.contact.name || request.contact.phone) ? (
+      {request.contact && (request.contact.name || request.contact.phone || request.contact.email) ? (
         <p className="text-sm">
           <span className="text-muted">{t.customer}: </span>
-          {request.contact.name} · <bdi dir="ltr">{request.contact.phone}</bdi>
+          {request.contact.name} · {" "}
+          {request.contact.phone ? (
+            <a className="rl-text-link" href={`tel:${request.contact.phone}`}>
+              <bdi dir="ltr">{request.contact.phone}</bdi>
+            </a>
+          ) : null}{" "}
+          {request.contact.email ? (
+            <a className="rl-text-link" href={`mailto:${request.contact.email}`}>
+              <bdi dir="ltr">{request.contact.email}</bdi>
+            </a>
+          ) : null}
         </p>
       ) : null}
       {canQuote ? (
@@ -237,6 +249,11 @@ export function StaffRequestTools({ request, t }: { request: DetailLike; t: Requ
             </button>
           ))}
         </div>
+        {request.guest && request.status === "quoted" ? (
+          <button type="button" className={btnGhost} onClick={() => run({ action: "approved" })}>
+            {GUEST_COPY[lang].approved}
+          </button>
+        ) : null}
         {!accepted ? <p className="text-xs text-muted">{t.needsAccept}</p> : null}
       </div>
       <form onSubmit={addEvent} className="grid gap-3 md:grid-cols-2">

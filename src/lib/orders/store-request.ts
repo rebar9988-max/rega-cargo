@@ -5,10 +5,11 @@
  */
 import { DESTS } from "../corridor.ts";
 import { westernDigits } from "../numbers.ts";
-import { BRING_FOR_ME_STORES, GOODS, type StoreEntry } from "../stores.ts";
+import { BRING_FOR_ME_STORES, type StoreEntry } from "../stores.ts";
 
 export const URL_MAX = 2000;
-export const TEXT_MAX = { size: 40, color: 40, notes: 500 } as const;
+export const TEXT_MAX = { size: 40, color: 40, notes: 500, name: 80, email: 160 } as const;
+export const EMAIL = /^[^\s@<>()",;:]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
 export const QTY_MIN = 1;
 export const QTY_MAX = 20;
 export const E164 = /^\+[1-9]\d{7,14}$/;
@@ -16,17 +17,27 @@ export const E164 = /^\+[1-9]\d{7,14}$/;
 export type StoreRequest = {
   intent: "buy" | "ship";
   storeId: string | null;
-  item: string | null;
   url: string;
   size: string;
   color: string;
   qty: number;
   dest: string;
   notes: string;
+  name: string;
   phone: string;
+  email: string;
 };
 
-export type StoreRequestError = "url" | "host" | "qty" | "dest" | "contact" | "invalid";
+export type StoreRequestError =
+  | "url"
+  | "host"
+  | "qty"
+  | "dest"
+  | "name"
+  | "contact"
+  | "email"
+  | "sample"
+  | "invalid";
 
 /** NFKC, strip control/bidi-override characters, collapse spaces, trim, cap. */
 export function cleanField(value: unknown, max: number): string {
@@ -47,6 +58,12 @@ export function normalizePhone(value: unknown): string | null {
   let raw = value.normalize("NFKC").replace(/[\s\-().]/g, "");
   if (raw.startsWith("00")) raw = `+${raw.slice(2)}`;
   return E164.test(raw) ? raw : null;
+}
+
+/** Lower-case email address, or null when it is not one. */
+export function normalizeEmail(value: unknown): string | null {
+  const text = cleanField(value, TEXT_MAX.email + 1).toLowerCase();
+  return text.length <= TEXT_MAX.email && EMAIL.test(text) ? text : null;
 }
 
 function hostMatches(host: string, domain: string) {
@@ -80,24 +97,19 @@ export function checkProductUrl(raw: unknown, store: StoreEntry | undefined): { 
 export function validateStoreRequest(
   raw: Record<string, unknown>,
   sessionPhone: string | null | undefined,
-  { requireContact = true }: { requireContact?: boolean } = {},
+  { requireContact = true, requireName = false }: { requireContact?: boolean; requireName?: boolean } = {},
 ): { ok: true; data: StoreRequest } | { ok: false; error: StoreRequestError } {
   const intent = raw.intent === "ship" ? "ship" : raw.intent === "buy" || raw.intent == null ? "buy" : null;
   if (!intent) return { ok: false, error: "invalid" };
-  const good = typeof raw.item === "string" ? GOODS.find((entry) => entry.id === raw.item) : undefined;
-  if (raw.item != null && raw.item !== "" && !good) return { ok: false, error: "invalid" };
+  // Sample items are pictures, not products: they can never be ordered.
+  if (raw.item != null && raw.item !== "") return { ok: false, error: "sample" };
   const picked = typeof raw.storeId === "string" ? BRING_FOR_ME_STORES.find((entry) => entry.id === raw.storeId) : undefined;
   if (raw.storeId != null && raw.storeId !== "" && !picked) return { ok: false, error: "invalid" };
-  const store = picked ?? (good ? BRING_FOR_ME_STORES.find((entry) => entry.id === good.storeId) : undefined);
+  const store = picked;
 
-  let url = "";
-  if (typeof raw.url === "string" && raw.url.trim()) {
-    const checked = checkProductUrl(raw.url, store);
-    if (!checked.ok) return { ok: false, error: checked.error };
-    url = checked.url;
-  } else if (!good) {
-    return { ok: false, error: "url" };
-  }
+  const checked = checkProductUrl(raw.url, store);
+  if (!checked.ok) return { ok: false, error: checked.error };
+  const url = checked.url;
 
   const qtyText = typeof raw.qty === "number" ? String(raw.qty) : typeof raw.qty === "string" ? westernDigits(raw.qty.trim()) : "";
   if (!/^\d{1,2}$/.test(qtyText)) return { ok: false, error: "qty" };
@@ -108,21 +120,29 @@ export function validateStoreRequest(
   if (!dest) return { ok: false, error: "dest" };
 
   const phone = normalizePhone(sessionPhone ?? "") ?? normalizePhone(raw.phone) ?? "";
-  if (!phone && requireContact) return { ok: false, error: "contact" };
+  const email = normalizeEmail(raw.email) ?? "";
+  const name = cleanField(raw.name, TEXT_MAX.name);
+  const typed = (value: unknown) => typeof value === "string" && value.trim() !== "";
+  if (requireName && name.length < 2) return { ok: false, error: "name" };
+  // A mistyped contact is reported even when the other one is fine: the customer meant to give it.
+  if (typed(raw.phone) && !normalizePhone(raw.phone)) return { ok: false, error: "contact" };
+  if (typed(raw.email) && !email) return { ok: false, error: "email" };
+  if (!phone && !email && requireContact) return { ok: false, error: "contact" };
 
   return {
     ok: true,
     data: {
       intent,
       storeId: store?.id ?? null,
-      item: good?.id ?? null,
       url,
       size: cleanField(raw.size, TEXT_MAX.size),
       color: cleanField(raw.color, TEXT_MAX.color),
       qty,
       dest,
       notes: cleanField(raw.notes, TEXT_MAX.notes),
+      name,
       phone,
+      email,
     },
   };
 }

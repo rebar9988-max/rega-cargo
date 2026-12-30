@@ -3,7 +3,7 @@ import { PUBLISHED_STORE_CATEGORIES } from "../catalogue.ts";
 import { findMatches, isProhibitedQuery } from "../compliance/check.ts";
 import { LANGS, type Lang } from "../langs.ts";
 import { storeCopy } from "../store-copy.ts";
-import { GOODS, STORES, storeLogo, type GoodId, type StoreCategory } from "../stores.ts";
+import { GOODS, STORES, type GoodId, type StoreCategory } from "../stores.ts";
 import { editDistance, fold, foldWithMap, typoBudget } from "./normalize.ts";
 
 /** Extra spellings people type, in every app language and script. */
@@ -350,7 +350,6 @@ type Entry = {
   terms: string[];
   label: (lang: Lang) => string;
   dest: Destination;
-  logo?: string;
   image?: string;
   idealo?: string;
   /** A brand's category, suggested alongside a strong brand match. */
@@ -365,7 +364,6 @@ export type Hit = {
   mark: [number, number] | null;
   score: number;
   dest: Destination;
-  logo?: string;
   image?: string;
   idealo?: string;
 };
@@ -390,7 +388,6 @@ function buildEntries(): Entry[] {
       ]),
       label: () => store.name,
       dest: { type: "route", to: "/stores", search: { q: store.name } },
-      logo: storeLogo(store.id),
     });
   }
   for (const brand of SEARCH_BRANDS) {
@@ -544,7 +541,6 @@ export function suggest(query: string, lang: Lang): Suggestions {
       mark,
       score: score + (mark ? 5 : 0),
       dest: entry.dest,
-      logo: entry.logo,
       image: entry.image,
       idealo: entry.idealo,
     });

@@ -8,8 +8,6 @@ import { useEffect, useMemo, useState, useRef, type CSSProperties } from "react"
 import { Link } from "@tanstack/react-router";
 import {
   DESTS,
-  IQD_PER_EUR,
-  IQD_RATE_UPDATED,
   MODES,
   ORIGINS,
   SAMPLE_BOX,
@@ -26,6 +24,8 @@ import {
   type ModeId,
 } from "@/lib/corridor";
 import { dayRange, useI18n } from "@/lib/i18n";
+import { useRate } from "@/lib/fx/context";
+import { RATE_COPY } from "@/lib/fx/copy";
 import { issueQuote, orderQuote } from "@/lib/orders/api";
 import { UX_COPY } from "@/lib/ux-copy";
 import { ContactNote } from "@/components/contact-note";
@@ -71,6 +71,8 @@ export function QuotePanel({
   const { t, lang } = useI18n();
   const c = redesignCopy(lang);
   const sc = shippingCopy(lang);
+  const fx = useRate();
+  const rc = RATE_COPY[lang];
   const [fromId, setFromId] = useState(getOrigin(initial?.from).id);
   const [toId, setToId] = useState(getDest(initial?.to).id);
   const [kg, setKg] = useState(
@@ -684,9 +686,11 @@ export function QuotePanel({
                         : t.dutyPlan}
                   </p>
                   <p className="mt-2 text-xs text-muted">
-                    {dc.iqdRate
-                      .replace("{rate}", IQD_PER_EUR.toLocaleString(NUM_LOCALE))
-                      .replace("{date}", IQD_RATE_UPDATED)}
+                    {rc.line
+                      .replace("{rate}", fx.rate.toLocaleString(NUM_LOCALE, { maximumFractionDigits: 2 }))
+                      .replace("{date}", fx.date)
+                      .replace("{source}", rc.source[fx.source])}
+                    {fx.stale ? ` ${rc.stale}` : null}
                   </p>
                 </div>
               ) : null}

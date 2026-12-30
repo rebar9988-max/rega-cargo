@@ -65,14 +65,15 @@ export const orderQuote = createServerFn({ method: "POST" })
   });
 
 /**
- * Buy / ship request from /stores/request. Order of checks: per-IP rate limit
- * (HTTP 429), bot gate (Turnstile or signed token), same-site + signed-in user,
- * then strict validation. Only the validated minimal fields are stored.
+ * Buy / ship request from /stores/request, with or without an account. Order of checks:
+ * per-IP rate limit (HTTP 429), bot gate (Turnstile or signed token) and honeypot, strict
+ * validation, then for guests an hourly limit per visitor and per contact. Only the validated
+ * minimal fields are stored; a guest request is never attached to an account.
  */
 export const orderStore = createServerFn({ method: "POST" })
   .validator((input: Record<string, unknown>) => input)
   .handler(async ({ data }) => {
-    const { allow, clientIp } = await import("@/lib/rate-limit.server");
+    const { allow, clientIp, serverSecret } = await import("@/lib/rate-limit.server");
     const { setResponseStatus } = await import("@tanstack/react-start/server");
     if (!(await allow("request"))) {
       setResponseStatus(429);
@@ -80,6 +81,11 @@ export const orderStore = createServerFn({ method: "POST" })
     }
     const { verifyGate } = await import("@/lib/ai/gate.server");
     if (!(await verifyGate({ token: data.token, turnstile: data.turnstile }, await clientIp()))) {
+      setResponseStatus(403);
+      return { error: "forbidden" as const };
+    }
+    // Honeypot: people never see this field, form-filling bots do.
+    if (data.website != null && data.website !== "") {
       setResponseStatus(403);
       return { error: "forbidden" as const };
     }
@@ -96,25 +102,30 @@ export const orderStore = createServerFn({ method: "POST" })
       return { error: shape.error };
     }
     const { resolveUserId } = await import("@/lib/auth/resolve-user.server");
-    const userId = await resolveUserId();
-    if (!userId) {
-      setResponseStatus(401);
-      return { error: "signin" as const };
-    }
+    const account = await resolveUserId().catch(() => null);
     let sessionPhone: string | null = null;
-    try {
-      const { phoneMe } = await import("@/lib/phone/session.server");
-      sessionPhone = (await phoneMe())?.phone ?? null;
-    } catch {
-      sessionPhone = null;
+    if (account) {
+      try {
+        const { phoneMe } = await import("@/lib/phone/session.server");
+        sessionPhone = (await phoneMe())?.phone ?? null;
+      } catch {
+        sessionPhone = null;
+      }
     }
-    const checked = validateStoreRequest(data, sessionPhone);
+    const checked = validateStoreRequest(data, sessionPhone, { requireName: !account });
     if (!checked.ok) {
       setResponseStatus(400);
       return { error: checked.error };
     }
+    const { guestId, requestKey, visitorKey } = await import("./guest");
+    const userId = account ?? (await guestId(checked.data));
     const { submitRequest } = await import("./handlers.server");
-    return submitRequest(userId, "store", { ...checked.data, declared: true }, null);
+    const result = await submitRequest(userId, "store", { ...checked.data, declared: true }, null, {
+      idempotencyKey: await requestKey(userId, checked.data),
+      visitor: account ? null : await visitorKey(await clientIp(), serverSecret("QUOTE_SECRET") ?? "rl"),
+    });
+    if ("error" in result && result.error === "rate") setResponseStatus(429);
+    return result;
   });
 
 export const orderTrack = createServerFn({ method: "GET" })

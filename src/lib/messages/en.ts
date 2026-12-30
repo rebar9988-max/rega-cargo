@@ -120,7 +120,7 @@ export const en = {
   faq: [
     {
       q: "Do you buy the goods for me?",
-      a: "No. Shopping apps already do that, mixed in with the freight. R&L collects what you bought, or your company’s cargo, and moves it.",
+      a: "Yes. R&L does both: (1) Send us the product link. We send you the full price and buy the item only after you approve it. (2) If you already bought it yourself, we only ship it to Kurdistan and Iraq.",
     },
     {
       q: "Why is the price higher than the kilos on my scale?",
@@ -136,7 +136,7 @@ export const en = {
     },
     {
       q: "Is this a confirmed booking?",
-      a: "The number is a planning rate from today’s table. A coordinator confirms it before pickup. Peak weeks and a remote collection can nudge it.",
+      a: "No. The number is a planning rate. A coordinator confirms it before pickup. Peak weeks and a remote collection can nudge it.",
     },
   ],
   closeTitle: "Price it with the real box, not a guess.",
@@ -178,7 +178,7 @@ export const en = {
   dutyLow: "Under €200 — often inside a personal allowance. Confirm before you ship.",
   dutyPlan: "A planning percentage, not a customs ruling.",
   footnote:
-    "Planning rates for today. A coordinator confirms before collection. Fuel and peak weeks can move them slightly. 1 euro ≈ 1,520 dinars, so the figure is readable at home — not a bank rate.",
+    "Planning rates. A coordinator confirms before collection. Fuel and peak weeks can move them slightly. The dinar figure is a guide, not a bank rate.",
   weightError: "Enter a weight between 0.1 and 70 kg.",
   dimError: "Dimensions must be between 1 and 200 cm.",
   perPiece: "The price covers the total weight, not each piece.",

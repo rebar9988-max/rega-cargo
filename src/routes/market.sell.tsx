@@ -7,6 +7,8 @@ import { SignInGate } from "@/components/sign-in-gate";
 import { useI18n } from "@/lib/i18n";
 import { viewerState } from "@/lib/viewer/api";
 import { iqd, marketCopy } from "@/lib/market-copy";
+import { ADMIN_FORM_COPY } from "@/lib/admin/form-copy";
+import { shrinkPhoto } from "@/lib/market/shrink-photo";
 import { marketMe, marketMine, marketRole, marketSaveOffer, marketSaveProduct } from "@/lib/market/api";
 
 export const Route = createFileRoute("/market/sell")({
@@ -81,6 +83,13 @@ function SellSignedIn({
               onSubmit={async (event) => {
                 event.preventDefault();
                 const form = new FormData(event.currentTarget);
+                const file = form.get("photo");
+                const chosen = file instanceof File && file.size > 0;
+                const photo = chosen ? await shrinkPhoto(file) : null;
+                if (chosen && !photo) {
+                  setMessage(ADMIN_FORM_COPY[lang].photoFailed);
+                  return;
+                }
                 const result = await marketSaveProduct({
                   data: {
                     nameKu: form.get("nameKu"),
@@ -89,7 +98,7 @@ function SellSignedIn({
                     category: form.get("category"),
                     description: form.get("description"),
                     specs: form.get("specs"),
-                    image: form.get("image"),
+                    image: photo,
                     price: Number(form.get("price")),
                     shipping: Number(form.get("shipping") || 0),
                     stock: form.get("stock"),
@@ -110,13 +119,8 @@ function SellSignedIn({
               </Field>
               <Field label={t.body}><textarea name="description" className={`${controlClass} h-24 py-3`} /></Field>
               <Field label={t.specs}><input name="specs" className={controlClass} /></Field>
-              <Field label="Image">
-                <select name="image" className={controlClass}>
-                  <option value="">—</option>
-                  {["earbuds", "kettle", "cream", "sneakers", "perfume", "ball", "baby", "dress"].map((name) => (
-                    <option key={name} value={`/bazaar/${name}.jpg`}>{name}</option>
-                  ))}
-                </select>
+              <Field label={ADMIN_FORM_COPY[lang].photo}>
+                <input name="photo" type="file" accept="image/*" className={controlClass} />
               </Field>
               <Field label={t.price}><input name="price" required dir="ltr" inputMode="numeric" className={controlClass} /></Field>
               <Field label={t.shipping}><input name="shipping" dir="ltr" inputMode="numeric" defaultValue={0} className={controlClass} /></Field>

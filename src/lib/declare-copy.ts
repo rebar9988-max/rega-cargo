@@ -8,7 +8,6 @@ export type DeclareCopy = {
   expired: string;
   rate: string;
   range: string;
-  iqdRate: string;
 };
 
 export const DECLARE_COPY: Record<Lang, DeclareCopy> = {
@@ -20,7 +19,6 @@ export const DECLARE_COPY: Record<Lang, DeclareCopy> = {
     expired: "نرخەکە بەسەرچوو. تکایە دووبارە هەوڵ بدەوە.",
     rate: "داواکاری زۆرە. تکایە کەمێکی تر هەوڵ بدەوە.",
     range: "کێش لە 0.1 تا 70 کیلۆ، هەر لایەکی سندووق لە 1 تا 200 سم.",
-    iqdRate: "دینار بە نرخی 1 € = {rate} IQD، دوایین نوێکردنەوە {date}.",
   },
   en: {
     declare:
@@ -30,7 +28,6 @@ export const DECLARE_COPY: Record<Lang, DeclareCopy> = {
     expired: "This quote has expired. Please try again.",
     rate: "Too many requests. Please try again in a moment.",
     range: "Weight 0.1–70 kg, each side of the box 1–200 cm.",
-    iqdRate: "IQD at 1 € = {rate} IQD, last updated {date}.",
   },
   ku: {
     declare:
@@ -40,7 +37,6 @@ export const DECLARE_COPY: Record<Lang, DeclareCopy> = {
     expired: "Ev biha qediya. Ji kerema xwe dîsa biceribîne.",
     rate: "Gelek daxwaz. Ji kerema xwe piştî kêliyekê dîsa biceribîne.",
     range: "Giranî 0,1–70 kg, her aliyê qutiyê 1–200 cm.",
-    iqdRate: "IQD bi 1 € = {rate} IQD, nûkirina dawî {date}.",
   },
   ar: {
     declare:
@@ -50,7 +46,6 @@ export const DECLARE_COPY: Record<Lang, DeclareCopy> = {
     expired: "انتهت صلاحية هذا السعر. يرجى المحاولة مرة أخرى.",
     rate: "طلبات كثيرة. يرجى المحاولة بعد قليل.",
     range: "الوزن من 0.1 إلى 70 كغ، وكل ضلع للصندوق من 1 إلى 200 سم.",
-    iqdRate: "الدينار بسعر 1 € = {rate} IQD، آخر تحديث {date}.",
   },
   fa: {
     declare:
@@ -60,7 +55,6 @@ export const DECLARE_COPY: Record<Lang, DeclareCopy> = {
     expired: "اعتبار این قیمت تمام شده است. لطفاً دوباره تلاش کنید.",
     rate: "درخواست‌ها زیاد است. لطفاً کمی بعد دوباره تلاش کنید.",
     range: "وزن 0.1 تا 70 کیلوگرم، هر ضلع جعبه 1 تا 200 سانتی‌متر.",
-    iqdRate: "دینار با نرخ 1 € = {rate} IQD، آخرین به‌روزرسانی {date}.",
   },
   tr: {
     declare:
@@ -70,7 +64,6 @@ export const DECLARE_COPY: Record<Lang, DeclareCopy> = {
     expired: "Bu teklifin süresi doldu. Lütfen tekrar deneyin.",
     rate: "Çok fazla istek. Lütfen biraz sonra tekrar deneyin.",
     range: "Ağırlık 0,1–70 kg, kutunun her kenarı 1–200 cm.",
-    iqdRate: "IQD kuru 1 € = {rate} IQD, son güncelleme {date}.",
   },
   de: {
     declare:
@@ -80,6 +73,5 @@ export const DECLARE_COPY: Record<Lang, DeclareCopy> = {
     expired: "Dieses Angebot ist abgelaufen. Bitte versuchen Sie es erneut.",
     rate: "Zu viele Anfragen. Bitte versuchen Sie es gleich noch einmal.",
     range: "Gewicht 0,1–70 kg, jede Kartonseite 1–200 cm.",
-    iqdRate: "IQD zum Kurs 1 € = {rate} IQD, zuletzt aktualisiert {date}.",
   },
 };

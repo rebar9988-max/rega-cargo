@@ -97,7 +97,7 @@ export const ku = {
   faq: [
     {
       q: "Hûn malê ji bo min dikirin?",
-      a: "Na. Sepanên kirînê vê dikin, lê bi barkirinê re tevlihev dikin. R&L ya ku te bi xwe kiriye, an barê kompaniya te, dibe.",
+      a: "Erê. R&L herduyan dike: (1) Girêdana berhemê ji me re bişîne; em bihayê tevahî ji te re dişînin û tenê piştî pejirandina te dikirin. (2) Heke te bi xwe kiriye, em tenê dibin Kurdistan û Iraqê.",
     },
     {
       q: "Çima biha ji kiloyên terazûyê bilindtir e?",
@@ -113,7 +113,7 @@ export const ku = {
     },
     {
       q: "Ev rezervasyoneke pejirandî ye?",
-      a: "Ev hejmar bihayê plansaziya îro ye. Berî berhevkirinê hevkar wê dipijirîne. Heftiyên qelebalix dikarin hinekî biguherînin.",
+      a: "Na. Ev hejmar bihayê plansaziyê ye. Berî berhevkirinê hevkar wê dipejirîne. Heftiyên qelebalix dikarin hinekî biguherînin.",
     },
   ],
   closeTitle: "Bi qutiya rast biha bide, ne bi texmînê.",
@@ -154,7 +154,7 @@ export const ku = {
   dutyLow: "Di bin 200 euro de — pir caran di sînorê kesane de ye. Berî şandinê piştrast bike.",
   dutyPlan: "Rêjeyeke planê ye, ne biryara gumrikê.",
   footnote:
-    "Bihayên planê yên îro. Hevkarek berî berhevkirinê dipijirîne. Sotemenî û hefteyên qelebalix dikarin hinekî biguherînin. 1 euro ≈ 1.520 dînar — ne nirxa bankê ye.",
+    "Bihayên planê. Hevkarek berî berhevkirinê dipejirîne. Sotemenî û hefteyên qelebalix dikarin hinekî biguherînin. Dînar tenê ji bo xwendinê ye — ne nirxa bankê ye.",
   weightError: "Giraniyek di navbera 0.1 û 70 kg de binivîse.",
   dimError: "Pîvan divê di navbera 1 û 200 cm de bin.",
   perPiece: "Biha tevahiya giraniyê digire, ne her perçeyek cuda.",

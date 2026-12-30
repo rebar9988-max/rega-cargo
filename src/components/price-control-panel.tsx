@@ -13,6 +13,17 @@ type Setting = {
   revision: number | null;
 };
 
+/** Exchange rates are stored times 1,000,000; the owner reads and types normal numbers (1520.5). */
+const MICRO = 1_000_000;
+const shown = (s: Setting) =>
+  s.value == null ? "" : s.unit === "micro_iqd" ? String(Number(s.value) / MICRO) : String(s.value);
+const stored = (s: Setting, text: string) =>
+  s.unit === "micro_iqd"
+    ? Math.round(Number(text.replace(",", ".")) * MICRO)
+    : s.kind === "int"
+      ? Number(text)
+      : text;
+
 /**
  * Owner price control (کۆنترۆڵی نرخەکان) inside /dr. Server enforces SUPER_ADMIN on every
  * call; this panel only edits the existing bfm_settings registry (per-kg freight, minimums,
@@ -35,7 +46,7 @@ export function PriceControlPanel() {
     }
     setSettings(result.settings);
     setDraft(
-      Object.fromEntries(result.settings.map((s) => [s.key, s.value == null ? "" : String(s.value)])),
+      Object.fromEntries(result.settings.map((s) => [s.key, shown(s)])),
     );
   }
   useEffect(() => {
@@ -45,10 +56,10 @@ export function PriceControlPanel() {
   async function save() {
     if (!settings) return;
     const entries = settings
-      .filter((s) => (draft[s.key] ?? "") !== (s.value == null ? "" : String(s.value)))
+      .filter((s) => (draft[s.key] ?? "") !== shown(s))
       .map((s) => ({
         key: s.key,
-        value: draft[s.key] === "" ? null : s.kind === "int" ? Number(draft[s.key]) : draft[s.key],
+        value: draft[s.key] === "" ? null : stored(s, draft[s.key]),
         expectedRevision: s.revision,
       }));
     if (!entries.length) {
@@ -76,7 +87,8 @@ export function PriceControlPanel() {
           کۆنترۆڵی نرخەکان
         </h2>
         <p className="mt-1 text-sm text-muted">
-          نرخی کیلۆ، کەمترین کرێ، نرخی دینار و لەسەدەکان بەدڵی خۆتان کەم و زیاد بکەن.
+          نرخی کیلۆ، کەمترین کرێ، نرخی دینار و لەسەدەکان بەدڵی خۆتان کەم و زیاد بکەن. نرخی یۆرۆ (1 EUR)
+          ڕۆژانە خۆکار نوێ دەبێتەوە؛ ئەگەر لێرە نرخێک بنووسیت، نرخی تۆ بەکاردێت تا بیسڕیتەوە.
         </p>
       </div>
       {settings == null ? (
@@ -92,7 +104,15 @@ export function PriceControlPanel() {
                   .map((s) => (
                     <label key={s.key}>
                       <span dir="auto">
-                        {s.label} <small>({s.unit})</small>
+                        {s.unit === "micro_iqd" ? (
+                          <>
+                            1 {s.key.slice(3)} = ? <small>(IQD)</small>
+                          </>
+                        ) : (
+                          <>
+                            {s.label} <small>({s.unit})</small>
+                          </>
+                        )}
                       </span>
                       {s.kind === "enum" ? (
                         <select
@@ -108,7 +128,7 @@ export function PriceControlPanel() {
                         </select>
                       ) : (
                         <input
-                          inputMode="numeric"
+                          inputMode={s.unit === "micro_iqd" ? "decimal" : "numeric"}
                           dir="ltr"
                           value={draft[s.key] ?? ""}
                           onChange={(e) => setDraft({ ...draft, [s.key]: e.target.value })}

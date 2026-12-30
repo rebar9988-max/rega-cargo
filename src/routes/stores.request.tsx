@@ -1,4 +1,3 @@
-import { responsiveImage } from "@/lib/images";
 import { seo } from "@/lib/seo";
 import { DECLARE_COPY } from "@/lib/declare-copy";
 import { ItemsLink } from "@/components/items-link";
@@ -11,9 +10,10 @@ import { useI18n } from "@/lib/i18n";
 import { storeCopy } from "@/lib/store-copy";
 import { CircleCheck } from "lucide-react";
 import { Icon } from "@/components/ui";
-import { storeById, goodById, storeBrand, storeLogo, storeLogoSize, CARD_LOGO } from "@/lib/stores";
+import { storeById } from "@/lib/stores";
 import {
   checkProductUrl,
+  normalizeEmail,
   normalizePhone,
   QTY_MAX,
   QTY_MIN,
@@ -35,7 +35,7 @@ import { useOrderDraft } from "@/lib/orders/use-draft";
 import { DRAFT_COPY } from "@/lib/orders/draft-copy";
 import { OrderFallback } from "@/components/order-fallback";
 import { TrustSummary } from "@/components/trust-summary";
-import { useOrderAvailability } from "@/lib/orders/use-availability";
+import { GUEST_COPY } from "@/lib/orders/guest-copy";
 export const Route = createFileRoute("/stores/request")({
   validateSearch: (
     search: Record<string, unknown>,
@@ -61,15 +61,18 @@ function RequestPage() {
   const t = storeCopy(lang);
   const rc = REQUEST_COPY[lang];
   const { store: storeId, intent, item, url: initialUrl } = Route.useSearch();
-  const good = goodById(item);
-  const store = storeById(storeId) ?? storeById(good?.storeId);
+  const store = storeById(storeId);
+  const gc = GUEST_COPY[lang];
   const [url, setUrl] = useState(initialUrl ?? "");
   const [size, setSize] = useState("");
   const [color, setColor] = useState("");
   const [qty, setQty] = useState("1");
   const [dest, setDest] = useState(DESTS[0].id);
   const [notes, setNotes] = useState("");
+  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -81,9 +84,7 @@ function RequestPage() {
   const j = JOURNEY_COPY[lang];
   const formRef = useRef<HTMLFormElement>(null);
   const [fieldError, setFieldError] = useState("");
-  const [signin, setSignin] = useState(false);
   const dc = DRAFT_COPY[lang];
-  const unavailable = useOrderAvailability();
   const draft = useOrderDraft({
     store: store?.id,
     intent: intent === "ship" ? "ship" : "buy",
@@ -105,7 +106,9 @@ function RequestPage() {
     [t.size, size],
     [t.color, color],
     [t.notesLabel, notes],
+    [gc.name, name],
     [rc.phone, phone],
+    [gc.email, email],
     [j.review, declared ? DECLARE_COPY[lang].declare : "—"],
   ];
   function invalid(field: string, message: string) {
@@ -118,18 +121,10 @@ function RequestPage() {
     event.preventDefault();
     if (inFlight.current) return;
     setFailed(false);
-    setSignin(false);
     // Same checks as the server (store-request.ts); the server re-validates everything.
-    let href = "";
-    if (url.trim()) {
-      const checked = checkProductUrl(url, store);
-      if (!checked.ok) {
-        invalid("url", checked.error === "host" ? t.wrongHost : t.invalidUrl);
-        return;
-      }
-      href = checked.url;
-    } else if (!good) {
-      invalid("url", t.invalidUrl);
+    const checked = checkProductUrl(url, store);
+    if (!checked.ok) {
+      invalid("url", checked.error === "host" ? t.wrongHost : t.invalidUrl);
       return;
     }
     const count = Number(qty.trim());
@@ -137,8 +132,16 @@ function RequestPage() {
       invalid("qty", rc.badQty);
       return;
     }
-    if (phone.trim() && !normalizePhone(phone)) {
+    if (name.trim().length < 2) {
+      invalid("name", gc.badName);
+      return;
+    }
+    if (phone.trim() ? !normalizePhone(phone) : !email.trim()) {
       invalid("phone", rc.badPhone);
+      return;
+    }
+    if (email.trim() && !normalizeEmail(email)) {
+      invalid("email", gc.badEmail);
       return;
     }
     if (!declared) {
@@ -155,14 +158,16 @@ function RequestPage() {
         data: {
           intent,
           storeId: store?.id ?? null,
-          item: good?.id ?? null,
-          url: href,
+          url: checked.url,
           size,
           color,
           qty: qty.trim(),
           dest,
           notes,
+          name: name.trim(),
           phone: phone.trim(),
+          email: email.trim(),
+          website,
           declared: true,
           ...gate,
         },
@@ -173,15 +178,15 @@ function RequestPage() {
         return;
       }
       const code = result && "error" in result ? result.error : "";
-      setSignin(code === "signin");
       const message: Record<string, string> = {
         url: t.invalidUrl,
         host: t.wrongHost,
         qty: rc.badQty,
         dest: rc.badDest,
+        name: gc.badName,
         contact: rc.badPhone,
+        email: gc.badEmail,
         rate: rc.rate,
-        signin: rc.signin,
         prohibited: marketCopy(lang).prohibited,
         declare: DECLARE_COPY[lang].mustDeclare,
       };
@@ -192,7 +197,9 @@ function RequestPage() {
             host: "url",
             qty: "qty",
             dest: "dest",
+            name: "name",
             contact: "phone",
+            email: "email",
             declare: "declared",
           } as Record<string, string>
         )[code];
@@ -241,12 +248,8 @@ function RequestPage() {
         ) : (
           <div className="flex flex-col gap-6">
             <form ref={formRef} noValidate onSubmit={submit} className="rl-card rl-request-form">
-              <p
-                role="status"
-                className={`text-sm text-muted ${unavailable ? "" : "invisible"}`}
-                aria-hidden={!unavailable}
-              >
-                {dc.unavailable}
+              <p role="note" className="text-sm text-muted">
+                {gc.notice}
               </p>
               <div className="rl-stack">
                 <label className="-my-3 flex items-center gap-3 py-3 text-sm">
@@ -276,34 +279,9 @@ function RequestPage() {
                   </button>
                 ) : null}
               </div>
-              {good ? (
-                <div className="flex items-center gap-3">
-                  <img
-                    {...responsiveImage(good.image, "64px")}
-                    alt=""
-                    width={64}
-                    height={64}
-                    decoding="async"
-                    className="size-16 rounded-xl object-cover"
-                  />
-                  <div>
-                    <p className="font-semibold">{t.goods[good.id]}</p>
-                    <p className="text-sm text-muted">{t.sample}</p>
-                  </div>
-                </div>
-              ) : null}
               {store ? (
-                // The chosen store at a glance: its official logo (same tile as the directory),
-                // name and host.
+                // The chosen store at a glance: its plain name and host.
                 <div className="rl-request-store">
-                  <span className="rl-store-logo">
-                    <img
-                      src={storeLogo(storeBrand(store))}
-                      alt=""
-                      {...storeLogoSize(storeBrand(store), CARD_LOGO)}
-                      decoding="async"
-                    />
-                  </span>
                   <p>
                     <bdi dir="ltr" className="rl-request-store-name">
                       {store.name}
@@ -338,7 +316,7 @@ function RequestPage() {
                 <bdi dir="ltr">01</bdi>
                 <span dir="auto">{j.details}</span>
               </h2>
-              <Field label={t.url} hint={good ? t.urlHint : undefined}>
+              <Field label={t.url}>
                 <input
                   name="url"
                   aria-invalid={fieldError === "url" || undefined}
@@ -351,7 +329,7 @@ function RequestPage() {
                   maxLength={URL_MAX}
                   value={url}
                   onChange={(event) => setUrl(event.target.value)}
-                  required={!good}
+                  required
                 />
               </Field>
               <Field label={t.qty}>
@@ -426,6 +404,19 @@ function RequestPage() {
                 </select>
               </Field>
 
+              <Field label={gc.name}>
+                <input
+                  name="name"
+                  aria-invalid={fieldError === "name" || undefined}
+                  aria-describedby={fieldError === "name" ? "rl-request-error" : undefined}
+                  disabled={!ready}
+                  className={controlClass}
+                  autoComplete="name"
+                  maxLength={TEXT_MAX.name}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </Field>
               <Field label={rc.phone} hint={rc.phoneHint}>
                 <input
                   name="phone"
@@ -442,6 +433,33 @@ function RequestPage() {
                   onChange={(event) => setPhone(event.target.value)}
                 />
               </Field>
+              <Field label={gc.email} hint={gc.contactHint}>
+                <input
+                  name="email"
+                  aria-invalid={fieldError === "email" || undefined}
+                  aria-describedby={fieldError === "email" ? "rl-request-error" : undefined}
+                  disabled={!ready}
+                  className={controlClass}
+                  dir="ltr"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  maxLength={TEXT_MAX.email}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </Field>
+              {/* Honeypot: hidden from people and assistive technology; only bots fill it. */}
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(event) => setWebsite(event.target.value)}
+                autoComplete="off"
+                tabIndex={-1}
+                aria-hidden="true"
+                hidden
+              />
               <h2 className="rl-form-step">
                 <bdi dir="ltr">03</bdi>
                 <span dir="auto">{j.review}</span>
@@ -467,11 +485,6 @@ function RequestPage() {
                   </p>
                 ) : null}
                 {failed && !error ? <ContactNote pre={ux.failPre} post={ux.failPost} /> : null}
-                {signin ? (
-                  <Link to="/account" className="rl-text-link">
-                    {rc.signin}
-                  </Link>
-                ) : null}
               </div>
               <button
                 type="submit"
@@ -485,7 +498,7 @@ function RequestPage() {
             <OrderFallback
               rows={summary}
               declared={declared}
-              unavailable={unavailable || signin || failed}
+              unavailable={failed}
             />
             <details className="rl-stack">
               <summary className="rl-mobile-menu-link">{j.linkCheck}</summary>

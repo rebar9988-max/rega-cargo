@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { checkProductUrl, cleanField, normalizePhone, validateStoreRequest } from "./store-request.ts";
-import { BRING_FOR_ME_STORES, REGIONAL_STOREFRONTS, STORES } from "../stores.ts";
+import { BRING_FOR_ME_STORES, GOODS, REGIONAL_STOREFRONTS, STORES } from "../stores.ts";
 
 const amazon = STORES.find((s) => s.id === "amazon-de")!;
 const base = { intent: "buy", storeId: "amazon-de", url: "https://www.amazon.de/dp/B0TEST", qty: "2", dest: "ebl", phone: "+49 151 2345678" };
@@ -58,7 +58,7 @@ describe("request validation", () => {
     const r = validateStoreRequest({ ...base, size: " M\u0000\u202e ", notes: "ﬁne  note", extra: "dropped", name: "x" }, null);
     assert.ok(r.ok);
     if (!r.ok) return;
-    assert.deepEqual(Object.keys(r.data).sort(), ["color", "dest", "intent", "item", "notes", "phone", "qty", "size", "storeId", "url"]);
+    assert.deepEqual(Object.keys(r.data).sort(), ["color", "dest", "email", "intent", "name", "notes", "phone", "qty", "size", "storeId", "url"]);
     assert.equal(r.data.size, "M");
     assert.equal(r.data.notes, "fine note");
     assert.equal(r.data.qty, 2);
@@ -79,6 +79,24 @@ describe("request validation", () => {
     // Pre-auth shape check: contact is checked later, everything else already here.
     assert.equal(validateStoreRequest({ ...base, phone: "" }, null, { requireContact: false }).ok, true);
     assert.deepEqual(validateStoreRequest({ ...base, url: "https://evil.com/" }, null, { requireContact: false }), { ok: false, error: "host" });
+  });
+  it("a guest gives a name and a phone number or an email address", () => {
+    const guest = { ...base, name: "Rebin", phone: "" };
+    const need = { requireName: true };
+    assert.deepEqual(validateStoreRequest(guest, null, need), { ok: false, error: "contact" });
+    assert.deepEqual(validateStoreRequest({ ...guest, email: "not-an-email" }, null, need), { ok: false, error: "email" });
+    assert.deepEqual(validateStoreRequest({ ...guest, email: "a@b.de", phone: "0750" }, null, need), { ok: false, error: "contact" });
+    assert.deepEqual(validateStoreRequest({ ...guest, email: "a@b.de", name: " x " }, null, need), { ok: false, error: "name" });
+    const ok = validateStoreRequest({ ...guest, email: " Rebin@Example.COM " }, null, need);
+    assert.ok(ok.ok);
+    if (ok.ok) assert.deepEqual([ok.data.name, ok.data.email, ok.data.phone], ["Rebin", "rebin@example.com", ""]);
+  });
+  it("no sample item can be ordered, with or without a link", () => {
+    for (const good of GOODS) {
+      assert.deepEqual(validateStoreRequest({ ...base, item: good.id }, null), { ok: false, error: "sample" }, good.id);
+      assert.deepEqual(validateStoreRequest({ ...base, item: good.id, url: "" }, null), { ok: false, error: "sample" }, good.id);
+    }
+    assert.deepEqual(validateStoreRequest({ ...base, url: "" }, null), { ok: false, error: "url" });
   });
   it("rejects unknown store or item ids and bad links", () => {
     assert.deepEqual(validateStoreRequest({ ...base, storeId: "evil" }, null), { ok: false, error: "invalid" });

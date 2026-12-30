@@ -591,7 +591,7 @@ export function ModelInfoPreview() {
  * section in /dr price control via `model_info.example_card` (default on).
  *
  * One unified card (owner request 2026-12-18): photo gallery on top, then
- * product, model strip, sizes, add to cart and the size finder in the same
+ * product, model strip, sizes and the size finder in the same
  * card, with no fixed height and no gaps between the parts.
  */
 const EXAMPLE_MODELS = [
@@ -600,9 +600,6 @@ const EXAMPLE_MODELS = [
   { photo: AI_MODEL_3, heightCm: 183, bustCm: 82, waistCm: 66, hipCm: 91, weightKg: 60, wearsSize: "S" },
 ] as const;
 
-const EXAMPLE_PRICE_EUR = 189;
-const EUR_TO_USD = 1.08;
-
 export function ModelInfoExample() {
   const { lang } = useI18n();
   const t = modelInfoCopy(lang);
@@ -610,7 +607,6 @@ export function ModelInfoExample() {
   const [index, setIndex] = useState(0);
   const [us, setUs] = useState(false);
   const [size, setSize] = useState<string>(EXAMPLE_MODELS[0].wearsSize);
-  const [demo, setDemo] = useState(false);
   const touchX = useRef<number | null>(null);
   useEffect(() => {
     let live = true;
@@ -630,9 +626,7 @@ export function ModelInfoExample() {
     const wrapped = (next + EXAMPLE_MODELS.length) % EXAMPLE_MODELS.length;
     setIndex(wrapped);
     setSize(EXAMPLE_MODELS[wrapped].wearsSize);
-    setDemo(false);
   };
-  const price = us ? `$${Math.round(EXAMPLE_PRICE_EUR * EUR_TO_USD)}` : `${EXAMPLE_PRICE_EUR} €`;
 
   return (
     <section aria-labelledby="model-info-example-title" className="mx-auto flex w-full max-w-md flex-col gap-2 py-3">
@@ -724,9 +718,6 @@ export function ModelInfoExample() {
               <h3 dir="auto" className="m-0 text-base leading-snug font-bold">
                 {t.productTitle}
               </h3>
-              <p className="m-0 text-base font-bold tabular-nums" style={{ color: RED }}>
-                <bdi dir="ltr">{price}</bdi>
-              </p>
             </div>
             <UnitToggle
               compact
@@ -753,28 +744,16 @@ export function ModelInfoExample() {
             modelSize={model.wearsSize}
             onSelect={(next) => {
               setSize(next);
-              setDemo(false);
             }}
           />
 
           <div className="flex flex-col gap-1.5">
-            <button
-              type="button"
-              onClick={() => setDemo(true)}
-              className="min-h-11 rounded-full text-base font-bold text-white"
-              style={{ background: RED }}
-            >
-              {t.addToCart} · <bdi dir="ltr">{size}</bdi>
-            </button>
-            {demo ? (
-              <p dir="auto" role="status" className="m-0 rounded-xl bg-paper px-3 py-2 text-xs font-semibold">
-                {t.demoNote}
-              </p>
-            ) : (
-              <p dir="auto" className="m-0 text-xs font-medium text-muted">
-                {t.deliveryLine} · {t.fabricLine}
-              </p>
-            )}
+            <p dir="auto" className="m-0 rounded-xl bg-paper px-3 py-2 text-xs font-semibold">
+              {t.demoNote}
+            </p>
+            <p dir="auto" className="m-0 text-xs font-medium text-muted">
+              {t.fabricLine}
+            </p>
           </div>
 
           <div className="border-t border-line pt-3">
@@ -783,7 +762,6 @@ export function ModelInfoExample() {
               imperial={us}
               onApplySize={(next) => {
                 setSize(next);
-                setDemo(false);
               }}
             />
           </div>

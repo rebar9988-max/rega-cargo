@@ -79,7 +79,7 @@ export function LegalPage({ doc }: { doc: "impressum" | "privacy" | "terms" }) {
             ))}
           </section>
         ))}
-        <p className="text-xs text-muted">{copy.updated}</p>
+        <p className="text-xs text-muted">{doc === "impressum" ? copy.impressumUpdated : copy.updated}</p>
       </div>
     </Shell>
   );

@@ -92,9 +92,15 @@ function MarketHome() {
     void navigate({ search: { ...search, page: 1, ...patch } });
   }
   const view = marketView(search, data.items.length, data.pages);
+  // Nothing listed: no comparison claims, only the honest empty state.
+  const nothingListed = view.empty === "catalogue";
   return (
     <Shell>
-      <PageHeader kicker={t.marketKicker} title={t.marketTitle} lede={t.marketLede} />
+      <PageHeader
+        kicker={nothingListed ? "R&L" : t.marketKicker}
+        title={t.marketTitle}
+        lede={nothingListed ? j.bringBody : t.marketLede}
+      />
       <div className="page rl-compare-page">
         <div className="rl-compare-actions">
           <Link to="/market/sell" className="text-pine">
@@ -201,6 +207,8 @@ function MarketHome() {
                 {t.search}
               </button>
             </form>
+            {nothingListed ? null : (
+              <>
             <p className="text-sm text-muted">{t.freeSort}</p>
             <div className="rl-card p-4">
               <h2 className="font-bold">{pf.title}</h2>
@@ -218,6 +226,8 @@ function MarketHome() {
               ) : null}
               <p className="mt-2 text-xs text-muted">{pf.disclosure}</p>
             </div>
+              </>
+            )}
           </>
         ) : null}
         {view.empty ? (

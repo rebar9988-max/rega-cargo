@@ -4,6 +4,7 @@ import { MarketError, cleanOptional, cleanText } from "@/lib/market";
 import { requireStaff } from "@/lib/auth/authority.server";
 import { phoneMe } from "@/lib/phone/session.server";
 import { trackingEvent, type TrackingEventRow } from "../tracking/presentation";
+import { isGuestId } from "./guest";
 import { newTrackingId, publicTrackingId } from "./tracking-id";
 
 /** Version of the restricted-items declaration text the user accepted. */
@@ -13,15 +14,18 @@ function dbUnavailable(err: unknown) {
   return err instanceof Error && /Database not configured|getSql/i.test(err.message);
 }
 
-async function rate(userId: string) {
+/** Hourly counters in the database: per account or contact, and per visitor for guests. */
+const HOURLY = { account: 10, guest: 5, visitor: 20 } as const;
+
+async function rate(key: string, max: number) {
   const sql = await getSql();
   const rows = await sql<{ allowed: boolean }>`
     insert into rate_counters (key, n, window_start, allowed)
-    values (${`order:hour:${userId}`}, 1, now(), true)
+    values (${`order:hour:${key}`}, 1, now(), true)
     on conflict (key) do update set
       allowed = case
         when rate_counters.window_start < now() - interval '1 hour' then true
-        when rate_counters.n < 10 then true
+        when rate_counters.n < ${max} then true
         else false
       end,
       window_start = case
@@ -30,7 +34,7 @@ async function rate(userId: string) {
       end,
       n = case
         when rate_counters.window_start < now() - interval '1 hour' then 1
-        when rate_counters.n < 10 then rate_counters.n + 1
+        when rate_counters.n < ${max} then rate_counters.n + 1
         else rate_counters.n
       end
     returning allowed`;
@@ -45,7 +49,7 @@ export async function submitRequest(
   kind: "quote" | "store" | "buy" | "forward",
   payload: Record<string, unknown>,
   estimateEur: number | null,
-  options: { idempotencyKey?: string | null } = {},
+  options: { idempotencyKey?: string | null; visitor?: string | null } = {},
 ) {
   const key = options.idempotencyKey ?? null;
   try {
@@ -55,7 +59,7 @@ export async function submitRequest(
     } catch {
       me = null;
     }
-    if (!me) {
+    if (!me && !isGuestId(userId)) {
       // No request context (e.g. called from a test or a job): use the stored phone account.
       const sqlForUser = await getSql();
       const rows = await sqlForUser<{
@@ -68,6 +72,7 @@ export async function submitRequest(
     const name = cleanOptional(me?.name ?? str(payload.name), 80);
     const phone = cleanOptional(me?.phone ?? str(payload.phone), 20);
     // Contact details live in their own columns only; the JSON payload keeps the rest.
+    // (email has no column of its own; it is shown to staff only, see requests/handlers.server).
     const { name: _name, phone: _phone, ...stored } = payload;
     void _name;
     void _phone;
@@ -79,10 +84,12 @@ export async function submitRequest(
       if (existing[0])
         return { id: existing[0].tracking_id, estimate: true as const, repeated: true as const };
     }
-    await rate(userId);
+    if (options.visitor) await rate(`visitor:${options.visitor}`, HOURLY.visitor);
+    await rate(userId, isGuestId(userId) ? HOURLY.guest : HOURLY.account);
     // Compliance: no shipping or buying of prohibited goods (item, notes, product link, contents).
-    const text = Object.values(stored)
-      .flatMap((value) =>
+    const text = Object.entries(stored)
+      .filter(([field]) => field !== "email")
+      .flatMap(([, value]) =>
         typeof value === "string"
           ? [value]
           : Array.isArray(value)

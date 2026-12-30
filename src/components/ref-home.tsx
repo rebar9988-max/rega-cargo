@@ -6,7 +6,7 @@ import { responsiveImage } from "@/lib/images";
 import { useI18n } from "@/lib/i18n";
 import { refHomeCopy } from "@/lib/ref-home-copy";
 import { redesignCopy } from "@/lib/redesign-copy";
-import { CATEGORY_TILES } from "@/lib/ref-home-data";
+import { CATEGORY_TILES, marketClaims } from "@/lib/ref-home-data";
 import { DEFAULT_MARKET_SEARCH } from "@/lib/market/search";
 import { iqd } from "@/lib/market-copy";
 import { testAppHomeCopy } from "@/lib/test-app-home-copy";
@@ -245,6 +245,7 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
   const rc = redesignCopy(lang);
   // Only real, stored marketplace products: no example products, no invented prices.
   const allItems = market && !("error" in market) ? market.items : [];
+  const { hasProducts, canCompare } = marketClaims(allItems);
   const byBrand = [...new Set(allItems.map((i) => i.brand).filter(Boolean))].map((brand) => ({
     brand,
     items: allItems.filter((i) => i.brand === brand),
@@ -252,8 +253,9 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
   const ctaCls = "btn btn-red";
   const slides = [
     { ...t.slides[0], def: { image: "/ta/slide-cargo.webp", cta: <Link to="/stores/request" search={BUY} className={ctaCls}>{t.slides[0].cta}</Link> } },
-    { ...t.slides[1], def: { image: "/ta/slide-audio.webp", cta: <Link to="/market" search={DEFAULT_MARKET_SEARCH} className={ctaCls}>{t.slides[1].cta}</Link> } },
-    { ...t.slides[2], def: { image: "/ta/slide-compare.webp", cta: <Link to="/market" search={DEFAULT_MARKET_SEARCH} className={ctaCls}>{t.slides[2].cta}</Link> } },
+    // Shown only with real published products behind them.
+    ...(hasProducts ? [{ ...t.slides[1], def: { image: "/ta/slide-audio.webp", cta: <Link to="/market" search={DEFAULT_MARKET_SEARCH} className={ctaCls}>{t.slides[1].cta}</Link> } }] : []),
+    ...(canCompare ? [{ ...t.slides[2], def: { image: "/ta/slide-compare.webp", cta: <Link to="/market" search={DEFAULT_MARKET_SEARCH} className={ctaCls}>{t.slides[2].cta}</Link> } }] : []),
     { ...t.slides[3], def: { image: "/ta/slide-track.webp", cta: <Link to="/track" search={{ id: "" }} className={ctaCls}>{t.slides[3].cta}</Link> } },
     { ...t.slides[4], def: { image: "/ta/slide-shoes.webp", cta: <Link to="/stores" search={{ cat: "fashion", sub: "shoes" }} className={ctaCls}>{t.slides[4].cta}</Link> } },
     { ...t.slides[5], def: { image: "/ta/slide-fashion.webp", cta: <button type="button" className={ctaCls} onClick={() => scrollToId("fashionSec")}>{t.slides[5].cta}</button> } },
@@ -277,13 +279,13 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
     { key: "beauty", name: t.catBeauty, image: "/ta/cat-perfume.webp", search: { cat: "beauty" } },
   ];
   const stores = [
-    { name: "Amazon", logo: "/ta/logo-amazon.webp", desc: t.storeDesc.amazon, link: <Link to="/stores/request" search={{ ...BUY, store: "amazon-de" }} /> },
-    { name: "Idealo", logo: "/ta/logo-idealo.webp", desc: t.storeDesc.idealo, link: <Link to="/stores/request" search={{ ...BUY, store: "idealo" }} /> },
-    { name: "eBay", logo: "/ta/logo-ebay.webp", desc: t.storeDesc.ebay, link: <Link to="/stores/request" search={{ ...BUY, store: "ebay-de" }} /> },
-    { name: "DHL", logo: "/ta/logo-dhl.webp", desc: t.storeDesc.dhl, link: <Link to="/track" search={{ id: "" }} /> },
-    { name: "Zalando", logo: "/ta/logo-zalando.webp", desc: t.storeDesc.zalando, link: <Link to="/stores/request" search={{ ...BUY, store: "zalando" }} /> },
+    { name: "Amazon", desc: t.storeDesc.amazon, link: <Link to="/stores/request" search={{ ...BUY, store: "amazon-de" }} /> },
+    { name: "Idealo", desc: t.storeDesc.idealo, link: <Link to="/stores/request" search={{ ...BUY, store: "idealo" }} /> },
+    { name: "eBay", desc: t.storeDesc.ebay, link: <Link to="/stores/request" search={{ ...BUY, store: "ebay-de" }} /> },
+    { name: "DHL", desc: t.storeDesc.dhl, link: <Link to="/track" search={{ id: "" }} /> },
+    { name: "Zalando", desc: t.storeDesc.zalando, link: <Link to="/stores/request" search={{ ...BUY, store: "zalando" }} /> },
     { name: "R&L", logo: "/ta/logo-rl.webp", desc: t.storeDesc.rl, rl: true, link: <Link to="/quote" search={{ from: undefined, to: undefined, kg: undefined }} /> },
-  ] as { name: string; logo: string; desc: string; rl?: boolean; link: ReactElement<{ className?: string; children?: ReactNode }> }[];
+  ] as { name: string; logo?: string; desc: string; rl?: boolean; link: ReactElement<{ className?: string; children?: ReactNode }> }[];
 
   return (
     <div className="ta-home" data-layout-exempt>
@@ -357,9 +359,13 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
               const body = (
                 <>
                   <span className={s.rl ? "slogo rl" : "slogo"}>
-                    <img src={s.logo} alt={s.name} loading="lazy" decoding="async" />
+                    {/* Third-party stores by plain name only; R&L shows its own logo. */}
+                    {s.logo ? (
+                      <img src={s.logo} alt={s.name} loading="lazy" decoding="async" />
+                    ) : (
+                      <b dir="ltr">{s.name}</b>
+                    )}
                   </span>
-                  <b dir="ltr">{s.name}</b>
                   <span dir="auto">{s.desc}</span>
                   <span className="go">
                     {t.open} <GoArrow />
@@ -373,6 +379,7 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
           <p className="ta-note" dir="auto">{rc.noPartner}</p>
         </div>
 
+        {hasProducts ? (
         <div className="sec" id="dealsSec">
           <div className="sec-head">
             <div>
@@ -381,8 +388,7 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
             </div>
           </div>
           <div id="brandSections">
-            {byBrand.length ? (
-              byBrand.map(({ brand, items }) => (
+            {byBrand.map(({ brand, items }) => (
                 <section key={brand} className="brand-sec" aria-label={brand}>
                   <div className="brand-head">
                     <span className="bname" dir="ltr">{brand}</span>
@@ -420,22 +426,13 @@ export function RefHome({ market }: { market: DiscoveryData | null }) {
                     })}
                   </div>
                 </section>
-              ))
-            ) : (
-              <div className="empty" role="status" dir="auto">
-                {t.dealsEmpty}
-                <div className="ta-empty-acts">
-                  <Link to="/stores/request" search={BUY} className="btn btn-red">
-                    {t.slides[0].cta}
-                  </Link>
-                </div>
-              </div>
-            )}
+              ))}
           </div>
           <Link to="/market" search={DEFAULT_MARKET_SEARCH} className="btn btn-glass" style={{ width: "100%", justifyContent: "center", marginTop: 6, padding: 15 }}>
             {t.dealsAll}
           </Link>
         </div>
+        ) : null}
       </div>
     </div>
   );

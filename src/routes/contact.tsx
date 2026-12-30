@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
 import { Mail, Warehouse } from "lucide-react";
 import { PageHeader, Shell } from "@/components/shell";
-import { CONTACT_EMAIL } from "@/lib/contact";
+import { CONTACT_EMAIL, whatsappHref } from "@/lib/contact";
 import { useI18n } from "@/lib/i18n";
 import { btnPrimary } from "@/components/field";
 import { UX_COPY } from "@/lib/ux-copy";
@@ -14,13 +14,14 @@ export const Route = createFileRoute("/contact")({
     seo({
       path: "/contact",
       title: "پەیوەندی · R&L",
-      description: "پەیوەندی بە R&L بکە لە ڕێگەی ئیمەیڵەوە: 2233rega@gmail.com.",
+      description: `پەیوەندی بە R&L بکە لە ڕێگەی ئیمەیڵەوە: ${CONTACT_EMAIL}.`,
     }),
   component: ContactPage,
 });
 
 function ContactPage() {
   const { t, lang } = useI18n();
+  const whatsapp = whatsappHref();
   return (
     <Shell>
       <PageHeader kicker={t.contactKicker} title={t.contactTitle} lede={t.contactLede} />
@@ -48,6 +49,11 @@ function ContactPage() {
           <Mail className="size-4" aria-hidden="true" />
           {UX_COPY[lang].sendEmail}
         </a>
+        {whatsapp ? (
+          <a href={whatsapp} target="_blank" rel="noreferrer" className={btnPrimary}>
+            WhatsApp
+          </a>
+        ) : null}
         <section id="faq" className="rl-faq" aria-labelledby="rl-faq-title">
           <p className="text-sm font-medium text-pine">{t.faqKicker}</p>
           <h2 id="rl-faq-title" className="text-2xl leading-tight font-bold">

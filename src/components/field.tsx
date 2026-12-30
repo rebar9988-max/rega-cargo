@@ -1,5 +1,6 @@
 import { NUM_LOCALE } from "@/lib/numbers";
 import { formatIqdFromEur } from "@/lib/corridor";
+import { useRate } from "@/lib/fx/context";
 import type { ReactNode } from "react";
 
 export const controlClass = "rl-control";
@@ -45,7 +46,7 @@ export function Eur({ value }: { value: number }) {
 }
 
 export function Iqd({ eur }: { eur: number }) {
-  const text = formatIqdFromEur(eur);
+  const text = formatIqdFromEur(eur, useRate().rate);
   return (
     <bdi dir="ltr" className="tabular-nums">
       {text}

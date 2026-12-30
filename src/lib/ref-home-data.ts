@@ -42,3 +42,14 @@ export function tileIsPublished(tile: CategoryTile): boolean {
   if (!isPublishedCategory(tile.cat)) return false;
   return !tile.sub || publishedSubcategories(tile.cat as never).some((s) => s.id === tile.sub);
 }
+
+/**
+ * Which marketplace claims the homepage may make. No product: no "real products" and no offers.
+ * A price comparison needs a product with at least two offers.
+ */
+export function marketClaims(items: readonly { offerCount: number }[]) {
+  return {
+    hasProducts: items.length > 0,
+    canCompare: items.some((item) => item.offerCount >= 2),
+  };
+}
