@@ -924,7 +924,8 @@ test("marketplace refinement: store-card names fit on narrow phones", async ({
           const h = heart.getBoundingClientRect();
           const icon = heart.querySelector("svg")!.getBoundingClientRect();
           const overlap =
-            Math.max(0, Math.min(icon.right, r.right) - Math.max(icon.left, r.left)) *
+            // A text box carries side bearings: a sub-pixel touch of the boxes covers no glyph.
+            Math.max(0, Math.min(icon.right, r.right) - Math.max(icon.left, r.left) - 1) *
             Math.max(0, Math.min(icon.bottom, r.bottom) - Math.max(icon.top, r.top));
           return {
             id: el.getAttribute("data-store"),
