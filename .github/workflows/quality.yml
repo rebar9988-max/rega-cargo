@@ -32,7 +32,7 @@ jobs:
     outputs:
       layout: ${{ steps.diff.outputs.layout }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: diff
@@ -56,7 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # P0 isolation: REGA != R&L. Read-only; fails closed before anything is installed or built.
       - name: Project identity guard (R&L only)
         run: node scripts/project-identity-guard.mjs --project "R&L" --domain www.rlgo.net --worker rega-cargo
@@ -96,7 +96,7 @@ jobs:
       CI: "1"
       WRANGLER_SEND_METRICS: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
